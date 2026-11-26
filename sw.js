@@ -1,5 +1,5 @@
 // ضبط بی‌تپق: works offline after the first visit; the page itself is always fetched fresh when online
-const CACHE = 'tapagh-v1';
+const CACHE = 'tapagh-v2';
 const CORE = ['./', './manifest.webmanifest', './icon-192.png', './icon-512.png', './apple-touch-icon.png'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(CORE)).then(() => self.skipWaiting()));

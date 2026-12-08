@@ -27,12 +27,18 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
 
 <style>
 .stage{position:fixed;inset:0;background:#000}
-.stage video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:#000}
-#cam.mirror{transform:scaleX(-1)}
-#take{object-fit:contain;bottom:auto;height:var(--take-h,100%)}
+/* the reel itself: 9:16, as wide as the screen allows; what is inside this frame is exactly what gets recorded */
+.frame{position:absolute;left:50%;top:50%;width:min(100vw,calc(100vh * 9 / 16));aspect-ratio:9/16;transform:translate(-50%,-50%);overflow:hidden;border-radius:16px;background:#0b0d10}
+@supports (height:100dvh){.frame{width:min(100vw,calc(100dvh * 9 / 16))}}
+.frame video,.frame canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:#000}
+.frame .mirror{transform:scaleX(-1)}
+#take{position:absolute;inset:0;width:100%;height:var(--take-h,100%);object-fit:contain;background:#000}
 </style>
 <div class="stage">
+<div class="frame" id="frame">
 <video id="cam" playsinline muted autoplay></video>
+<canvas id="cv" width="1080" height="1920" aria-hidden="true"></canvas>
+</div>
 <video id="take" playsinline controls hidden></video>
 </div>
 
@@ -102,7 +108,7 @@ body.recording .side{visibility:hidden}
 <div class="gate-in">
 <p class="from" id="gateFrom">ضبط با دوربین</p>
 <h1 id="gateTitle">متنت رو بیار، جلوی دوربین بخونش.</h1>
-<p id="gateText">متن بالای صفحه، نزدیکِ دوربین میاد و وقتی ضبط شروع بشه، خودش آروم می‌ره بالا. اگه جایی تپق زدی، همون جمله رو از اول بگو؛ تپق و تکرار و سکوت‌ها تو ادیت درمیان.</p>
+<p id="gateText">متن بالای صفحه، نزدیکِ دوربین میاد و وقتی ضبط شروع بشه، خودش آروم می‌ره بالا. تصویر به اندازه‌ی ریل ضبط می‌شه، یعنی ۹ به ۱۶؛ گوشی رو صاف نگه دار. اگه جایی تپق زدی، همون جمله رو از اول بگو؛ تپق و تکرار و سکوت‌ها تو ادیت درمیان.</p>
 <p id="gateNoText" hidden>هنوز متنی نیومده. تو «ریلزِ کتاب»، پرامپترِ هر کارت رو باز کن و «ضبط با دوربین» رو بزن، یا متنت رو همین‌جا بچسبون.</p>
 <div class="back" id="restore" hidden><span id="restoreText"></span><button data-a="restore">ببینش</button><button data-a="forget">پاکش کن</button></div>
 <button class="main" data-a="open">دوربین رو باز کن</button>
@@ -121,6 +127,11 @@ body.recording .side{visibility:hidden}
 .after .two{display:flex;gap:8px}
 .after .two .ghost{flex:1}
 .after .note{margin:4px 0 0;font-size:13px;line-height:1.8;opacity:.8}
+.after .main.done{background:#1f7a4d}
+.after .main[aria-busy=true]{opacity:.75}
+.prog{height:6px;margin:0 0 8px;border-radius:9px;background:rgba(255,255,255,.18);overflow:hidden}
+.prog i{display:block;height:100%;width:0;background:#3ddc84;transition:width .3s}
+.say{margin:0 0 10px;font-size:14px;line-height:1.85;font-weight:700}
 .sheet{position:fixed;inset:0;z-index:8;display:grid;align-items:end;background:rgba(0,0,0,.5)}
 .sheet-in{max-width:620px;width:100%;margin:0 auto;padding:14px 16px max(16px,env(safe-area-inset-bottom,0px));border-radius:20px 20px 0 0;background:#151b24;border-top:1px solid #263040}
 .sheet-row{display:flex;justify-content:space-between;align-items:center;margin:0 0 10px;font-weight:800}
@@ -135,12 +146,14 @@ body.recording .side{visibility:hidden}
 <div class="after-in">
 <h2>ضبط شد</h2>
 <p class="info" id="afterInfo"></p>
-<button class="main" data-a="save">ذخیره تو گوشی</button>
+<button class="main" data-a="send" id="sendBtn">بفرست برای ادیت</button>
+<div class="prog" id="prog" hidden><i id="progBar"></i></div>
+<p class="say" id="say" role="status" aria-live="polite" hidden></p>
 <div class="two">
-<button class="ghost" data-a="share" id="shareBtn" hidden>بفرست…</button>
+<button class="ghost" data-a="save">ذخیره تو گوشی</button>
 <button class="ghost" data-a="again" id="againBtn">دوباره بگیر</button>
 </div>
-<p class="note">برای ادیت بفرستش؛ تپق و تکرار و سکوت‌هاش تو ادیت درمیان.</p>
+<p class="note">مستقیم می‌ره تو درایوت؛ تپق و تکرار و سکوت‌هاش تو ادیت درمیان.</p>
 </div>
 </div>
 <div class="sheet" id="sheet" hidden>
@@ -165,6 +178,10 @@ const ls = {
 const K = {script: 'tapagh.cam.script', speed: 'tapagh.cam.speed', size: 'tapagh.cam.size', facing: 'tapagh.cam.facing'};
 const SIZES = [18, 21, 24, 26, 29, 32, 36, 41, 46];
 const body = document.body, cam = $('cam'), takeEl = $('take'), prBox = $('prBox'), prText = $('prText');
+const OUT_W = 1080, OUT_H = 1920;
+const cv = $('cv'), frameEl = $('frame');
+const cx = cv.getContext('2d', {alpha: false});
+const canCanvas = !!(cx && cv.captureStream);
 
 let script = null;
 let speed = clamp(Number(ls.get(K.speed, 4)) || 4, 1, 10);
@@ -174,6 +191,7 @@ let stream = null, actx = null, meter = null, meterBuf = null;
 let rec = null, mime = '', chunks = [], t0 = 0, takeId = '', seq = 0, take = null, saved = false, againArmed = 0;
 let scrolling = false, held = false, pos = 0, perWord = 10, words = 1, last = 0, wake = null, counting = 0, warnedDb = false;
 let tt = 0;
+let drawing = false, drawId = 0, drawMode = '', lastDraw = 0, draws = 0, cvStream = null;
 
 function toast(msg, ms) {
   const t = $('toast');
@@ -268,6 +286,40 @@ function measure() {
 function paintSpeed() { $('spd').textContent = 'سرعت ' + fa(speed); }
 function setPaused(p) { $('prPause').hidden = !p || !body.classList.contains('recording'); }
 
+/* ---------- the reel frame: the camera cropped to 9:16 from the middle and drawn at 1080x1920; this canvas is what gets recorded ---------- */
+function drawFrame() {
+  const vw = cam.videoWidth, vh = cam.videoHeight;
+  if (!vw || !vh) return;
+  let sx = 0, sy = 0, sw = vw, sh = vh;
+  if (vw * OUT_H > vh * OUT_W) { sw = vh * OUT_W / OUT_H; sx = (vw - sw) / 2; }
+  else { sh = vw * OUT_H / OUT_W; sy = (vh - sh) / 2; }
+  try { cx.drawImage(cam, sx, sy, sw, sh, 0, 0, OUT_W, OUT_H); lastDraw = performance.now(); draws++; } catch (e) {}
+}
+function drawLoop() {
+  if (!drawing) return;
+  drawFrame();
+  drawId = drawMode === 'vfc' ? cam.requestVideoFrameCallback(drawLoop) : requestAnimationFrame(drawLoop);
+}
+function stopDraw() {
+  drawing = false;
+  try { if (drawMode === 'vfc') cam.cancelVideoFrameCallback(drawId); else cancelAnimationFrame(drawId); } catch (e) {}
+  drawId = 0;
+}
+function startDraw() {
+  stopDraw();
+  if (!canCanvas) return;
+  if (!drawMode) drawMode = 'requestVideoFrameCallback' in HTMLVideoElement.prototype ? 'vfc' : 'raf';
+  drawing = true;
+  lastDraw = performance.now();
+  drawLoop();
+}
+function recSource() {
+  if (!canCanvas) return stream;
+  let vt = cvStream && cvStream.getVideoTracks()[0];
+  if (!vt || vt.readyState === 'ended') { cvStream = cv.captureStream(30); vt = cvStream.getVideoTracks()[0]; }
+  return new MediaStream([vt].concat(stream.getAudioTracks()));
+}
+
 /* ---------- the camera ---------- */
 function camError(e) {
   const n = e && e.name;
@@ -280,6 +332,7 @@ function camError(e) {
   return 'دوربین باز نشد. صفحه رو یه بار ببند و دوباره باز کن.';
 }
 function stopTracks() {
+  stopDraw();
   if (stream) stream.getTracks().forEach(t => { try { t.stop(); } catch (e) {} });
   stream = null;
   cam.srcObject = null;
@@ -302,10 +355,16 @@ async function openCam() {
   }
   cam.srcObject = stream;
   cam.classList.toggle('mirror', facing === 'user');
+  cv.classList.toggle('mirror', facing === 'user');
   try { await cam.play(); } catch (e) {}
   const vt = stream.getVideoTracks()[0];
   const st = vt && vt.getSettings ? vt.getSettings() : {};
-  $('res').textContent = st.width && st.height ? fa(Math.min(st.width, st.height)) + 'p' : '';
+  // held upright but the camera came landscape: ask it for an upright picture, so the 9:16 crop isn't a thin slice
+  if (vt && vt.applyConstraints && innerHeight > innerWidth && st.width > st.height) {
+    try { await vt.applyConstraints({width: {ideal: 1080}, height: {ideal: 1920}, frameRate: {ideal: 30}}); } catch (e) {}
+  }
+  $('res').textContent = canCanvas ? '۹:۱۶' : (st.width && st.height ? fa(Math.min(st.width, st.height)) + 'p' : '');
+  startDraw();
   if (vt) vt.addEventListener('ended', () => { if (rec && rec.state !== 'inactive') { toast('دوربین وسطِ ضبط قطع شد؛ همون‌قدر که ضبط شده بود نگه داشته شد.', 5000); stopRec(); } });
   startMeter();
   return true;
@@ -358,10 +417,14 @@ async function startRec() {
   await countIn();
   if (!stream) return;
   mime = pickMime();
-  try { rec = new MediaRecorder(stream, Object.assign(mime ? {mimeType: mime} : {}, {videoBitsPerSecond: 6000000, audioBitsPerSecond: 128000})); }
+  const opts = Object.assign(mime ? {mimeType: mime} : {}, {videoBitsPerSecond: 5000000, audioBitsPerSecond: 128000});
+  try { rec = new MediaRecorder(recSource(), opts); }
   catch (e) {
-    try { rec = new MediaRecorder(stream); }
-    catch (e2) { showErr('ضبط شروع نشد. صفحه رو ببند و دوباره باز کن.'); return; }
+    try { rec = new MediaRecorder(stream, opts); }
+    catch (e2) {
+      try { rec = new MediaRecorder(stream); }
+      catch (e3) { showErr('ضبط شروع نشد. صفحه رو ببند و دوباره باز کن.'); return; }
+    }
   }
   chunks = []; seq = 0; takeId = 't' + Date.now().toString(36);
   const type = rec.mimeType || mime || 'video/webm';
@@ -406,19 +469,15 @@ function showTake(t, wasSaved) {
   $('ctl').hidden = true; $('pr').hidden = true; $('gate').hidden = true;
   try { if (takeEl.src) URL.revokeObjectURL(takeEl.src); } catch (e) {}
   takeEl.src = URL.createObjectURL(t.blob);
-  takeEl.hidden = false; cam.hidden = true;
+  takeEl.hidden = false; frameEl.hidden = true;
   $('afterInfo').textContent = [t.secs ? clock(t.secs) : '', mb(t.blob.size), t.name].filter(Boolean).join(' · ');
-  $('shareBtn').hidden = !canShare(t);
+  paintSend(true);
   $('after').hidden = false;
   fitTake();
 }
 function fitTake() {
   if ($('after').hidden) return;
   document.documentElement.style.setProperty('--take-h', Math.max(160, innerHeight - $('after').offsetHeight) + 'px');
-}
-function canShare(t) {
-  try { return !!(navigator.canShare && navigator.share && navigator.canShare({files: [new File([t.blob], t.name, {type: t.type.split(';')[0]})]})); }
-  catch (e) { return false; }
 }
 function download(t) {
   const url = URL.createObjectURL(t.blob), a = document.createElement('a');
@@ -430,13 +489,118 @@ function markSaved() {
   saved = true;
   if (take) dbGet('takes', take.id).then(t => { if (t) { t.saved = true; dbPut('takes', t); } });
 }
-async function share() {
-  if (!take) return;
+
+/* ---------- sending the take to the Drive inbox, in parts, so that long takes go too ---------- */
+const INBOX_RE = /^https:\/\/script\.google\.com\/macros\/s\/[A-Za-z0-9_-]{20,}\/exec$/;
+const inbox = () => { const u = ls.get('tapagh.inbox', ''); return typeof u === 'string' && INBOX_RE.test(u) ? u : ''; };
+let PART = 16 * 1048576, sending = false, sendArmed = 0;
+const LANES = 2;   // two parts on the way at once
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+function say(msg) { const e = $('say'); e.textContent = msg || ''; e.hidden = !msg; }
+function progress(done, total) {
+  if (total == null) { $('prog').hidden = true; return; }
+  $('prog').hidden = false;
+  $('progBar').style.width = Math.round(100 * done / Math.max(1, total)) + '%';
+}
+function sentLog() { const o = ls.get('tapagh.cam.sent', {}); return o && typeof o === 'object' ? o : {}; }
+function keepSent(id, st) {
+  const o = sentLog();
+  o[id] = st;
+  const keys = Object.keys(o);
+  for (const k of keys.slice(0, Math.max(0, keys.length - 30))) delete o[k];
+  ls.set('tapagh.cam.sent', o);
+}
+function paintSend(fresh) {
+  const st = take ? sentLog()[take.id] : null, b = $('sendBtn');
+  b.classList.toggle('done', !!(st && st.done));
+  const half = !!(st && !st.done && Array.isArray(st.got) && st.got.length);
+  b.textContent = st && st.done ? 'فرستاده شد ✓' : (half ? 'ادامه‌ی فرستادن' : 'بفرست برای ادیت');
+  if (!fresh) return;
+  progress(null);
+  say(st && st.done ? 'اینو فرستادی و رفته تو درایوت.' : (half ? 'نصفه فرستاده شده بود؛ بزن تا از همون‌جا ادامه بده.' : ''));
+}
+function toB64(blob) {
+  return new Promise((res, rej) => {
+    const r = new FileReader();
+    r.onload = () => { const s = String(r.result); res(s.slice(s.indexOf(',') + 1)); };
+    r.onerror = () => rej(r.error || new Error('read'));
+    r.readAsDataURL(blob);
+  });
+}
+async function post(url, body) {
+  const res = await fetch(url, {method: 'POST', body});
+  let j = null;
+  try { j = await res.json(); } catch (e) {}
+  if (!res.ok || !j || !j.ok) throw new Error((j && j.error) || ('http ' + res.status));
+  return j;
+}
+async function sendTake() {
+  if (sending || !take) return;
+  const url = inbox();
+  if (!url) {
+    say('این گوشی هنوز به درایوت وصل نیست. یه بار تو «پادکست‌های خودمون» یه قسمت رو با «ضبطش کن» باز کن؛ از اون به بعد این دکمه هم کار می‌کنه. تا اون موقع «ذخیره تو گوشی» رو بزن.');
+    return;
+  }
+  const t = take;
+  let st = sentLog()[t.id] || null;
+  if (st && st.done) {
+    if (Date.now() - sendArmed > 5000) { sendArmed = Date.now(); say('اینو قبلاً فرستادی. اگه می‌خوای یه نسخه‌ی دیگه هم بفرستی، یه بار دیگه بزن.'); return; }
+    st = null;
+  }
+  sendArmed = 0;
+  const total = t.blob.size, parts = Math.max(1, Math.ceil(total / PART));
+  if (!st || !st.uid || st.parts !== parts || st.size !== total || !Array.isArray(st.got)) st = {uid: 'v' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7), parts, size: total, got: []};
+  const mime = String(t.type || 'video/mp4').split(';')[0];
+  const meta = {v: 1, app: 'tapagh-cam', k: (script && script.k) || '', t: (script && script.t) || '', p: (script && script.p) || '', f: (script && script.f) || '',
+    seconds: Math.round(t.secs || 0), w: canCanvas ? OUT_W : null, h: canCanvas ? OUT_H : null, sentAt: new Date().toISOString()};
+  const b = $('sendBtn');
+  sending = true;
+  b.setAttribute('aria-busy', 'true');
+  holdWake();
+  const todo = [];
+  for (let i = 1; i <= parts; i++) if (st.got.indexOf(i) < 0) todo.push(i);
+  const tell = () => {
+    progress(st.got.length, parts);
+    say('دارم می‌فرستمش… ' + (parts > 1 ? fa(st.got.length) + ' از ' + fa(parts) + ' تیکه رفته · ' : '') + mb(total) + '. تا تموم نشده صفحه رو نبند.');
+  };
+  let failed = null;
+  const lane = async () => {
+    while (todo.length && !failed) {
+      const i = todo.shift();
+      try {
+        const data = await toB64(t.blob.slice((i - 1) * PART, Math.min(total, i * PART)));
+        for (let tries = 1; ; tries++) {
+          try {
+            await post(url, JSON.stringify({app: 'tapagh', kind: 'video', id: st.uid, part: i, parts, size: total, name: t.name, mime, data, meta}));
+            break;
+          } catch (e) {
+            if (tries >= 3 || failed) throw e;
+            await sleep(2000 * tries);
+          }
+        }
+        st.got.push(i);
+        keepSent(t.id, st);
+        tell();
+      } catch (e) { failed = failed || e; }
+    }
+  };
   try {
-    await navigator.share({files: [new File([take.blob], take.name, {type: take.type.split(';')[0]})], title: take.name});
+    tell();
+    await Promise.all(Array.from({length: Math.min(LANES, todo.length)}, lane));
+    if (failed) throw failed;
+    progress(parts, parts);
+    st.done = Date.now();
+    keepSent(t.id, st);
     markSaved();
+    say('رسید ✓ رفت تو درایوت (' + mb(total) + '). از اون‌جا برش می‌دارم و تپق‌ها و سکوت‌هاش رو درمیارم.');
   } catch (e) {
-    if (!(e && e.name === 'AbortError')) { download(take); markSaved(); }
+    const m = (e && e.message) || '';
+    say('نرفت. اینترنت رو چک کن و دوباره بزن؛ از همون‌جا که مونده ادامه می‌ده و ضبطت سر جاشه.' + (m && m !== 'Failed to fetch' && m !== 'Load failed' ? ' (' + m.slice(0, 80) + ')' : ''));
+  } finally {
+    sending = false;
+    b.removeAttribute('aria-busy');
+    if (!body.classList.contains('recording')) letWake();
+    if (take === t) paintSend(false);
   }
 }
 async function again() {
@@ -446,7 +610,7 @@ async function again() {
     return;
   }
   $('after').hidden = true;
-  takeEl.pause(); takeEl.hidden = true; cam.hidden = false;
+  takeEl.pause(); takeEl.hidden = true; frameEl.hidden = false;
   take = null;
   if (await openCam()) showRecorder();
   else { $('gate').hidden = false; }
@@ -546,6 +710,7 @@ function useText() {
 function tick(ts) {
   const dt = last ? Math.min(0.25, (ts - last) / 1000) : 0;
   last = ts;
+  if (drawing && drawMode === 'vfc' && cam.readyState >= 2 && performance.now() - lastDraw > 800) { drawMode = 'raf'; startDraw(); }
   if (body.classList.contains('recording')) {
     $('clock').textContent = clock((performance.now() - t0) / 1000);
     if (scrolling && !held) {
@@ -607,7 +772,7 @@ document.addEventListener('click', async e => {
   else if (a === 'close-sheet') closeSheet();
   else if (a === 'use-text') useText();
   else if (a === 'save') { if (take) { download(take); markSaved(); toast('دانلود شد؛ تو پوشه‌ی Download گوشیه.', 3200); } }
-  else if (a === 'share') share();
+  else if (a === 'send') sendTake();
   else if (a === 'again') again();
   else if (a === 'restore') restore();
   else if (a === 'forget') forget();
@@ -630,7 +795,7 @@ fromHash();
 checkPending();
 if (document.fonts && document.fonts.ready) document.fonts.ready.then(measure);
 requestAnimationFrame(tick);
-window.__cam = {get state() { return {script: !!script, words, perWord, speed, size, recording: body.classList.contains('recording'), take: take ? {name: take.name, size: take.blob.size, type: take.type, secs: take.secs} : null, pos, scrolling}; }};
+window.__cam = {get state() { return {script: !!script, words, perWord, speed, size, recording: body.classList.contains('recording'), take: take ? {id: take.id, name: take.name, size: take.blob.size, type: take.type, secs: take.secs} : null, pos, scrolling, canvas: canCanvas, drawMode, draws, sending}; }, setPart(n) { PART = Math.max(1024, n | 0); }};
 })();
 </script>
 </body>

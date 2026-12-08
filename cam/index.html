@@ -496,7 +496,7 @@ const inbox = () => { const u = ls.get('tapagh.inbox', ''); return typeof u === 
 let PART = 16 * 1048576, sending = false, sendArmed = 0;
 const LANES = 2;   // two parts on the way at once
 const sleep = ms => new Promise(r => setTimeout(r, ms));
-function say(msg) { const e = $('say'); e.textContent = msg || ''; e.hidden = !msg; }
+function say(msg) { const e = $('say'); e.textContent = msg || ''; e.hidden = !msg; requestAnimationFrame(fitTake); }
 function progress(done, total) {
   if (total == null) { $('prog').hidden = true; return; }
   $('prog').hidden = false;

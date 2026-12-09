@@ -62,6 +62,7 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
 .time{display:inline-flex;align-items:center;gap:8px;padding:3px 12px;border-radius:99px;background:var(--glass);border:1px solid var(--line);font-size:15px;font-weight:800;font-variant-numeric:tabular-nums}
 .time .dot{width:10px;height:10px;border-radius:50%;background:#9aa0a8}
 .time small{font-size:11px;font-weight:600;opacity:.75}
+.time small.low{opacity:1;color:#ffb020;font-weight:800}
 .lvl{display:block;width:44px;height:5px;border-radius:9px;background:rgba(255,255,255,.2);overflow:hidden}
 .lvl b{display:block;height:100%;width:100%;background:#3ddc84;transform-origin:right;transform:scaleX(0)}
 body.recording .time .dot{background:var(--rec);animation:blink 1s steps(2) infinite}
@@ -88,6 +89,7 @@ body.recording .side{visibility:hidden}
 <div class="row3">
 <div class="grp" style="display:none"><button data-a="slower" aria-label="کندتر">−</button><span id="spd">سرعت ۴</span><button data-a="faster" aria-label="تندتر">+</button></div>
 <div class="grp"><button data-a="smaller" aria-label="ریزتر">−</button><span>اندازه</span><button data-a="bigger" aria-label="درشت‌تر">+</button></div>
+<div class="grp"><button data-a="rot" aria-label="چرخوندنِ تصویرِ دوربین" style="width:auto;padding:0 14px;font-size:13px;font-weight:800">چرخش</button></div>
 </div>
 </div>
 
@@ -175,7 +177,7 @@ const ls = {
   get(k, d) { try { const v = localStorage.getItem(k); return v === null ? d : JSON.parse(v); } catch (e) { return d; } },
   set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
 };
-const K = {script: 'tapagh.cam.script', speed: 'tapagh.cam.speed', size: 'tapagh.cam.size', facing: 'tapagh.cam.facing'};
+const K = {script: 'tapagh.cam.script', speed: 'tapagh.cam.speed', size: 'tapagh.cam.size', facing: 'tapagh.cam.facing', device: 'tapagh.cam.device', rot: 'tapagh.cam.rot'};
 const SIZES = [18, 21, 24, 26, 29, 32, 36, 41, 46];
 const body = document.body, cam = $('cam'), takeEl = $('take'), prBox = $('prBox'), prText = $('prText');
 const OUT_W = 1080, OUT_H = 1920;
@@ -187,6 +189,10 @@ let script = null;
 let speed = clamp(Number(ls.get(K.speed, 4)) || 4, 1, 10);
 let size = clamp(Number(ls.get(K.size, 3)), 0, SIZES.length - 1);
 let facing = ls.get(K.facing, 'user') === 'environment' ? 'environment' : 'user';
+let devId = typeof ls.get(K.device, '') === 'string' ? ls.get(K.device, '') : '';
+let rot = [90, 270].indexOf(Number(ls.get(K.rot, 0))) >= 0 ? Number(ls.get(K.rot, 0)) : 0;
+let takeSrc = null, lowTold = '';
+const coarse = !!(window.matchMedia && matchMedia('(pointer: coarse)').matches);
 let stream = null, actx = null, meter = null, meterBuf = null;
 let rec = null, mime = '', chunks = [], t0 = 0, takeId = '', seq = 0, take = null, saved = false, againArmed = 0;
 let scrolling = false, held = false, pos = 0, perWord = 10, words = 1, last = 0, wake = null, counting = 0, warnedDb = false;
@@ -287,13 +293,52 @@ function paintSpeed() { $('spd').textContent = 'سرعت ' + fa(speed); }
 function setPaused(p) { $('prPause').hidden = true; }
 
 /* ---------- the reel frame: the camera cropped to 9:16 from the middle and drawn at 1080x1920; this canvas is what gets recorded ---------- */
+// how many real camera pixels end up inside the 9:16 frame (cw x ch), out of the camera's own vw x vh
+function cropSize() {
+  const vw = cam.videoWidth, vh = cam.videoHeight;
+  if (!vw || !vh) return null;
+  const rw = rot ? vh : vw, rh = rot ? vw : vh;
+  let cw = rw, ch = rh;
+  if (rw * OUT_H > rh * OUT_W) cw = rh * OUT_W / OUT_H; else ch = rw * OUT_H / OUT_W;
+  return {vw, vh, cw: Math.round(cw), ch: Math.round(ch)};
+}
 function drawFrame() {
   const vw = cam.videoWidth, vh = cam.videoHeight;
   if (!vw || !vh) return;
-  let sx = 0, sy = 0, sw = vw, sh = vh;
-  if (vw * OUT_H > vh * OUT_W) { sw = vh * OUT_W / OUT_H; sx = (vw - sw) / 2; }
-  else { sh = vw * OUT_H / OUT_W; sy = (vh - sh) / 2; }
-  try { cx.drawImage(cam, sx, sy, sw, sh, 0, 0, OUT_W, OUT_H); lastDraw = performance.now(); draws++; } catch (e) {}
+  try {
+    cx.imageSmoothingEnabled = true;
+    cx.imageSmoothingQuality = 'high';
+    if (!rot) {
+      let sx = 0, sy = 0, sw = vw, sh = vh;
+      if (vw * OUT_H > vh * OUT_W) { sw = vh * OUT_W / OUT_H; sx = (vw - sw) / 2; }
+      else { sh = vw * OUT_H / OUT_W; sy = (vh - sh) / 2; }
+      cx.drawImage(cam, sx, sy, sw, sh, 0, 0, OUT_W, OUT_H);
+    } else {
+      // the camera lies on its side: turned upright, its height is the frame's width
+      const rw = vh, rh = vw;
+      let cw = rw, ch = rh;
+      if (rw * OUT_H > rh * OUT_W) cw = rh * OUT_W / OUT_H; else ch = rw * OUT_H / OUT_W;
+      cx.save();
+      cx.translate(OUT_W / 2, OUT_H / 2);
+      cx.rotate(rot * Math.PI / 180);
+      cx.drawImage(cam, (vw - ch) / 2, (vh - cw) / 2, ch, cw, -OUT_H / 2, -OUT_W / 2, OUT_H, OUT_W);
+      cx.restore();
+    }
+    lastDraw = performance.now(); draws++;
+  } catch (e) {}
+}
+// the small label next to the clock: the real picture inside the frame, and a plain warning when it is too small for a reel
+function paintRes(tell) {
+  const s = cropSize(), el = $('res');
+  if (!s) return;
+  const low = canCanvas && s.cw < 1000;
+  el.textContent = canCanvas ? fa(s.cw) + '×' + fa(s.ch) : fa(s.vw) + '×' + fa(s.vh);
+  el.classList.toggle('low', low);
+  const key = s.vw + 'x' + s.vh + 'r' + rot;
+  if (tell && low && lowTold !== key && !body.classList.contains('recording')) {
+    lowTold = key;
+    toast('این دوربین ' + fa(s.vw) + '×' + fa(s.vh) + ' می‌ده و از این، فقط ' + fa(s.cw) + '×' + fa(s.ch) + ' تو قابِ ریل جا می‌شه؛ برای همین تصویر تار می‌شه. برای ' + fa(1080) + '×' + fa(1920) + 'ِ واقعی با گوشی ضبط کن، یا گوشی رو دوربینِ کامپیوتر کن و با دکمه‌ی دوربین انتخابش کن.', 9000);
+  }
 }
 function drawLoop() {
   if (!drawing) return;
@@ -344,15 +389,24 @@ async function openCam() {
   }
   stopTracks();
   const audio = {echoCancellation: false, noiseSuppression: false, autoGainControl: false, channelCount: {ideal: 1}};
-  const video = {facingMode: facing === 'user' ? 'user' : {ideal: 'environment'}, width: {ideal: 1920}, height: {ideal: 1080}, frameRate: {ideal: 30}};
-  try {
-    stream = await navigator.mediaDevices.getUserMedia({video, audio});
-  } catch (e) {
-    if (e && (e.name === 'OverconstrainedError' || e.name === 'ConstraintNotSatisfiedError')) {
-      try { stream = await navigator.mediaDevices.getUserMedia({video: {facingMode: video.facingMode}, audio}); }
-      catch (e2) { showErr(camError(e2)); return false; }
-    } else { showErr(camError(e)); return false; }
+  const tall = innerHeight > innerWidth;
+  const face = {facingMode: facing === 'user' ? 'user' : {ideal: 'environment'}};
+  // on a computer ask for the largest picture the camera has (up to 4K): the reel frame only uses the middle strip of it
+  const want = {width: {ideal: tall ? 1920 : 3840}, height: {ideal: tall ? 1080 : 2160}, frameRate: {ideal: 30}};
+  const tries = [];
+  if (devId) tries.push(Object.assign({deviceId: {exact: devId}}, want));
+  tries.push(Object.assign({}, face, want), face, true);
+  let err = null;
+  stream = null;
+  for (let i = 0; i < tries.length && !stream; i++) {
+    try { stream = await navigator.mediaDevices.getUserMedia({video: tries[i], audio}); }
+    catch (e) {
+      err = e;
+      if (devId && i === 0) { devId = ''; ls.set(K.device, ''); }
+      if (e && (e.name === 'NotAllowedError' || e.name === 'SecurityError')) break;
+    }
   }
+  if (!stream) { showErr(camError(err)); return false; }
   cam.srcObject = stream;
   cam.classList.toggle('mirror', facing === 'user');
   cv.classList.toggle('mirror', facing === 'user');
@@ -360,10 +414,18 @@ async function openCam() {
   const vt = stream.getVideoTracks()[0];
   const st = vt && vt.getSettings ? vt.getSettings() : {};
   // held upright but the camera came landscape: ask it for an upright picture, so the 9:16 crop isn't a thin slice
-  if (vt && vt.applyConstraints && innerHeight > innerWidth && st.width > st.height) {
+  if (vt && vt.applyConstraints && tall && st.width > st.height) {
     try { await vt.applyConstraints({width: {ideal: 1080}, height: {ideal: 1920}, frameRate: {ideal: 30}}); } catch (e) {}
+  } else if (vt && vt.applyConstraints && vt.getCapabilities && !tall) {
+    // a computer camera that has a larger picture than it gave: take the largest
+    try {
+      const c = vt.getCapabilities(), mw = c.width && c.width.max, mh = c.height && c.height.max;
+      if (mw && mh && (mh > (st.height || 0) + 8 || mw > (st.width || 0) + 8)) await vt.applyConstraints({width: {ideal: mw}, height: {ideal: mh}, frameRate: {ideal: 30}});
+    } catch (e) {}
   }
-  $('res').textContent = canCanvas ? '۹:۱۶' : (st.width && st.height ? fa(Math.min(st.width, st.height)) + 'p' : '');
+  if (!cam.__resBound) { cam.__resBound = true; cam.addEventListener('resize', () => paintRes(false)); cam.addEventListener('loadedmetadata', () => paintRes(false)); }
+  paintRes(false);
+  setTimeout(() => paintRes(true), 900);
   startDraw();
   if (vt) vt.addEventListener('ended', () => { if (rec && rec.state !== 'inactive') { toast('دوربین وسطِ ضبط قطع شد؛ همون‌قدر که ضبط شده بود نگه داشته شد.', 5000); stopRec(); } });
   startMeter();
@@ -417,7 +479,7 @@ async function startRec() {
   await countIn();
   if (!stream) return;
   mime = pickMime();
-  const bits = {videoBitsPerSecond: 8000000, audioBitsPerSecond: 128000};
+  const bits = {videoBitsPerSecond: 12000000, audioBitsPerSecond: 128000};
   rec = null;
   // the 9:16 reel canvas first, in every format this browser can write; the raw camera only as the very last resort
   if (canCanvas) {
@@ -439,7 +501,9 @@ async function startRec() {
   chunks = []; seq = 0; takeId = 't' + Date.now().toString(36);
   const type = rec.mimeType || mime || 'video/webm';
   const name = fileName(type);
-  dbPut('takes', {id: takeId, name, type, started: Date.now(), secs: 0, done: false, saved: false});
+  takeSrc = cropSize();
+  if (takeSrc) { const vt0 = stream && stream.getVideoTracks()[0]; takeSrc.cam = vt0 && vt0.label ? String(vt0.label).slice(0, 60) : ''; takeSrc.rot = rot; }
+  dbPut('takes', {id: takeId, name, type, started: Date.now(), secs: 0, done: false, saved: false, src: takeSrc});
   rec.ondataavailable = e => {
     if (!e.data || !e.data.size) return;
     chunks.push(e.data);
@@ -471,7 +535,7 @@ function finish(name, type) {
   rec = null;
   dbGet('takes', takeId).then(t => { if (t) { t.secs = secs; t.done = true; dbPut('takes', t); } });
   keepLast(3);
-  showTake({id: takeId, blob, type, secs, name}, false);
+  showTake({id: takeId, blob, type, secs, name, src: takeSrc}, false);
 }
 function showTake(t, wasSaved) {
   take = t; saved = !!wasSaved; againArmed = 0;
@@ -480,7 +544,7 @@ function showTake(t, wasSaved) {
   try { if (takeEl.src) URL.revokeObjectURL(takeEl.src); } catch (e) {}
   takeEl.src = URL.createObjectURL(t.blob);
   takeEl.hidden = false; frameEl.hidden = true;
-  $('afterInfo').textContent = [t.secs ? clock(t.secs) : '', mb(t.blob.size), t.name].filter(Boolean).join(' · ');
+  $('afterInfo').textContent = [t.secs ? clock(t.secs) : '', mb(t.blob.size), t.src && t.src.cw ? 'تصویرِ واقعی ' + fa(t.src.cw) + '×' + fa(t.src.ch) : '', t.name].filter(Boolean).join(' · ');
   paintSend(true);
   $('after').hidden = false;
   fitTake();
@@ -562,7 +626,7 @@ async function sendTake() {
   if (!st || !st.uid || st.parts !== parts || st.size !== total || !Array.isArray(st.got)) st = {uid: 'v' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7), parts, size: total, got: []};
   const mime = String(t.type || 'video/mp4').split(';')[0];
   const meta = {v: 1, app: 'tapagh-cam', k: (script && script.k) || '', t: (script && script.t) || '', p: (script && script.p) || '', f: (script && script.f) || '',
-    seconds: Math.round(t.secs || 0), w: canCanvas ? OUT_W : null, h: canCanvas ? OUT_H : null, sentAt: new Date().toISOString()};
+    seconds: Math.round(t.secs || 0), w: canCanvas ? OUT_W : null, h: canCanvas ? OUT_H : null, src: t.src || null, sentAt: new Date().toISOString()};
   const b = $('sendBtn');
   sending = true;
   b.setAttribute('aria-busy', 'true');
@@ -687,7 +751,7 @@ async function restore() {
   if (!pending) return;
   const blob = await dbBlob(pending);
   if (!blob) { toast('اون ضبط دیگه پیدا نشد.'); await dbDrop(pending.id); checkPending(); return; }
-  showTake({id: pending.id, blob, type: pending.type, secs: pending.secs, name: pending.name}, false);
+  showTake({id: pending.id, blob, type: pending.type, secs: pending.secs, name: pending.name, src: pending.src || null}, false);
 }
 async function forget() {
   if (!pending) return;
@@ -759,9 +823,31 @@ document.addEventListener('click', async e => {
   }
   else if (a === 'rec') { if (body.classList.contains('recording')) stopRec(); else startRec(); }
   else if (a === 'flip') {
-    facing = facing === 'user' ? 'environment' : 'user';
-    ls.set(K.facing, facing);
-    if (await openCam()) toast(facing === 'user' ? 'دوربینِ جلو' : 'دوربینِ پشت');
+    if (body.classList.contains('recording')) return;
+    let cams = [];
+    try { cams = (await navigator.mediaDevices.enumerateDevices()).filter(d => d.kind === 'videoinput' && d.deviceId); } catch (e) {}
+    if (!coarse) {
+      if (cams.length < 2) { toast('فقط همین یه دوربین به این کامپیوتر وصله. اگه گوشی رو دوربینِ کامپیوتر کنی، با همین دکمه انتخابش می‌کنی.', 5600); return; }
+      const vt = stream && stream.getVideoTracks()[0];
+      const curId = (vt && vt.getSettings && vt.getSettings().deviceId) || devId;
+      const next = cams[(cams.findIndex(d => d.deviceId === curId) + 1) % cams.length];
+      devId = next.deviceId; ls.set(K.device, devId);
+      lowTold = '';
+      if (await openCam()) toast('دوربین: ' + (next.label || 'دوربینِ بعدی'), 3200);
+    } else {
+      facing = facing === 'user' ? 'environment' : 'user';
+      ls.set(K.facing, facing);
+      devId = ''; ls.set(K.device, '');
+      if (await openCam()) toast(facing === 'user' ? 'دوربینِ جلو' : 'دوربینِ پشت');
+    }
+  }
+  else if (a === 'rot') {
+    if (body.classList.contains('recording')) return;
+    rot = rot === 0 ? 90 : (rot === 90 ? 270 : 0);
+    ls.set(K.rot, rot);
+    lowTold = '';
+    paintRes(false);
+    toast(rot ? 'تصویر ' + fa(rot) + ' درجه چرخید. این برای وقتیه که دوربین رو به پهلو گذاشتی تا کلِ کادرش تو ریل جا بشه.' : 'چرخش خاموش شد.', 4200);
   }
   else if (a === 'faster' || a === 'slower') { speed = clamp(speed + (a === 'faster' ? 1 : -1), 1, 10); ls.set(K.speed, speed); paintSpeed(); }
   else if (a === 'bigger' || a === 'smaller') {

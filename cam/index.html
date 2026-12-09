@@ -44,7 +44,7 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
 
 <style>
 .pr{position:fixed;top:0;inset-inline:0;z-index:2;height:min(46vh,440px);padding-top:env(safe-area-inset-top,0px);background:linear-gradient(rgba(0,0,0,.8),rgba(0,0,0,.66) 78%,rgba(0,0,0,0))}
-.pr-box{height:100%;overflow-y:auto;scrollbar-width:none;padding:0 max(18px,5vw);-webkit-mask-image:linear-gradient(transparent,#000 9%,#000 74%,transparent);mask-image:linear-gradient(transparent,#000 9%,#000 74%,transparent);touch-action:pan-y}
+.pr-box{height:100%;overflow-y:auto;cursor:grab;scrollbar-width:none;padding:0 max(18px,5vw);-webkit-mask-image:linear-gradient(transparent,#000 9%,#000 74%,transparent);mask-image:linear-gradient(transparent,#000 9%,#000 74%,transparent);touch-action:pan-y}
 .pr-box::-webkit-scrollbar{display:none}
 .pr-text{max-width:760px;margin:0 auto;padding:calc(var(--fs)*1.6) 0 46vh;font-size:var(--fs);line-height:1.75;font-weight:700;text-shadow:0 1px 3px rgba(0,0,0,.7)}
 .pr-text p{margin:0 0 .7em}
@@ -54,7 +54,7 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
 </style>
 <section class="pr" id="pr" aria-label="متن" hidden>
 <div class="pr-box" id="prBox"><div class="pr-text" id="prText"></div></div>
-<p class="pr-pause" id="prPause" hidden>متن وایساده؛ بزن رو متن تا راه بیفته</p>
+<p class="pr-pause" id="prPause" hidden></p>
 </section>
 
 <style>
@@ -86,7 +86,7 @@ body.recording .side{visibility:hidden}
 <button class="side" data-a="flip" aria-label="عوض کردنِ دوربین"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><path d="M9.5 13.5a3 3 0 0 0 5.2 1.7M14.5 12a3 3 0 0 0-5.2-1.7"/><path d="M14.9 16.6l-.2-1.6 1.6-.2M9.1 9.4l.2 1.6-1.6.2"/></svg></button>
 </div>
 <div class="row3">
-<div class="grp"><button data-a="slower" aria-label="کندتر">−</button><span id="spd">سرعت ۴</span><button data-a="faster" aria-label="تندتر">+</button></div>
+<div class="grp" style="display:none"><button data-a="slower" aria-label="کندتر">−</button><span id="spd">سرعت ۴</span><button data-a="faster" aria-label="تندتر">+</button></div>
 <div class="grp"><button data-a="smaller" aria-label="ریزتر">−</button><span>اندازه</span><button data-a="bigger" aria-label="درشت‌تر">+</button></div>
 </div>
 </div>
@@ -284,7 +284,7 @@ function measure() {
   perWord = Math.max(1, h / words);
 }
 function paintSpeed() { $('spd').textContent = 'سرعت ' + fa(speed); }
-function setPaused(p) { $('prPause').hidden = !p || !body.classList.contains('recording'); }
+function setPaused(p) { $('prPause').hidden = true; }
 
 /* ---------- the reel frame: the camera cropped to 9:16 from the middle and drawn at 1080x1920; this canvas is what gets recorded ---------- */
 function drawFrame() {
@@ -380,9 +380,9 @@ function startMeter() {
     src.connect(meter);
   } catch (e) { meter = null; }
 }
+const MIMES = ['video/mp4;codecs=avc1,mp4a.40.2', 'video/mp4', 'video/webm;codecs=vp9,opus', 'video/webm;codecs=vp8,opus', 'video/webm'];
 function pickMime() {
-  const list = ['video/mp4;codecs=avc1,mp4a.40.2', 'video/mp4', 'video/webm;codecs=vp9,opus', 'video/webm;codecs=vp8,opus', 'video/webm'];
-  for (const m of list) { try { if (MediaRecorder.isTypeSupported(m)) return m; } catch (e) {} }
+  for (const m of MIMES) { try { if (MediaRecorder.isTypeSupported(m)) return m; } catch (e) {} }
   return '';
 }
 
@@ -417,14 +417,24 @@ async function startRec() {
   await countIn();
   if (!stream) return;
   mime = pickMime();
-  const opts = Object.assign(mime ? {mimeType: mime} : {}, {videoBitsPerSecond: 5000000, audioBitsPerSecond: 128000});
-  try { rec = new MediaRecorder(recSource(), opts); }
-  catch (e) {
-    try { rec = new MediaRecorder(stream, opts); }
+  const bits = {videoBitsPerSecond: 8000000, audioBitsPerSecond: 128000};
+  rec = null;
+  // the 9:16 reel canvas first, in every format this browser can write; the raw camera only as the very last resort
+  if (canCanvas) {
+    if (!drawing) startDraw();
+    const src = recSource();
+    for (const m of [mime].concat(MIMES.filter(x => x !== mime)).concat([''])) {
+      if (m && !(window.MediaRecorder.isTypeSupported && MediaRecorder.isTypeSupported(m))) continue;
+      try { rec = new MediaRecorder(src, Object.assign(m ? {mimeType: m} : {}, bits)); mime = m; break; } catch (e) { rec = null; }
+    }
+  }
+  if (!rec) {
+    try { rec = new MediaRecorder(stream, Object.assign(mime ? {mimeType: mime} : {}, bits)); }
     catch (e2) {
       try { rec = new MediaRecorder(stream); }
       catch (e3) { showErr('ضبط شروع نشد. صفحه رو ببند و دوباره باز کن.'); return; }
     }
+    toast('این مرورگر نتونست کادرِ ریل رو ضبط کنه؛ تصویر به همون اندازه‌ی دوربین ضبط می‌شه. تو Chrome بازش کن.', 5000);
   }
   chunks = []; seq = 0; takeId = 't' + Date.now().toString(36);
   const type = rec.mimeType || mime || 'video/webm';
@@ -441,7 +451,7 @@ async function startRec() {
   body.classList.add('recording');
   $('recBtn').setAttribute('aria-label', 'تمومِ ضبط');
   pos = prBox.scrollTop;
-  scrolling = true; held = false;
+  scrolling = false; held = false;
   setPaused(false);
   holdWake();
 }
@@ -713,12 +723,6 @@ function tick(ts) {
   if (drawing && drawMode === 'vfc' && cam.readyState >= 2 && performance.now() - lastDraw > 800) { drawMode = 'raf'; startDraw(); }
   if (body.classList.contains('recording')) {
     $('clock').textContent = clock((performance.now() - t0) / 1000);
-    if (scrolling && !held) {
-      pos += (75 + speed * 15) / 60 * perWord * dt;
-      const max = prBox.scrollHeight - prBox.clientHeight;
-      if (pos >= max) pos = max;
-      prBox.scrollTop = pos;
-    }
   }
   if (meter && !$('ctl').hidden) {
     meter.getFloatTimeDomainData(meterBuf);
@@ -730,21 +734,20 @@ function tick(ts) {
   requestAnimationFrame(tick);
 }
 
-/* text: tap to pause or go on, drag to move it by hand */
+/* text: it only moves when he moves it: mouse wheel, dragging with the mouse, a finger, or the arrow keys */
 let down = null;
-prBox.addEventListener('pointerdown', e => { down = {y: e.clientY, t: e.timeStamp, moved: false}; held = true; });
-prBox.addEventListener('pointermove', e => { if (down && Math.abs(e.clientY - down.y) > 8) down.moved = true; });
-prBox.addEventListener('pointercancel', () => { if (down) down.moved = true; held = false; pos = prBox.scrollTop; down = null; });
-prBox.addEventListener('pointerup', e => {
-  held = false;
-  pos = prBox.scrollTop;
-  if (down && !down.moved && e.timeStamp - down.t < 400 && body.classList.contains('recording')) {
-    scrolling = !scrolling;
-    setPaused(!scrolling);
-  }
-  down = null;
+prBox.addEventListener('pointerdown', e => {
+  if (e.pointerType !== 'mouse' || e.button !== 0) return;
+  down = {y: e.clientY, top: prBox.scrollTop};
+  held = true;
+  try { prBox.setPointerCapture(e.pointerId); } catch (err) {}
 });
-prBox.addEventListener('scroll', () => { if (held || !scrolling) pos = prBox.scrollTop; }, {passive: true});
+prBox.addEventListener('pointermove', e => { if (down) prBox.scrollTop = down.top - (e.clientY - down.y); });
+const letGo = () => { held = false; down = null; pos = prBox.scrollTop; };
+prBox.addEventListener('pointerup', letGo);
+prBox.addEventListener('pointercancel', letGo);
+prBox.addEventListener('scroll', () => { pos = prBox.scrollTop; }, {passive: true});
+function nudge(px) { prBox.scrollBy({top: px, behavior: 'smooth'}); }
 
 document.addEventListener('click', async e => {
   const b = e.target.closest('button');
@@ -780,7 +783,13 @@ document.addEventListener('click', async e => {
 $('sheet').addEventListener('click', e => { if (e.target === $('sheet')) closeSheet(); });
 document.addEventListener('keydown', e => {
   if (!$('sheet').hidden) { if (e.key === 'Escape') closeSheet(); return; }
-  if (e.key === ' ' && !$('ctl').hidden) { e.preventDefault(); $('recBtn').click(); }
+  if (e.key === ' ' && !$('ctl').hidden) { e.preventDefault(); $('recBtn').click(); return; }
+  if ($('pr').hidden) return;
+  const line = SIZES[size] * 1.75;
+  if (e.key === 'ArrowDown') { e.preventDefault(); nudge(line * 2); }
+  else if (e.key === 'ArrowUp') { e.preventDefault(); nudge(-line * 2); }
+  else if (e.key === 'PageDown') { e.preventDefault(); nudge(prBox.clientHeight * 0.8); }
+  else if (e.key === 'PageUp') { e.preventDefault(); nudge(-prBox.clientHeight * 0.8); }
 });
 document.addEventListener('visibilitychange', () => { if (!document.hidden && body.classList.contains('recording')) holdWake(); });
 window.addEventListener('pagehide', () => { if (rec && rec.state !== 'inactive') { try { rec.stop(); } catch (e) {} } });

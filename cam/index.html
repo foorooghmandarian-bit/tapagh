@@ -89,6 +89,7 @@ body.recording .side{visibility:hidden}
 <div class="row3">
 <div class="grp" style="display:none"><button data-a="slower" aria-label="کندتر">−</button><span id="spd">سرعت ۴</span><button data-a="faster" aria-label="تندتر">+</button></div>
 <div class="grp"><button data-a="smaller" aria-label="ریزتر">−</button><span>اندازه</span><button data-a="bigger" aria-label="درشت‌تر">+</button></div>
+<div class="grp"><button data-a="fit" id="fitBtn" aria-label="کادرِ ضبط: کامل یا عمودی" style="width:auto;padding:0 14px;font-size:13px;font-weight:800">کادر: کامل</button></div>
 <div class="grp"><button data-a="rot" aria-label="چرخوندنِ تصویرِ دوربین" style="width:auto;padding:0 14px;font-size:13px;font-weight:800">چرخش</button></div>
 </div>
 </div>
@@ -177,10 +178,10 @@ const ls = {
   get(k, d) { try { const v = localStorage.getItem(k); return v === null ? d : JSON.parse(v); } catch (e) { return d; } },
   set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
 };
-const K = {script: 'tapagh.cam.script', speed: 'tapagh.cam.speed', size: 'tapagh.cam.size', facing: 'tapagh.cam.facing', device: 'tapagh.cam.device', rot: 'tapagh.cam.rot'};
+const K = {script: 'tapagh.cam.script', speed: 'tapagh.cam.speed', size: 'tapagh.cam.size', facing: 'tapagh.cam.facing', device: 'tapagh.cam.device', rot: 'tapagh.cam.rot', fit: 'tapagh.cam.fit'};
 const SIZES = [18, 21, 24, 26, 29, 32, 36, 41, 46];
 const body = document.body, cam = $('cam'), takeEl = $('take'), prBox = $('prBox'), prText = $('prText');
-const OUT_W = 1080, OUT_H = 1920;
+let OUT_W = 1080, OUT_H = 1920;
 const cv = $('cv'), frameEl = $('frame');
 const cx = cv.getContext('2d', {alpha: false});
 const canCanvas = !!(cx && cv.captureStream);
@@ -191,6 +192,8 @@ let size = clamp(Number(ls.get(K.size, 3)), 0, SIZES.length - 1);
 let facing = ls.get(K.facing, 'user') === 'environment' ? 'environment' : 'user';
 let devId = typeof ls.get(K.device, '') === 'string' ? ls.get(K.device, '') : '';
 let rot = [90, 270].indexOf(Number(ls.get(K.rot, 0))) >= 0 ? Number(ls.get(K.rot, 0)) : 0;
+// «کامل»: the camera's own whole picture, exactly as the computer's camera shows it (no zoom); «عمودی»: only the 9:16 strip from the middle
+let fit = ls.get(K.fit, 'full') === 'reel' ? 'reel' : 'full';
 let takeSrc = null, lowTold = '';
 const coarse = !!(window.matchMedia && matchMedia('(pointer: coarse)').matches);
 let stream = null, actx = null, meter = null, meterBuf = null;
@@ -292,7 +295,21 @@ function measure() {
 function paintSpeed() { $('spd').textContent = 'سرعت ' + fa(speed); }
 function setPaused(p) { $('prPause').hidden = true; }
 
-/* ---------- the reel frame: the camera cropped to 9:16 from the middle and drawn at 1080x1920; this canvas is what gets recorded ---------- */
+/* ---------- the recorded frame: in «کامل» the camera's whole picture (long side up to 1920), in «عمودی» the 9:16 strip from the middle at 1080x1920; this canvas is what gets recorded ---------- */
+function setOut() {
+  if (body.classList.contains('recording')) return;
+  let w = 1080, h = 1920;
+  const vw = cam.videoWidth, vh = cam.videoHeight;
+  if (fit === 'full' && vw && vh) {
+    const rw = rot ? vh : vw, rh = rot ? vw : vh, k = Math.min(1, 1920 / Math.max(rw, rh));
+    w = Math.max(2, Math.round(rw * k / 2) * 2); h = Math.max(2, Math.round(rh * k / 2) * 2);
+  }
+  if (w !== OUT_W || h !== OUT_H) { OUT_W = w; OUT_H = h; cv.width = w; cv.height = h; }
+  frameEl.style.aspectRatio = OUT_W + ' / ' + OUT_H;
+  frameEl.style.width = 'min(100vw, calc(100vh * ' + OUT_W + ' / ' + OUT_H + '))';
+  frameEl.style.width = 'min(100vw, calc(100dvh * ' + OUT_W + ' / ' + OUT_H + '))';
+}
+function paintFit() { const b = $('fitBtn'); if (b) b.textContent = fit === 'full' ? 'کادر: کامل' : 'کادر: عمودی'; }
 // how many real camera pixels end up inside the 9:16 frame (cw x ch), out of the camera's own vw x vh
 function cropSize() {
   const vw = cam.videoWidth, vh = cam.videoHeight;
@@ -329,15 +346,17 @@ function drawFrame() {
 }
 // the small label next to the clock: the real picture inside the frame, and a plain warning when it is too small for a reel
 function paintRes(tell) {
+  setOut();
   const s = cropSize(), el = $('res');
   if (!s) return;
-  const low = canCanvas && s.cw < 1000;
+  const low = canCanvas && (fit === 'full' ? Math.max(s.cw, s.ch) < 1200 : s.cw < 1000);
   el.textContent = canCanvas ? fa(s.cw) + '×' + fa(s.ch) : fa(s.vw) + '×' + fa(s.vh);
   el.classList.toggle('low', low);
   const key = s.vw + 'x' + s.vh + 'r' + rot;
   if (tell && low && lowTold !== key && !body.classList.contains('recording')) {
     lowTold = key;
-    toast('این دوربین ' + fa(s.vw) + '×' + fa(s.vh) + ' می‌ده و از این، فقط ' + fa(s.cw) + '×' + fa(s.ch) + ' تو قابِ ریل جا می‌شه؛ برای همین تصویر تار می‌شه. برای ' + fa(1080) + '×' + fa(1920) + 'ِ واقعی با گوشی ضبط کن، یا گوشی رو دوربینِ کامپیوتر کن و با دکمه‌ی دوربین انتخابش کن.', 9000);
+    if (fit === 'full') toast('این دوربین فقط ' + fa(s.vw) + '×' + fa(s.vh) + ' می‌ده؛ برای همین تصویر یه کم تار می‌شه. اگه دوربینِ بهتری داری، با دکمه‌ی دوربین انتخابش کن.', 7000);
+    else toast('این دوربین ' + fa(s.vw) + '×' + fa(s.vh) + ' می‌ده و از این، فقط ' + fa(s.cw) + '×' + fa(s.ch) + ' تو قابِ ریل جا می‌شه؛ برای همین تصویر تار می‌شه. برای ' + fa(1080) + '×' + fa(1920) + 'ِ واقعی با گوشی ضبط کن، یا گوشی رو دوربینِ کامپیوتر کن و با دکمه‌ی دوربین انتخابش کن.', 9000);
   }
 }
 function drawLoop() {
@@ -391,8 +410,10 @@ async function openCam() {
   const audio = {echoCancellation: false, noiseSuppression: false, autoGainControl: false, channelCount: {ideal: 1}};
   const tall = innerHeight > innerWidth;
   const face = {facingMode: facing === 'user' ? 'user' : {ideal: 'environment'}};
-  // on a computer ask for the largest picture the camera has (up to 4K): the reel frame only uses the middle strip of it
-  const want = {width: {ideal: tall ? 1920 : 3840}, height: {ideal: tall ? 1080 : 2160}, frameRate: {ideal: 30}};
+  // «کامل»: ask for the camera's normal full-HD picture, so it looks exactly as in the computer's own camera;
+  // «عمودی»: on a computer ask for the largest picture the camera has (up to 4K), because only the middle strip of it is used
+  const big = fit === 'reel' && !tall;
+  const want = {width: {ideal: big ? 3840 : 1920}, height: {ideal: big ? 2160 : 1080}, frameRate: {ideal: 30}};
   const tries = [];
   if (devId) tries.push(Object.assign({deviceId: {exact: devId}}, want));
   tries.push(Object.assign({}, face, want), face, true);
@@ -416,7 +437,7 @@ async function openCam() {
   // held upright but the camera came landscape: ask it for an upright picture, so the 9:16 crop isn't a thin slice
   if (vt && vt.applyConstraints && tall && st.width > st.height) {
     try { await vt.applyConstraints({width: {ideal: 1080}, height: {ideal: 1920}, frameRate: {ideal: 30}}); } catch (e) {}
-  } else if (vt && vt.applyConstraints && vt.getCapabilities && !tall) {
+  } else if (vt && vt.applyConstraints && vt.getCapabilities && !tall && fit === 'reel') {
     // a computer camera that has a larger picture than it gave: take the largest
     try {
       const c = vt.getCapabilities(), mw = c.width && c.width.max, mh = c.height && c.height.max;
@@ -502,7 +523,7 @@ async function startRec() {
   const type = rec.mimeType || mime || 'video/webm';
   const name = fileName(type);
   takeSrc = cropSize();
-  if (takeSrc) { const vt0 = stream && stream.getVideoTracks()[0]; takeSrc.cam = vt0 && vt0.label ? String(vt0.label).slice(0, 60) : ''; takeSrc.rot = rot; }
+  if (takeSrc) { const vt0 = stream && stream.getVideoTracks()[0]; takeSrc.cam = vt0 && vt0.label ? String(vt0.label).slice(0, 60) : ''; takeSrc.rot = rot; takeSrc.fit = fit; takeSrc.out = [OUT_W, OUT_H]; }
   dbPut('takes', {id: takeId, name, type, started: Date.now(), secs: 0, done: false, saved: false, src: takeSrc});
   rec.ondataavailable = e => {
     if (!e.data || !e.data.size) return;
@@ -841,6 +862,15 @@ document.addEventListener('click', async e => {
       if (await openCam()) toast(facing === 'user' ? 'دوربینِ جلو' : 'دوربینِ پشت');
     }
   }
+  else if (a === 'fit') {
+    if (body.classList.contains('recording')) return;
+    fit = fit === 'full' ? 'reel' : 'full';
+    ls.set(K.fit, fit);
+    lowTold = '';
+    paintFit();
+    if (stream) await openCam(); else paintRes(false);
+    toast(fit === 'full' ? 'کادرِ کامل: همون تصویری که دوربینِ کامپیوترت نشون می‌ده، بدونِ هیچ زومی ضبط می‌شه.' : 'کادرِ عمودی: فقط نوارِ وسطِ تصویر (۹ به ۱۶) ضبط می‌شه؛ برای همین تصویر زوم‌شده به نظر میاد.', 5200);
+  }
   else if (a === 'rot') {
     if (body.classList.contains('recording')) return;
     rot = rot === 0 ? 90 : (rot === 90 ? 270 : 0);
@@ -884,6 +914,8 @@ window.addEventListener('hashchange', fromHash);
 
 script = normalize(ls.get(K.script, null));
 paintSpeed();
+paintFit();
+setOut();
 renderText();
 paintGate();
 fromHash();

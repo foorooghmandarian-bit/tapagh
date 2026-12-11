@@ -1,0 +1,393 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#16181d">
+<meta name="format-detection" content="telephone=no">
+<meta name="robots" content="noindex">
+<title>تیکه‌های کتاب</title>
+<meta name="description" content="ده تا تیکه از کتاب‌های روان‌شناسی و رابطه، برای خوندن و برای ضبط کردن جلوی دوربین تو همین صفحه.">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;600;800;900&display=swap">
+<style>
+/* IDEA    a stack of book covers to read one after another; each one can be recorded on the spot
+   COLOUR  one flat cover colour per book, its own ink on top; the page behind is near-black
+   TYPE    Vazirmatn 900 for the first sentence, 400 for the reading text
+   LAYOUT  one card per book, one column up to 640px, the card's buttons at its end; the camera opens over the page */
+:root{color-scheme:dark;--ink:#16181d;--rec:#e5383b;--font:Vazirmatn,Tahoma,"Segoe UI",system-ui,sans-serif}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{height:100%;margin:0}
+body{background:var(--ink);color:#fff;font:16px/1.8 var(--font);overflow:hidden;-webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent;-webkit-text-size-adjust:100%}
+button{font:inherit;color:inherit;cursor:pointer}
+bdi.en{font-weight:800;white-space:nowrap}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+.top{position:fixed;top:0;inset-inline:0;z-index:5;display:flex;justify-content:space-between;align-items:center;padding:12px 14px;pointer-events:none}
+.pill{padding:5px 14px;border-radius:99px;background:rgba(10,10,12,.6);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);color:#fff;font-size:14px;line-height:1.6;font-weight:800;white-space:nowrap}
+.pill.n{font-weight:600}
+
+.feed{position:fixed;inset:0;overflow-y:auto;scroll-snap-type:y proximity;overscroll-behavior-y:contain;scrollbar-width:none}
+.feed::-webkit-scrollbar{display:none}
+.card{min-height:100%;scroll-snap-align:start;background:var(--c);color:var(--k);display:flex}
+.col{width:100%;max-width:640px;margin:0 auto;padding:68px max(20px,5vw) 30px;display:flex;flex-direction:column}
+.chip{display:flex;flex-wrap:wrap;gap:2px 10px;align-items:baseline;margin:0 0 14px;font-size:13.5px;line-height:1.7;font-weight:600;opacity:.88}
+.hook{margin:0 0 18px;font-weight:900;font-size:clamp(25px,6.6vw,36px);line-height:1.5;text-wrap:balance}
+.txt p{margin:0 0 .85em;font-size:clamp(17px,4.5vw,19.5px);line-height:2.05}
+.src{margin:4px 0 0;font-size:13.5px;line-height:1.7;opacity:.8}
+.cap{display:none}
+.cap p{margin:0 0 .8em;font-size:clamp(17px,4.5vw,19.5px);line-height:2}
+.cap .tags{font-size:15px;line-height:1.9;opacity:.9}
+.card[data-view="cap"] .txt,.card[data-view="cap"] .src{display:none}
+.card[data-view="cap"] .cap{display:block}
+.acts{margin-top:auto;padding-top:22px;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.btn{min-height:46px;padding:0 16px;border-radius:99px;border:1.5px solid currentColor;background:none;font-size:14.5px;line-height:1.5;font-weight:800;white-space:nowrap;display:inline-flex;align-items:center;gap:8px;touch-action:manipulation;-webkit-appearance:none;appearance:none}
+.btn.go{background:var(--k);color:var(--c);border-color:var(--k)}
+.btn.go i{width:12px;height:12px;border-radius:50%;background:var(--rec);flex:none}
+.btn:focus-visible,.bar button:focus-visible{outline:3px solid currentColor;outline-offset:2px}
+.meta{flex-basis:100%;display:flex;flex-wrap:wrap;gap:4px 12px;margin:6px 0 0;font-size:13px;line-height:1.7;opacity:.85}
+.done{font-weight:800}
+
+.cam{position:fixed;inset:0;z-index:50;background:#000;display:flex;flex-direction:column}
+.cam .hold{flex:1 1 auto;min-height:0;position:relative}
+.cam iframe{position:absolute;inset:0;width:100%;height:100%;border:0;background:#000}
+.bar{flex:none;display:flex;align-items:center;gap:12px;padding:6px 12px;background:#0d0f13;border-top:1px solid rgba(255,255,255,.14)}
+.bar button{min-height:40px;padding:0 14px;border-radius:99px;border:1.5px solid rgba(255,255,255,.5);background:none;color:#fff;font-size:14px;font-weight:800;white-space:nowrap;touch-action:manipulation}
+.bar span{font-size:13px;line-height:1.6;color:#ffd166;font-weight:600}
+.toast{position:fixed;inset-inline:0;bottom:22px;z-index:60;margin:0 auto;width:max-content;max-width:88vw;padding:8px 16px;border-radius:14px;background:rgba(10,10,12,.9);color:#fff;font-size:14px;line-height:1.7;font-weight:600;text-align:center;opacity:0;transform:translateY(8px);transition:opacity .2s ease,transform .2s ease;pointer-events:none}
+.toast.on{opacity:1;transform:none}
+</style>
+</head>
+<body>
+<header class="top">
+<span class="pill">تیکه‌های کتاب</span>
+<span class="pill n" id="count"></span>
+</header>
+<main class="feed" id="feed" aria-label="تیکه‌های کتاب"></main>
+
+<div class="cam" id="cam" hidden>
+<div class="hold" id="camHold"></div>
+<div class="bar"><button type="button" id="camBack">برگشت به متن‌ها</button><span id="camNote" role="status" aria-live="polite"></span></div>
+</div>
+<p class="toast" id="toast" role="status" aria-live="polite"></p>
+
+<script>
+(() => {
+'use strict';
+const $ = id => document.getElementById(id);
+const fa = n => String(n).replace(/[0-9]/g, d => '۰۱۲۳۴۵۶۷۸۹'[d]);
+const store = {
+  get(k, d) { try { const v = localStorage.getItem(k); return v === null ? d : JSON.parse(v); } catch (e) { return d; } },
+  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+};
+const APP = 'تیکه‌های کتاب';
+const KEY = 'tapagh.ketab.v1';
+
+const CARDS = [
+{id: 'courage', en: 'The Courage to Be Disliked', by: 'شجاعتِ منفور بودن · کیشیمی و کوگا', src: 'از شبِ اولِ کتاب', c: '#1f3a5f', k: '#ffffff',
+ hooks: ['«دستِ خودم نبود» نداریم.', 'چرا با اینکه ناراضی‌ای، عوض نمی‌شی؟', 'گذشته‌ت مقصر نیست.', 'خشم از دستت در نمی‌ره؛ خودت درش میاری.'],
+ body: [
+  'اگه گذشته آدم رو می‌ساخت، همه‌ی کسایی که بچگیِ سختی داشتن باید شبیهِ هم می‌شدن، ولی نمی‌شن. پس چیزی که ما رو می‌سازه خودِ اتفاق نیست؛ معنایی‌ه که خودمون بهش می‌دیم. به خاطرِ همین سؤالِ درست «چی باعثش شد؟» نیست؛ سؤالِ درست اینه که «این رفتار الان به چه دردم می‌خوره؟».',
+  'مثلاً خشم. مادری وسطِ داد زدن سرِ دخترش تلفن رو جواب می‌ده و خیلی مؤدب حرف می‌زنه، بعد قطع می‌کنه و دوباره داد می‌زنه. یعنی خشم از دستش در نرفته؛ خشم ابزاری‌ه که برای کوتاه اومدنِ طرف درش میاره.',
+  'حالا چرا آدما با اینکه ناراضی‌ان عوض نمی‌شن؟ به خاطرِ اینکه ناراضی بودنِ آشنا از دلشوره‌ی یه زندگیِ ناآشنا راحت‌تره. پس «نمی‌تونم عوض شم» تصمیمی‌ه که هر روز دوباره می‌گیریم. چیزی که کم داریم توانایی نیست؛ جرئته.'],
+ cap: 'بیشترِ ما یه جمله داریم که سال‌هاست باهاش خودمون رو از تغییر معاف کردیم. جمله‌ی تو چیه؟',
+ tags: '#شجاعت_منفور_بودن #آدلر #تغییر #خودشناسی #روانشناسی #کتاب'},
+
+{id: 'hold', en: 'Hold Me Tight', by: 'مرا محکم بگیر · سو جانسون', src: 'از بخشِ اول و گفت‌وگوی اولِ کتاب', c: '#c2362b', k: '#ffffff',
+ hooks: ['دعوا سرِ ظرف نیست.', 'چرا سرِ چیزای کوچیک دعواتون می‌شه؟', 'هر چی بیشتر غر می‌زنی، اون بیشتر ساکت می‌شه.', 'پشتِ هر دعوا یه سؤاله: هستی برام؟'],
+ body: [
+  'عشقِ دو تا آدمِ بزرگ همون پیوندی‌ه که بچه با مادرش داره (attachment). ما تا آخرِ عمر یه نفر رو می‌خوایم که وقتی صداش می‌زنیم بیاد، و این نیاز ضعف نیست؛ برنامه‌ی زنده موندنِ ماست.',
+  'به خاطرِ همین وقتی حس می‌کنیم طرفمون در دسترس نیست، مغز زنگِ خطر می‌زنه و فقط دو تا کار بلده: یا با عصبانیت و غر فشار میاره که یه جوابی بگیره، یا بی‌حس می‌شه و عقب می‌کشه که کمتر درد بکشه.',
+  'این دو تا همدیگه رو بدتر می‌کنن. هر چی یکی بیشتر فشار میاره، اون یکی بیشتر عقب می‌ره، و هر چی اون عقب‌تر می‌ره، این بیشتر فشار میاره. اسمِ این چرخه «پولکای اعتراض» (Protest Polka) ـه.',
+  'پس دعوا سرِ ظرف و دیر اومدن نیست؛ سؤالِ پشتش اینه که «هستی برام؟». به خاطرِ همین یاد گرفتنِ فنِ حرف زدن دعوا رو تموم نمی‌کنه. دشمن اون یکی آدم نیست، خودِ چرخه‌ست. وسطِ دعوا همین که یکی بگه «باز افتادیم تو همون حلقه»، یه قدم ازش اومدین بیرون.'],
+ cap: 'آخرین دعواتون رو یادت بیار. اگه موضوعش رو برداری، زیرش چی می‌مونه؟',
+ tags: '#رابطه #دعوای_زن_و_شوهر #دلبستگی #زوج #روانشناسی_رابطه #کتاب'},
+
+{id: 'why', en: 'Why Does He Do That?', by: 'چرا این کار رو می‌کنه؟ · لاندی بنکرافت', src: 'از فصل‌های ۲، ۳ و ۶ِ کتاب', c: '#23262b', k: '#ffffff',
+ hooks: ['کنترلش رو از دست نمی‌ده.', 'چرا فقط سرِ تو داد می‌زنه و سرِ رئیسش نه؟', 'کلاسِ کنترلِ خشم مردِ آزارگر رو عوض نمی‌کنه.', 'چون عصبانیه آزار نمی‌ده؛ چون آزارگره عصبانی می‌شه.'],
+ body: [
+  'می‌گن مردِ آزارگر «کنترلش رو از دست می‌ده». ولی وسطِ همون انفجار حواسش هست چی رو بشکنه (وسایلِ زن رو، نه مالِ خودش رو)، کجا رو بزنه که دیده نشه، و جلوی کی این کارو نکنه. همین آدم سرِ رئیسش داد نمی‌زنه.',
+  'پس کنترلش رو از دست نمی‌ده؛ کنترلِ زن رو به دست می‌گیره. مشکلش تو احساسش نیست، تو فکرشه: باور داره حقی داره که زن نداره (entitlement).',
+  'از همین‌جا یه نتیجه‌ی عجیب درمیاد. اون به خاطرِ عصبانیتش آزار نمی‌ده؛ چون توقع‌هاش ناعادلانه‌ست، مدام عصبانی می‌شه. به خاطرِ همین کلاسِ کنترلِ خشم مشکل رو حل نمی‌کنه.',
+  'حالا چرا با التماس و گریه هم عوض نمی‌شه؟ به خاطرِ اینکه آزار براش سود داره: حرفش پیش می‌ره، راحته و به کسی جواب پس نمی‌ده. آدم چیزی رو که به نفعشه با خواهش ول نمی‌کنه. فقط وقتی عوض می‌شه که کارش براش هزینه‌ی واقعی داشته باشه.'],
+ cap: 'مهم نیست چقدر عصبانی می‌شه؛ مهم اینه که عصبانیتش رو سرِ کی خالی می‌کنه و سرِ کی نه. این فرق رو دیدی؟',
+ tags: '#رابطه_سمی #کنترلگری #آزار_عاطفی #خشم #روانشناسی #کتاب'},
+
+{id: 'blackmail', en: 'Emotional Blackmail', by: 'باج‌گیریِ عاطفی · سوزان فوروارد', src: 'از فصل‌های ۱، ۳، ۶ و ۱۰ِ کتاب', c: '#5b2a86', k: '#ffffff',
+ hooks: ['هر بار که کوتاه میای، داری یادش می‌دی.', 'چرا همیشه آخرش تو کوتاه میای؟', '«اگه دوستم داشتی…» یه جمله‌ی عاشقانه نیست.', 'ترس، دِین، گناه: سه تا دکمه‌ای که باج‌گیر فشارشون می‌ده.'],
+ body: [
+  'باج‌گیریِ عاطفی همیشه شش تا قدم داره: یه چیزی ازت می‌خواد، تو مقاومت می‌کنی، فشار میاره، تهدید می‌کنه، تو کوتاه میای، و دوباره از اول.',
+  'چیزی که این چرخه رو راه می‌بره سه تا حسه: ترس، دِین و گناه (FOG). این سه تا حس تو همه‌ی ما هست. باج‌گیر فقط صداشون رو اون‌قدر بلند می‌کنه که دیگه نتونی فکر کنی و فقط بخوای اوضاع آروم شه.',
+  'بعد از کوتاه اومدن یه آرامشِ کوتاه میاد، و همین آرامش به هر دوتون درس می‌ده. اون یاد می‌گیره فشار جواب می‌ده، و تو یاد می‌گیری تسلیم شدن سریع‌ترین راهِ آروم شدنه. یعنی هر بار که کوتاه میای، خودت داری دفعه‌ی بعد رو بهش یاد می‌دی.',
+  'پس لازم نیست صبر کنی اون عوض شه یا ترسِ خودت تموم شه. همین الان که هنوز می‌ترسی، دیگه از خودت دفاع نکن، توضیح نده و التماس نکن. باج‌گیری با همینا روشن می‌مونه، و وقتی اینا رو بهش ندی خاموش می‌شه.'],
+ cap: 'آخرین باری که فقط برای اینکه اوضاع آروم شه «باشه» گفتی کِی بود؟',
+ tags: '#باج_گیری_عاطفی #احساس_گناه #مرزبندی #رابطه_سالم #روانشناسی #کتاب'},
+
+{id: 'toxic', en: 'Toxic Parents', by: 'والدینِ سمی · سوزان فوروارد', src: 'از فصل‌های ۱، ۹ و ۱۲ِ کتاب', c: '#0f5c4d', k: '#ffffff',
+ hooks: ['لازم نیست ببخشی.', 'چرا بچه‌ای که آزار دیده خودش رو مقصر می‌دونه؟', 'بخشیدنِ زودهنگام یه جور انکاره.', 'چیزی که به پدر و مادرت پس ندی، به بچه‌ت می‌رسه.'],
+ body: [
+  'بچه کسی رو نداره که پدر و مادرش رو باهاش مقایسه کنه. اونا تمامِ دنیاشن، و بچه برای اینکه حسِ امنیت کنه باید باور کنه آدمای درست و قوی‌ای هستن.',
+  'به خاطرِ همین وقتی از همون آدما آسیب می‌بینه، براش راحت‌تره فکر کنه «من بدم» تا قبول کنه کسی که باید مراقبش باشه قابلِ اعتماد نیست. همه‌جور آزار آخرش به همین‌جا می‌رسه: بچه خودش رو مقصر می‌دونه.',
+  'این باور با بزرگ شدن از بین نمی‌ره. آدم با همون «من بدم» همسر انتخاب می‌کنه و با بچه‌ی خودش رفتار می‌کنه.',
+  'پس کارِ اصلی بخشیدن نیست. بخشیدنِ زودهنگام خودش یه جور انکاره، چون از آدمی که بخشیدیش دیگه نمی‌تونی عصبانی باشی. کارِ اصلی اینه که مسئولیتِ اون سال‌ها برگرده پیشِ صاحبش. تو مسئولِ کاری که تو بچگی باهات کردن نیستی، ولی مسئولِ کاری که الان برای خودت می‌کنی هستی. و چیزی که به پدر و مادرت پس ندی، به بچه یا همسرت می‌رسه.'],
+ cap: 'خیلیا فکر می‌کنن تا نبخشن حالشون خوب نمی‌شه. اگه برعکسش درست باشه چی؟',
+ tags: '#والدین_سمی #زخم_کودکی #بخشش #خانواده #روانشناسی #کتاب'},
+
+{id: 'affairs', en: 'The State of Affairs', by: 'استر پرل', src: 'از فصل‌های ۳، ۴، ۸ و ۹ِ کتاب', c: '#7a1f3d', k: '#ffffff',
+ hooks: ['آدمِ خوشبخت هم خیانت می‌کنه.', 'چرا خیانت امروز بیشتر از قبل آدم رو خرد می‌کنه؟', 'کسی که خیانت می‌کنه همیشه دنبالِ یه آدمِ دیگه نیست.', 'بعد از خیانت نپرس کجا و چند بار.'],
+ body: [
+  'قبلاً یه آبادی به آدم امنیت و دوست و هیجان می‌داد. امروز همه‌ی اینا رو از یه نفر می‌خوایم: هم بهترین دوستمون باشه، هم معشوقِ پرشور، هم جای امن.',
+  'به خاطرِ همین خیانت امروز بیشتر از قبل آدم رو خرد می‌کنه. وقتی ارزشِ من به این بسته‌ست که برای یه نفر «تنها آدمِ خاص» باشم، خیانت فقط یه دروغ نیست؛ می‌گه «تو خاص نبودی» و گذشته‌ی مشترک رو هم زیرِ سؤال می‌بره.',
+  'ولی از اینجا نباید نتیجه گرفت که هر خیانتی نشونه‌ی رابطه‌ی خرابه. آدمایی که تو زندگی‌شون خوشبختن هم خیانت می‌کنن. خیلی وقتا اون آدم دنبالِ یه معشوقِ دیگه نیست؛ دنبالِ یه نسخه‌ی دیگه از خودشه که گمش کرده.',
+  'پس بعد از فهمیدن دو تا چیز رو باید جدا کرد: حسی که به خیانت داری، و تصمیمی که برای رابطه می‌گیری. سؤالای کارآگاهی مثلِ «کجا؟ چند بار؟» زخم رو عمیق‌تر می‌کنن. سؤالایی مثلِ «اونجا چی پیدا کردی که اینجا نبود؟» به ترمیم کمک می‌کنن.'],
+ cap: 'ما از یه نفر می‌خوایم همه‌چیزمون باشه. این توقع رابطه رو محکم‌تر می‌کنه یا شکننده‌تر؟',
+ tags: '#خیانت #استر_پرل #ازدواج #رابطه #روانشناسی_رابطه #کتاب'},
+
+{id: 'leave', en: 'Too Good to Leave, Too Bad to Stay', by: 'میرا کرشنبام', src: 'از فصل‌های ۱ تا ۳ِ کتاب', c: '#f2c230', k: '#1b1d22',
+ hooks: ['ترازو رو بذار کنار.', 'بمونم یا برم؟', 'چرا هر چی بیشتر فکر می‌کنی، گیج‌تر می‌شی؟', 'دودلی بی‌ضرر نیست؛ خودش رابطه رو خراب می‌کنه.'],
+ body: [
+  'موندن بینِ «بمونم» و «برم» یه حالتِ بی‌ضرر نیست. آدمِ دودل از طرفش فاصله می‌گیره، و همین فاصله رابطه‌ای رو که می‌شد درستش کرد هم خراب می‌کنه. اعتمادش به خودش هم کم‌کم از بین می‌ره.',
+  'حالا چرا آدما سال‌ها همین‌جا گیر می‌کنن؟ مشکل از خودشون نیست، از روششونه. همه خوبی‌ها و بدی‌های رابطه رو می‌ذارن تو ترازو. ولی این چیزا با هم قابلِ مقایسه نیستن و وزنشون هر روز عوض می‌شه. به خاطرِ همین هر چی بیشتر وزن می‌کنی، گیج‌تر می‌شی.',
+  'پس راهش ترازو نیست، تشخیصه؛ مثلِ کاری که دکتر می‌کنه. هر بار فقط یه سؤال می‌پرسی و دنبالِ اون یه نشونه‌ای می‌گردی که تکلیف رو روشن می‌کنه. قانونش هم اینه که یه نشونه‌ی قطعی برای رفتن، ده تا دلیلِ موندن رو باطل می‌کنه.',
+  'سؤالِ اول اینه: به بهترین دورانِ رابطه‌تون فکر کن. اون موقع واقعاً خوب بود؟ اگه حتی بهترین روزاتون هم خوب نبوده، چیزی نیست که بخوای بهش برگردی.'],
+ cap: 'چند وقته داری خوبی‌ها و بدی‌هاش رو با هم جمع و تفریق می‌کنی؟',
+ tags: '#بمونم_یا_برم #دودلی #جدایی #رابطه #تصمیم #کتاب'},
+
+{id: 'into', en: "He's Just Not That Into You", by: 'گرگ برنت و لیز توچیلو', src: 'از فصل‌های ۱ تا ۳ و ۱۲ تا ۱۴ِ کتاب', c: '#f08a4b', k: '#1b1d22',
+ hooks: ['پیامِ ضدونقیض وجود نداره.', 'سرش شلوغ نیست؛ نمی‌خواد.', 'چرا رابطه‌تون ماه‌هاست اسم نداره؟', 'هر بهونه یه «نه»ی مؤدبانه‌ست.'],
+ body: [
+  'مردی که کسی رو می‌خواد کارش معلومه: خودش میاد جلو، زنگ می‌زنه، سرِ قرار میاد و رابطه رو رسمی می‌کنه.',
+  'پس چیزی به اسمِ «پیامِ ضدونقیض» وجود نداره. پیام روشنه و فقط قبول کردنش سخته. «سرش شلوغه» و «هنوز آماده نیست» رو خودِ زن می‌سازه، چون اون مرد جرئت نداره بگه «تو اون آدم نیستی» و همینو با رفتارش می‌گه. هر بهونه یه «نه»ی مؤدبانه‌ست.',
+  'حالا چرا بعضی رابطه‌ها ماه‌ها بی‌اسم می‌مونن؟ به خاطرِ اینکه تا رابطه اسم نداره، اون مسئولِ حسِ تو نیست و هر وقت بخواد بی‌هزینه می‌ره. این ابهام اتفاقی نیست؛ همون چیزی‌ه که اون می‌خواد.',
+  'پس به جای اینکه رفتارِ اونو تحلیل کنی، معیارِ خودت رو معلوم کن. خودت رو قاعده حساب کن، نه استثنا. رابطه‌ای که با کلمه‌ی «منتظرم» تعریف می‌شه، جوابش رو قبلاً داده. این خبرِ بدی هم نیست، چون وقت و انرژیت رو آزاد می‌کنه.'],
+ cap: 'چند بار به جای اون براش دلیل آوردی؟',
+ tags: '#رابطه_بلاتکلیف #دوست_داشتن #عزت_نفس #رابطه #روانشناسی #کتاب'},
+
+{id: 'talk', en: 'Maybe You Should Talk to Someone', by: 'شاید باید با کسی حرف بزنی · لوری گاتلیب', src: 'از بخشِ یک و دوِ کتاب', c: '#1d6fa5', k: '#ffffff',
+ hooks: ['مشکلی که می‌گی، مشکلِ اصلی نیست.', 'چرا می‌دونی مشکلت چیه و باز عوض نمی‌شی؟', 'زندانی‌ای که نمی‌بینه درِ سلولش بازه.', 'فهمیدنِ مشکل، حل کردنش نیست.'],
+ body: [
+  'چیزی که آدم به خاطرش میره پیشِ درمانگر تقریباً هیچ‌وقت مشکلِ اصلی نیست. اون فقط درِ ورودی‌ه و پشتش یه چیزِ بزرگ‌تره که خودش هنوز نمی‌بینه.',
+  'چرا نمی‌بینه؟ چون هر کدوممون قصه‌ی زندگی‌مون رو جوری تعریف می‌کنیم که حق با خودمون باشه. دروغ نمی‌گیم، فقط تیکه‌هایی رو که به قصه‌مون نمی‌خوره جا می‌ندازیم.',
+  'حالا چرا حتی وقتی می‌بینیم هم عوض نمی‌شیم؟ به خاطرِ اینکه هر تغییری یه چیزِ آشنا رو ازمون می‌گیره. مقاومت لجبازی نیست؛ ترس از دست دادنه. مثلِ یه زندانی که میله‌ها رو تکون می‌ده و نمی‌بینه دو طرفِ سلول بازه. می‌شه رفت بیرون، ولی بیرون مسئولیت داره و یه بخشی از ما زندون رو امن‌تر می‌دونه.',
+  'پس فهمیدنِ تنها کافی نیست. اگه بفهمی مشکلت چیه و بیرون هیچ کاری رو عوض نکنی، چیزی تغییر نکرده. درد دستِ ما نیست، ولی رنجی که با دوباره و دوباره فکر کردن روش می‌ذاریم دستِ خودمونه.'],
+ cap: 'همه‌مون یه قصه داریم که توش حق با خودمونه. کدوم تیکه‌ی قصه‌ی خودت رو همیشه جا می‌ندازی؟',
+ tags: '#تراپی #روان_درمانی #تغییر #خودشناسی #روانشناسی #کتاب'},
+
+{id: 'person', en: 'How to Be a Person in the World', by: 'هدر هوریلسکی', src: 'از بخشِ ۱ و ۲ِ کتاب', c: '#2b2f77', k: '#ffffff',
+ hooks: ['از آدمِ ولرم علاقه گدایی نکن.', 'چرا آدمای «بی‌عیب» رو کسی عاشق نمی‌شه؟', 'نه می‌ره، نه می‌مونه.', 'اول تنهاییت رو قشنگ کن، بعد برو دنبالِ عشق.'],
+ body: [
+  'تقریباً هر مشکلی تو رابطه و کار تهش به یه باور می‌رسه: «یه چیزی تو من غلطه». بعد آدم همه‌ی زورش رو می‌ذاره که اون چیز رو قایم کنه یا درستش کنه.',
+  'ولی عیب و حساسیت و عجیب بودن جلوی عشق رو نمی‌گیره؛ عشق از همینا ساخته می‌شه. آدمایی که خودشون رو صاف و بی‌عیب و «خوب» نشون می‌دن، همونایی‌ان که کسی عاشقشون نمی‌شه، چون خودشون اونجا نیستن که کسی عاشقشون بشه.',
+  'از همین‌جا یه قانونِ سخت درمیاد: از آدمِ ولرم (tepid)، یعنی کسی که نه می‌ره و نه می‌مونه، علاقه گدایی نکن. ولرم بودنِ اون تو رو وادار می‌کنه غر بزنی و مدام خوبی‌های خودت رو ثابت کنی، و همین ثابت کردن عزتِ‌نفست رو می‌خوره.',
+  'حالا چطوری می‌شه به ولرم «نه» گفت؟ فقط وقتی که از تنهایی نترسی. پس اول باید زندگیِ تنهاییت رو اون‌قدر قشنگ بسازی که ازش نترسی، بعد بری دنبالِ عشق.'],
+ cap: 'اگه از تنهایی نمی‌ترسیدی، هنوز تو همین رابطه می‌موندی؟',
+ tags: '#عزت_نفس #تنهایی #رابطه_نیمه_کاره #عشق #روانشناسی #کتاب'}
+];
+
+/* ---------- what this phone remembers: the chosen first sentence, which cards are recorded, where he was ---------- */
+let state = store.get(KEY, {});
+if (!state || typeof state !== 'object') state = {};
+if (!state.hook || typeof state.hook !== 'object') state.hook = {};
+if (!state.done || typeof state.done !== 'object') state.done = {};
+const save = () => store.set(KEY, state);
+const byId = id => CARDS.find(c => c.id === id);
+const node = c => $('k-' + c.id);   // a card's own element; the prefix keeps book ids apart from the page's other ids
+const hookIdx = c => { const i = Number(state.hook[c.id]) || 0; return i >= 0 && i < c.hooks.length ? i : 0; };
+const hookOf = c => c.hooks[hookIdx(c)];
+
+function el(tag, cls, text) {
+  const e = document.createElement(tag);
+  if (cls) e.className = cls;
+  if (text != null) e.textContent = text;
+  return e;
+}
+function btn(cls, a, text) { const b = el('button', cls, text); b.type = 'button'; b.dataset.a = a; return b; }
+function secs(c) {
+  const n = (hookOf(c) + ' ' + c.body.join(' ')).split(/\s+/).filter(Boolean).length;
+  return Math.max(10, Math.round(n / 2.6 / 5) * 5);
+}
+function paintHook(c) {
+  const s = node(c);
+  s.querySelector('.hook').textContent = hookOf(c);
+  s.querySelector('[data-a="hook"]').textContent = 'جمله‌ی اول: ' + fa(hookIdx(c) + 1) + ' از ' + fa(c.hooks.length);
+  s.querySelector('.len').textContent = 'حدودِ ' + fa(secs(c)) + ' ثانیه';
+}
+function paintDone(c) {
+  const d = node(c).querySelector('.done'), v = state.done[c.id];
+  d.hidden = !v;
+  d.textContent = v === 'sent' ? 'ضبط و فرستاده شد ✓' : 'ضبط شد ✓';
+}
+function build(c, i) {
+  const s = el('section', 'card');
+  s.id = 'k-' + c.id;
+  s.style.setProperty('--c', c.c);
+  s.style.setProperty('--k', c.k);
+  const col = el('div', 'col');
+  const chip = el('p', 'chip');
+  const en = el('bdi', 'en', c.en);
+  en.dir = 'ltr';
+  chip.append(en, el('span', '', c.by));
+  const txt = el('div', 'txt');
+  c.body.forEach(p => txt.append(el('p', '', p)));
+  const cap = el('div', 'cap');
+  cap.append(el('p', '', c.cap), el('p', 'tags', c.tags), btn('btn', 'copy', 'کپیِ کپشن و هشتگ‌ها'));
+  const acts = el('div', 'acts');
+  const go = btn('btn go', 'rec', '');
+  go.append(el('i'), el('span', '', 'ضبط کن'));
+  const meta = el('p', 'meta');
+  const done = el('span', 'done');
+  done.hidden = true;
+  meta.append(el('span', '', fa(i + 1) + ' از ' + fa(CARDS.length)), el('span', 'len'), done);
+  acts.append(go, btn('btn', 'hook', ''), btn('btn', 'cap', 'کپشن'), meta);
+  col.append(chip, el('h2', 'hook'), txt, el('p', 'src', c.src), cap, acts);
+  s.append(col);
+  return s;
+}
+
+const feed = $('feed');
+CARDS.forEach((c, i) => feed.append(build(c, i)));
+CARDS.forEach(c => { paintHook(c); paintDone(c); });
+
+let tt = 0;
+function toast(msg, ms) {
+  const t = $('toast');
+  t.textContent = msg;
+  t.classList.add('on');
+  clearTimeout(tt);
+  tt = setTimeout(() => t.classList.remove('on'), ms || 2400);
+}
+async function copy(text) {
+  try { await navigator.clipboard.writeText(text); return true; } catch (e) {}
+  try {
+    const ta = el('textarea');
+    ta.value = text;
+    ta.setAttribute('readonly', '');
+    ta.style.cssText = 'position:fixed;top:0;opacity:0';
+    document.body.append(ta);
+    ta.select();
+    const ok = document.execCommand('copy');
+    ta.remove();
+    return ok;
+  } catch (e) { return false; }
+}
+
+feed.addEventListener('click', async e => {
+  const b = e.target.closest('button[data-a]');
+  if (!b) return;
+  const s = b.closest('.card'), c = byId(s.id.slice(2)), a = b.dataset.a;
+  if (a === 'hook') {
+    state.hook[c.id] = (hookIdx(c) + 1) % c.hooks.length;
+    save();
+    paintHook(c);
+  } else if (a === 'cap') {
+    const on = s.dataset.view !== 'cap';
+    if (on) s.dataset.view = 'cap'; else delete s.dataset.view;
+    b.textContent = on ? 'متن' : 'کپشن';
+  } else if (a === 'copy') {
+    toast(await copy(c.cap + '\n\n' + c.tags) ? 'کپی شد.' : 'کپی نشد؛ متن رو با انگشت انتخاب کن.');
+  } else if (a === 'rec') {
+    openCam(c);
+  }
+});
+
+/* ---------- which card is on screen ---------- */
+let ticking = false;
+function where() {
+  ticking = false;
+  const mid = feed.scrollTop + feed.clientHeight * 0.4;
+  let at = 0;
+  CARDS.forEach((c, i) => { if (node(c).offsetTop <= mid) at = i; });
+  $('count').textContent = fa(at + 1) + ' از ' + fa(CARDS.length);
+  if (state.at !== CARDS[at].id) { state.at = CARDS[at].id; save(); }
+}
+feed.addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(where); } }, {passive: true});
+const start = byId(state.at);
+if (start && start !== CARDS[0]) feed.scrollTop = node(start).offsetTop;
+where();
+
+/* ---------- the camera: the site's own camera page opens over this page, with this card's text already in it ---------- */
+const camBox = $('cam'), hold = $('camHold');
+let frame = null, cur = null, seen = '', poll = 0, armed = 0, pushed = false;
+function b64url(str) {
+  const bytes = new TextEncoder().encode(str);
+  let bin = '';
+  for (let i = 0; i < bytes.length; i += 0x8000) bin += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000));
+  return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+}
+function camState() { try { return frame.contentWindow.__cam.state; } catch (e) { return null; } }
+function note(msg) { $('camNote').textContent = msg || ''; }
+function openCam(c) {
+  if (frame) return;
+  cur = c; seen = ''; armed = 0;
+  const text = {t: hookOf(c), p: APP, k: 'ketab-' + c.id, f: 'ketab-' + c.id, b: c.body.map(x => ({x, k: '', h: 0, a: 0}))};
+  frame = el('iframe');
+  frame.title = 'ضبط با دوربین';
+  frame.setAttribute('allow', 'camera; microphone; autoplay; fullscreen; screen-wake-lock');
+  frame.setAttribute('allowfullscreen', '');
+  frame.addEventListener('load', straightIn);
+  frame.src = '../cam/#j=' + b64url(JSON.stringify(text));
+  hold.append(frame);
+  note('');
+  camBox.hidden = false;
+  try { history.pushState({cam: 1}, ''); pushed = true; } catch (e) { pushed = false; }
+  poll = setInterval(() => { const st = camState(); if (st && st.take) seen = st.take.id; }, 700);
+}
+/* once the camera page has the text, press its «open the camera» button for him, unless it is offering an earlier unsaved take */
+function straightIn() {
+  const f = frame;
+  let tries = 0;
+  const t = setInterval(() => {
+    if (frame !== f || ++tries > 30) { clearInterval(t); return; }
+    const st = camState();
+    if (!st || !st.script) return;
+    clearInterval(t);
+    setTimeout(() => {
+      if (frame !== f) return;
+      try {
+        const d = f.contentWindow.document, gate = d.getElementById('gate'), old = d.getElementById('restore'), open = d.querySelector('button[data-a="open"]');
+        if (open && gate && !gate.hidden && (!old || old.hidden)) open.click();
+      } catch (e) {}
+    }, 350);
+  }, 120);
+}
+function mayClose() {
+  const st = camState();
+  if (st && (st.recording || st.sending) && Date.now() - armed > 4000) {
+    armed = Date.now();
+    note(st.recording ? 'وسطِ ضبطی. برای بستن یه بار دیگه بزن.' : 'داره می‌فرسته. برای بستن یه بار دیگه بزن.');
+    return false;
+  }
+  return true;
+}
+function shut() {
+  clearInterval(poll); poll = 0; pushed = false;
+  const st = camState();
+  if (st && st.take) seen = st.take.id;
+  if (cur && seen) {
+    const sent = store.get('tapagh.cam.sent', {});
+    state.done[cur.id] = sent && sent[seen] && sent[seen].done ? 'sent' : 'rec';
+    save();
+    paintDone(cur);
+  }
+  if (frame) { frame.remove(); frame = null; }
+  camBox.hidden = true;
+  note('');
+  cur = null;
+}
+$('camBack').addEventListener('click', () => {
+  if (!mayClose()) return;
+  if (pushed) history.back(); else shut();
+});
+window.addEventListener('popstate', () => {
+  if (!frame) return;
+  if (!mayClose()) { try { history.pushState({cam: 1}, ''); } catch (e) {} return; }
+  shut();
+});
+})();
+</script>
+</body>
+</html>

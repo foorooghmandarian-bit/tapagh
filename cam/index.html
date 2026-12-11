@@ -663,6 +663,7 @@ async function sendTake() {
     while (todo.length && !failed) {
       const i = todo.shift();
       try {
+        while (window.__camWait && !failed) await sleep(300);   // the page around this one is recording: start no new part until it stops, so its picture never stalls
         const data = await toB64(t.blob.slice((i - 1) * PART, Math.min(total, i * PART)));
         for (let tries = 1; ; tries++) {
           try {
@@ -758,7 +759,20 @@ async function dbDrop(id) {
     await new Promise(r => { tx.oncomplete = r; tx.onerror = r; tx.onabort = r; });
   } catch (e) {}
 }
-async function keepLast(n) { const all = await dbTakes(); for (const t of all.slice(n)) await dbDrop(t.id); }
+async function keepLast(n) {
+  const hold = ls.get('tapagh.cam.hold', []), keep = Array.isArray(hold) ? hold : [];   // takes that «تیکه‌های کتاب» has not got to Drive yet
+  const all = await dbTakes();
+  for (const t of all.slice(n)) if (keep.indexOf(t.id) < 0) await dbDrop(t.id);
+}
+// open one kept take by its id, as «ببینش» does for the newest unsaved one
+async function showById(id) {
+  const t = await dbGet('takes', id);
+  if (!t) return false;
+  const blob = await dbBlob(t);
+  if (!blob) return false;
+  showTake({id: t.id, blob, type: t.type, secs: t.secs, name: t.name, src: t.src || null}, !!t.saved);
+  return true;
+}
 let pending = null;
 async function checkPending() {
   const all = await dbTakes();
@@ -922,7 +936,7 @@ fromHash();
 checkPending();
 if (document.fonts && document.fonts.ready) document.fonts.ready.then(measure);
 requestAnimationFrame(tick);
-window.__cam = {get state() { return {script: !!script, words, perWord, speed, size, recording: body.classList.contains('recording'), take: take ? {id: take.id, name: take.name, size: take.blob.size, type: take.type, secs: take.secs} : null, pos, scrolling, canvas: canCanvas, drawMode, draws, sending}; }, setPart(n) { PART = Math.max(1024, n | 0); }};
+window.__cam = {get state() { return {script: !!script, words, perWord, speed, size, recording: body.classList.contains('recording'), take: take ? {id: take.id, name: take.name, size: take.blob.size, type: take.type, secs: take.secs} : null, pos, scrolling, canvas: canCanvas, drawMode, draws, sending}; }, setPart(n) { PART = Math.max(1024, n | 0); }, show(id) { return showById(String(id || '')); }};
 })();
 </script>
 </body>

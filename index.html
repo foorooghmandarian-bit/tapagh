@@ -155,21 +155,58 @@ const appText = () => { const s = window.__tapaghScript && window.__tapaghScript
 const inbox = () => { const s = appText(); const u = (s && s.u) || lsGet('tapagh.inbox', ''); return INBOX_RE.test(u || '') ? u : ''; };
 const mb = n => fa((n / 1048576).toFixed(1)) + ' مگ';
 const box = $('sendBox'), btn = $('btnSend'), note = $('sendNote'), sub = $('sendSub');
-let busy = false, armed = 0;
+const state = () => document.body.dataset.state;
 const sig = s => s.k + '|' + s.n + '|' + (T ? T.length : 0);
+// how long a finished take waits before it goes by itself (so a quick fix of the end doesn't send two versions)
+const WAIT = Number(lsGet('tapagh.autoWait', 15000)) || 15000;
 
 function say(msg){ note.textContent = msg || ''; note.hidden = !msg; }
-function update(){
-  const s = appText();
-  const show = !!(T && s && inbox() && document.body.dataset.state === 'done' && T.length);
-  box.hidden = !show;
-  if (!show) return;
-  const done = !!(lsGet('tapagh.sent', {}) || {})[sig(s)];
-  btn.classList.toggle('sent', done);
-  sub.textContent = done
-    ? 'اینو فرستادی. اگه دوباره بفرستی، یه نسخه‌ی دیگه هم می‌ره.'
-    : 'مستقیم می‌ره تو درایوت؛ ادیتش و گذاشتنش رو Acast با من.';
+
+// a small line at the top for takes from earlier visits that are still being sent
+let toastEl = null;
+function toast(msg){
+  if (!toastEl) {
+    toastEl = document.createElement('div');
+    toastEl.setAttribute('role', 'status');
+    toastEl.setAttribute('aria-live', 'polite');
+    toastEl.style.cssText = 'position:fixed;top:max(10px,env(safe-area-inset-top));left:50%;transform:translateX(-50%);z-index:9999;max-width:92vw;padding:10px 14px;border-radius:12px;background:#1f2937;color:#fff;font:inherit;font-size:15px;line-height:1.7;box-shadow:0 6px 24px rgba(0,0,0,.25);text-align:center';
+    document.body.appendChild(toastEl);
+  }
+  toastEl.textContent = msg || '';
+  toastEl.hidden = !msg;
 }
+let toastTimer = 0;
+function toastFor(msg, ms){ toast(msg); clearTimeout(toastTimer); toastTimer = setTimeout(() => toast(''), ms); }
+
+// ---- outbox: every finished take is kept in this browser until the inbox has said it has it ----
+let dbp = null;
+function db(){
+  if (!dbp) dbp = new Promise((res, rej) => {
+    let r;
+    try { r = indexedDB.open('tapagh-outbox', 1); } catch (e) { rej(e); return; }
+    r.onupgradeneeded = () => r.result.createObjectStore('q');
+    r.onsuccess = () => res(r.result);
+    r.onerror = () => rej(r.error);
+    r.onblocked = () => rej(new Error('blocked'));
+  });
+  return dbp;
+}
+const txDone = tx => new Promise((res, rej) => { tx.oncomplete = () => res(); tx.onerror = () => rej(tx.error); tx.onabort = () => rej(tx.error); });
+async function obPut(id, item){ const d = await db(); const tx = d.transaction('q', 'readwrite'); tx.objectStore('q').put(item, id); await txDone(tx); }
+async function obDel(id){ const d = await db(); const tx = d.transaction('q', 'readwrite'); tx.objectStore('q').delete(id); await txDone(tx); }
+async function obGet(id){
+  const d = await db();
+  return new Promise((res, rej) => { const r = d.transaction('q', 'readonly').objectStore('q').get(id); r.onsuccess = () => res(r.result || null); r.onerror = () => rej(r.error); });
+}
+async function obAll(){
+  const d = await db();
+  return new Promise((res, rej) => {
+    const out = [], c = d.transaction('q', 'readonly').objectStore('q').openCursor();
+    c.onsuccess = () => { const cur = c.result; if (cur) { out.push([cur.key, cur.value]); cur.continue(); } else res(out); };
+    c.onerror = () => rej(c.error);
+  });
+}
+
 function toB64(blob){
   return new Promise((res, rej) => {
     const r = new FileReader();
@@ -178,47 +215,188 @@ function toB64(blob){
     r.readAsDataURL(blob);
   });
 }
-async function send(){
+
+// one id per take: a fresh recording gets a new one; continuing it or redoing a part keeps it
+const newId = () => 't' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+let tk = lsGet('tapagh.tk', '') || '';
+let last = state();
+let queuedFor = '';          // sig of the version of this take that is in the outbox
+let timer = 0, busy = false, armed = 0;
+
+function markSent(s){
+  const sent = lsGet('tapagh.sent', {}) || {};
+  sent[s] = Date.now();
+  const keys = Object.keys(sent);
+  if (keys.length > 40) delete sent[keys[0]];
+  lsSet('tapagh.sent', sent);
+}
+const isSent = s => !!((lsGet('tapagh.sent', {}) || {})[s]);
+
+function update(){
+  const s = appText();
+  const show = !!(T && s && inbox() && state() === 'done' && T.length);
+  box.hidden = !show;
+  if (!show) return;
+  const k = sig(s), done = isSent(k);
+  btn.classList.toggle('sent', done);
+  sub.textContent = done
+    ? 'رفت تو درایوت ✓ اگه دوباره بزنی، یه نسخه‌ی دیگه هم می‌ره.'
+    : (queuedFor === k
+      ? 'نگهش داشتم و خودش می‌فرسته؛ اگه الان بزنی، همین الان می‌ره.'
+      : 'خودش می‌ره تو درایوت؛ ادیتش و گذاشتنش رو Acast با من.');
+}
+
+// keep the finished take (as MP3) in the outbox, under its take id; a newer version replaces the older one
+async function keep(){
+  const s = appText(), url = inbox();
+  if (!T || !s || !url || !T.length || state() !== 'done') return null;
+  const k = sig(s);
+  if (isSent(k)) return null;
+  if (queuedFor === k) return tk;
+  if (!tk) { tk = newId(); lsSet('tapagh.tk', tk); }
+  const blob = await T.mp3();
+  if (!blob || !blob.size) throw new Error('empty');
+  if (state() !== 'done' || sig(s) !== k) return null;   // he changed it while it was being made
+  const buf = await blob.arrayBuffer();
+  const name = (s.f || ('podcast-' + s.k + '-' + s.n)) + '.mp3';
+  const meta = {v: 1, app: 'tapagh', k: s.k, n: s.n, t: s.t, p: s.p, f: s.f, tk,
+    seconds: Math.round(T.length / T.rate), finishedAt: new Date().toISOString()};
+  await obPut(tk, {name, meta, url, buf, size: blob.size, sig: k, savedAt: Date.now(), tries: 0});
+  lsSet('tapagh.kept', {tk, len: T.length, sig: k, label: (s.p || s.k) + ' ' + fa(s.n), at: Date.now()});
+  queuedFor = k;
+  update();
+  return tk;
+}
+
+async function sendOne(id, it){
+  const data = await toB64(new Blob([it.buf], {type: 'audio/mpeg'}));
+  const meta = Object.assign({}, it.meta, {sentAt: new Date().toISOString()});
+  const res = await fetch(it.url, {method: 'POST', body: JSON.stringify({app: 'tapagh', name: it.name, mime: 'audio/mpeg', data, meta})});
+  let j = null;
+  try { j = await res.json(); } catch (e) {}
+  if (!res.ok || !j || !j.ok) throw new Error((j && j.error) || ('http ' + res.status));
+  await obDel(id);
+  markSent(it.sig);
+}
+
+// send everything that is waiting, oldest first; the take on screen is skipped while he is still working on it
+async function flush(why){
+  if (busy) return;
+  let items;
+  try { items = await obAll(); } catch (e) { return; }
+  items.sort((a, b) => (a[1].savedAt || 0) - (b[1].savedAt || 0));
+  const st = state();
+  items = items.filter(([id]) => !(id === tk && st !== 'done' && st !== 'idle'));
+  if (!items.length) return;
+  busy = true; btn.disabled = true;
+  let ok = 0, bad = 0, lastErr = '';
+  for (const [id, it] of items) {
+    const label = (it.meta && (it.meta.p || it.meta.k) ? (it.meta.p || it.meta.k) + ' ' + fa(it.meta.n || '') : 'ضبط');
+    const here = id === tk && state() === 'done';
+    const msg = 'دارم «' + label + '» رو می‌فرستم… (' + mb(it.size || 0) + ')';
+    here ? say(msg) : toast(msg);
+    try {
+      await sendOne(id, it);
+      ok++;
+      if (here) { queuedFor = ''; say('رسید ✓ رفت تو درایوت (' + mb(it.size || 0) + '). از اونجا برش می‌دارم، تپق‌هاش رو با متن درمیارم و با همین تیتر می‌ذارمش رو Acast.'); }
+      else toastFor('«' + label + '» رسید ✓ رفت تو درایوت.', 6000);
+    } catch (e) {
+      bad++; lastErr = (e && e.message) || '';
+      try { it.tries = (it.tries || 0) + 1; it.lastError = lastErr.slice(0, 120); await obPut(id, it); } catch (e2) {}
+    }
+  }
+  busy = false; btn.disabled = false;
+  if (bad) {
+    const extra = lastErr && lastErr !== 'Failed to fetch' && lastErr !== 'Load failed' ? ' (' + lastErr.slice(0, 80) + ')' : '';
+    const m = 'نرفت، ولی ضبطت نگه داشته شده و پاک نمی‌شه. هر وقت اینترنت بود یا دوباره این صفحه رو باز کنی، خودش می‌فرسته.' + extra;
+    state() === 'done' ? say(m) : toastFor(m, 9000);
+  }
+  update();
+}
+
+function schedule(){
+  clearTimeout(timer);
+  timer = setTimeout(async () => {
+    if (state() !== 'done') return;
+    try { await keep(); } catch (e) {}
+    flush('auto');
+  }, WAIT);
+}
+
+async function onState(){
+  const st = state();
+  if ((st === 'recording' || st === 'preroll') && last === 'idle') { tk = newId(); lsSet('tapagh.tk', tk); queuedFor = ''; }
+  if (st !== 'done') { clearTimeout(timer); queuedFor = ''; }
+  last = st;
+  update();
+  if (st === 'done' && T && T.length && appText() && inbox()) {
+    // keep it right away, so nothing is lost if he leaves; send it a little later by itself
+    try { if (await keep()) say('نگهش داشتم ✓ تا چند ثانیه‌ی دیگه خودش می‌ره تو درایوت.'); } catch (e) {}
+    schedule();
+  }
+}
+
+async function sendNow(){
   if (busy) return;
   const s = appText(), url = inbox();
   if (!T || !s || !url || !T.length) return;
-  const key = sig(s), sent = lsGet('tapagh.sent', {}) || {};
-  if (sent[key] && Date.now() - armed > 5000){
+  const k = sig(s);
+  if (isSent(k) && Date.now() - armed > 5000){
     armed = Date.now();
     say('اینو قبلاً فرستادی. اگه می‌خوای یه نسخه‌ی دیگه هم بفرستی، یه بار دیگه بزن.');
     return;
   }
-  armed = 0; busy = true; btn.disabled = true;
+  armed = 0; clearTimeout(timer);
   try {
     say('دارم فایل رو آماده می‌کنم…');
-    const blob = await T.mp3();
-    if (!blob || !blob.size) throw new Error('empty');
-    say('دارم می‌فرستمش… (' + mb(blob.size) + ')');
-    const data = await toB64(blob);
-    const name = (s.f || ('podcast-' + s.k + '-' + s.n)) + '.mp3';
-    const meta = {v: 1, app: 'tapagh', k: s.k, n: s.n, t: s.t, p: s.p, f: s.f,
-      seconds: Math.round(T.length / T.rate), sentAt: new Date().toISOString()};
-    const res = await fetch(url, {method: 'POST', body: JSON.stringify({app: 'tapagh', name, mime: 'audio/mpeg', data, meta})});
-    let j = null;
-    try { j = await res.json(); } catch (e) {}
-    if (!res.ok || !j || !j.ok) throw new Error((j && j.error) || ('http ' + res.status));
-    sent[key] = Date.now();
-    const keys = Object.keys(sent);
-    if (keys.length > 40) delete sent[keys[0]];
-    lsSet('tapagh.sent', sent);
-    say('رسید ✓ فایل رفت تو درایوت (' + mb(blob.size) + '). از اونجا برش می‌دارم، تپق‌هاش رو با متن درمیارم و با همین تیتر می‌ذارمش رو Acast.');
+    if (isSent(k)) {   // a second copy on purpose
+      const lst = lsGet('tapagh.sent', {}) || {}; delete lst[k]; lsSet('tapagh.sent', lst);
+      queuedFor = '';
+    }
+    await keep();
   } catch (e) {
     const m = (e && e.message) || '';
-    say(m === 'load'
-      ? 'برای ساختن MP3 یه بار اینترنت لازمه. وصل شو و دوباره بزن.'
-      : 'نرفت. اینترنت رو چک کن و دوباره بزن؛ ضبطت سر جاشه و پاک نشده.' + (m && m !== 'Failed to fetch' && m !== 'Load failed' ? ' (' + m.slice(0, 80) + ')' : ''));
-  } finally {
-    busy = false; btn.disabled = false; update();
+    say(m === 'load' ? 'برای ساختن MP3 یه بار اینترنت لازمه. وصل شو و دوباره بزن.' : 'نشد فایل ساخته بشه. یه بار دیگه بزن.');
+    return;
   }
+  flush('button');
 }
-btn.addEventListener('click', send);
-new MutationObserver(update).observe(document.body, {attributes: true, attributeFilter: ['data-state']});
+
+btn.addEventListener('click', sendNow);
+new MutationObserver(onState).observe(document.body, {attributes: true, attributeFilter: ['data-state']});
 document.addEventListener('tapagh:script', update);
+window.addEventListener('online', () => flush('online'));
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') flush('visible'); });
+window.addEventListener('beforeunload', e => { if (busy) { e.preventDefault(); e.returnValue = ''; } });
+// the recorder's own line about an unfinished take from last time: say so when that take is already safe
+async function noteBanner(){
+  const bn = $('restoreBanner'), tx = $('restoreText');
+  const kept = lsGet('tapagh.kept', null);
+  if (!bn || bn.hidden || !tx || !kept || !kept.len) return;
+  const meta = await new Promise(res => {
+    let r;
+    try { r = indexedDB.open('tapagh-recorder'); } catch (e) { res(null); return; }
+    r.onupgradeneeded = () => { try { r.transaction.abort(); } catch (e) {} };
+    r.onsuccess = () => {
+      const d = r.result;
+      try {
+        const name = d.objectStoreNames[0];
+        if (!name) { d.close(); res(null); return; }
+        const g = d.transaction(name, 'readonly').objectStore(name).get('meta');
+        g.onsuccess = () => { res(g.result || null); d.close(); };
+        g.onerror = () => { res(null); d.close(); };
+      } catch (e) { try { d.close(); } catch (e2) {} res(null); }
+    };
+    r.onerror = () => res(null);
+  });
+  if (!meta || meta.length !== kept.len || bn.hidden) return;
+  tx.textContent = isSent(kept.sig)
+    ? 'ضبطِ قبلیِ «' + kept.label + '» رفته تو درایوت ✓ لازم نیست ادامه‌اش بدی؛ برای ضبطِ تازه، شروع رو بزن.'
+    : 'ضبطِ قبلیِ «' + kept.label + '» نگه داشته شده و خودش می‌ره تو درایوت؛ لازم نیست ادامه‌اش بدی. برای ضبطِ تازه، شروع رو بزن.';
+}
 update();
+setTimeout(() => { noteBanner().catch(() => {}); }, 900);
+setTimeout(() => flush('load').then(() => noteBanner()).catch(() => {}), 1500);
+window.__tapaghOutbox = {all: obAll, flush, keep, get tk(){ return tk; }};
 })();
-</script> </body> </html> 
+</script> </body> </html>

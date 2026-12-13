@@ -2984,6 +2984,9 @@ bdi.en{font-weight:700;white-space:nowrap}
 .drow .dot{width:11px;height:11px;border-radius:50%;background:#e5283c;flex:none;animation:camblink 1s steps(2) infinite}
 @keyframes camblink{50%{opacity:.2}}
 .drow .t{font-size:18px;line-height:1.4;font-weight:900;font-variant-numeric:tabular-nums}
+.drow .lvl{flex:none;width:46px;height:7px;border-radius:4px;background:rgba(255,255,255,.22);overflow:hidden}
+.drow .lvl b{display:block;height:100%;width:0;border-radius:4px;background:#4ade80;transition:width .12s linear}
+.drow .lvl.off b{background:#e5283c}
 .drow .say{flex:1 1 170px;margin:0;font-size:14px;line-height:1.75;font-weight:600}
 .dbtns{display:flex;flex-wrap:wrap;gap:8px}
 .dbtn{min-height:42px;padding:0 15px;border-radius:99px;border:1.5px solid rgba(255,255,255,.5);background:none;color:#fff;font:inherit;font-size:14px;line-height:1.5;font-weight:800;white-space:nowrap;touch-action:manipulation;cursor:pointer}
@@ -3011,7 +3014,7 @@ body.docked .toast{bottom:calc(var(--dock,120px) + 14px)}
 }
 </style>
 <div class="camov" id="camov"><div class="camov-bar"><button type="button" id="camClose">برگشت به کارت</button><span id="camNote" role="status" aria-live="polite"></span></div></div>
-<div class="dock" id="dock" hidden><div class="dock-in"><div class="drow"><i class="dot" id="dDot" hidden></i><b class="t" id="dTime" hidden></b><p class="say" id="dSay" role="status" aria-live="polite"></p><span class="dbtns" id="dBtns"></span></div></div></div>
+<div class="dock" id="dock" hidden><div class="dock-in"><div class="drow"><i class="dot" id="dDot" hidden></i><b class="t" id="dTime" hidden></b><i class="lvl" id="dLvl" hidden><b></b></i><p class="say" id="dSay" role="status" aria-live="polite"></p><span class="dbtns" id="dBtns"></span></div></div></div>
 <button type="button" class="campill" id="camPill" hidden></button>
 
 <script>
@@ -3585,6 +3588,40 @@ function camMark(u) {
   paintPr();
 }
 
+/* how loud the microphone is while a take is being made: a small bar beside the clock, and a plain warning when nothing comes in.
+   The audio clock is started in the tap on «ضبط» itself, because a browser only lets it run from a tap. */
+let micCtx = null, micAn = null, micBuf = null, micFor = null;
+function micArm() {
+  try {
+    if (!micCtx) micCtx = new (window.AudioContext || window.webkitAudioContext)();
+    if (micCtx.state !== 'running') micCtx.resume();
+  } catch (e) { micCtx = null; }
+}
+function micLevel(u) {
+  try {
+    if (!micCtx || micCtx.state !== 'running') return -1;
+    if (micFor !== u) {
+      const v = camQ(u, '#cam'), st = v && v.srcObject;
+      if (!st || !st.getAudioTracks().length) return -1;
+      micAn = micCtx.createAnalyser();
+      micAn.fftSize = 1024;
+      micBuf = new Float32Array(micAn.fftSize);
+      micCtx.createMediaStreamSource(st).connect(micAn);
+      micFor = u;
+    }
+    micAn.getFloatTimeDomainData(micBuf);
+    let m = 0;
+    for (let i = 0; i < micBuf.length; i++) { const x = micBuf[i] < 0 ? -micBuf[i] : micBuf[i]; if (x > m) m = x; }
+    return m;
+  } catch (e) { return -1; }
+}
+
+// the take is over: the audio clock rests until the next tap, so it never sits between the phone and its speaker
+function micRest() {
+  micFor = null;
+  try { if (micCtx && micCtx.state === 'running') micCtx.suspend(); } catch (e) {}
+}
+
 /* one frame = one copy of the camera page = one take */
 function camMake(c, url, m, cls) {
   const box = document.createElement('div'), f = document.createElement('iframe');
@@ -3670,6 +3707,7 @@ function recOnCard(c) {
     if (u.phase === 'open' || u.phase === 'count') { liveCancel(); return; }
     if (u.phase === 'ready') { camSay('این کارت یه ضبطِ نفرستاده داره؛ پایینِ صفحه «بفرست برای ادیت» یا «دوباره» رو بزن.', 5000); return; }
   }
+  micArm();
   liveStart(c);
 }
 async function liveStart(c) {
@@ -3712,6 +3750,7 @@ async function liveStart(c) {
   paintLive();
 }
 function liveFail(u, msg) {
+  micRest();
   camDrop(u);
   if (live === u) live = {card: u.card, phase: 'err', err: msg, gone: true};
   document.body.classList.remove('taking');
@@ -3720,6 +3759,7 @@ function liveFail(u, msg) {
 function liveTook(u, t) {
   u.take = t; u.id = t.id; u.takeName = t.name || '';
   u.phase = 'ready';
+  micRest();
   camHold(t.id, true);
   camMode(u, 'bg');
   document.body.classList.remove('taking');
@@ -3736,6 +3776,7 @@ function liveCancel() {
 function liveClose() {
   const u = live;
   live = null;
+  micRest();
   camDrop(u);
   document.body.classList.remove('taking');
   paintLive();
@@ -3795,19 +3836,22 @@ function paintLive() {
   dock.hidden = !u;
   document.body.classList.toggle('docked', !!u);
   if (!u) { liveKey = ''; return; }
-  let say = '', time = '', dot = false, btns = [];
+  let say = '', time = '', dot = false, btns = [], lv = -1;
   if (u.phase === 'open') { say = 'دوربین داره باز می‌شه…'; btns = [['cancel', 'بی‌خیال', '']]; }
   else if (u.phase === 'count') { const n = camQ(u, '#count'); time = n && !n.hidden ? n.textContent : ''; say = 'آماده باش، الان شروع می‌شه.'; btns = [['cancel', 'بی‌خیال', '']]; }
-  else if (u.phase === 'rec') { dot = true; time = clock((Date.now() - u.t0) / 1000); say = 'داره ضبط می‌شه. متن رو از روی همین کارت بخون.'; btns = [['stop', 'تموم', 'stop']]; }
+  else if (u.phase === 'rec') { dot = true; time = clock((Date.now() - u.t0) / 1000); lv = u.lv == null ? -1 : u.lv; say = u.quiet ? 'میکروفون هیچ صدایی نمی‌گیره. میکروفونِ دستگاه و اجازه‌ش رو چک کن.' : 'داره ضبط می‌شه. متن رو از روی همین کارت بخون.'; btns = [['stop', 'تموم', 'stop']]; }
   else if (u.phase === 'wrap') say = 'داره ضبط رو جمع می‌کنه…';
   else if (u.phase === 'ready') {
-    say = u.note || ('ضبط شد: ' + clock(u.take.secs) + '، ' + mb(u.take.size) + '.');
+    say = u.note || ('ضبط شد: ' + clock(u.take.secs) + '، ' + mb(u.take.size) + '.' + (u.quiet ? ' ولی میکروفون صدایی نگرفت؛ قبل از فرستادن با «ببینش» گوش بده.' : ''));
     btns = [['send', 'بفرست برای ادیت', 'ok'], ['look', 'ببینش', ''], ['again', u.sure ? 'مطمئنی؟ یه بار دیگه بزن' : 'دوباره', ''], ['keep', 'ذخیره تو گوشی', '']];
     if (u.noInbox) btns.shift();
   }
   else if (u.phase === 'err') { say = u.err; btns = [['close', 'بستن', '']]; }
   $('dDot').hidden = !dot;
   $('dTime').hidden = !time;
+  $('dLvl').hidden = lv < 0;
+  $('dLvl').classList.toggle('off', !!u.quiet);
+  if (lv >= 0) $('dLvl').firstChild.style.width = Math.min(100, Math.round(lv * 260)) + '%';
   setText($('dTime'), time);
   setText($('dSay'), say);
   const key = btns.map(b => b.join('/')).join(',');
@@ -3908,6 +3952,11 @@ function camTick() {
     if (['count', 'rec', 'wrap'].indexOf(u.phase) >= 0 && s && s.take && !s.recording) liveTook(u, s.take);
     else if (u.phase === 'rec' && s && !s.recording) u.phase = 'wrap';
     if (u.phase === 'open' || u.phase === 'count') camSize(u, true); else if (u.phase === 'rec') camSize(u, false);
+    if (u.phase === 'rec') {
+      const lv = micLevel(u);
+      u.lv = lv;
+      if (lv >= 0) { u.peak = Math.max(u.peak || 0, lv); u.heardN = (u.heardN || 0) + 1; u.quiet = u.heardN >= 14 && u.peak < 0.0015; }
+    }
     if (u.phase === 'count' || u.phase === 'rec') paintLive();
   }
   const recNow = !!(s0 && s0.recording) || !!(live && !live.gone && (live.phase === 'count' || live.phase === 'rec'));

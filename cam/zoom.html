@@ -1,0 +1,269 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#0d1117">
+<title>تستِ کادرِ دوربین</title>
+<link rel="icon" type="image/png" sizes="192x192" href="../icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;600;700;800;900&display=swap">
+<style>
+/* a test page only: it shows the camera's whole picture, the 9:16 part of it that goes into the reel, and the camera's own zoom; it records and sends nothing */
+:root{--bg:#0d1117;--card:#161b22;--line:rgba(255,255,255,.18);--blue:#8DB2F0;--yel:#FFD84D;--h:min(58vh,540px)}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{margin:0;background:var(--bg);color:#fff}
+body{font:16px/1.8 Vazirmatn,Tahoma,system-ui,sans-serif;padding:18px max(16px,3vw) 40px}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;border:1px solid var(--line);background:var(--card);border-radius:99px;padding:8px 18px;font-weight:800}
+button.on{background:#fff;color:#0d1117;border-color:#fff}
+button.main{background:var(--blue);color:#0d1117;border-color:var(--blue);font-size:18px;padding:12px 28px}
+button:focus-visible{outline:3px solid #fff;outline-offset:2px}
+h1{margin:0;font-size:22px;font-weight:900}
+.lead{margin:4px 0 16px;color:#c9d1d9;max-width:900px}
+.row{display:flex;flex-wrap:wrap;gap:18px;align-items:flex-start}
+.pane{display:flex;flex-direction:column;gap:6px}
+.cap{margin:0;font-weight:800;color:#c9d1d9;font-size:14px}
+.box{position:relative;height:var(--h);overflow:hidden;border-radius:14px;background:#000;border:1px solid var(--line)}
+#wholeBox{aspect-ratio:16/9}
+#reelBox{aspect-ratio:9/16}
+.box video{position:absolute;inset:0;width:100%;height:100%;transform:scaleX(-1)}
+#v1{object-fit:fill}
+#v2{object-fit:cover}
+.strip{position:absolute;top:0;bottom:0;border:3px solid var(--yel);box-shadow:0 0 0 9999px rgba(0,0,0,.5);pointer-events:none}
+.strip span{position:absolute;top:8px;left:50%;transform:translateX(-50%);white-space:nowrap;background:var(--yel);color:#0d1117;font-weight:900;font-size:13px;padding:1px 10px;border-radius:99px}
+.ctl{display:flex;flex-wrap:wrap;gap:12px 22px;align-items:center;margin:16px 0 6px}
+.grp{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.grp b{font-weight:900}
+input[type=range]{width:220px;accent-color:var(--yel)}
+#say{margin:10px 0 0;padding:12px 16px;border-radius:12px;background:var(--card);border:1px solid var(--line);max-width:900px}
+#say:empty{display:none}
+#info{margin:8px 0 0;color:#8b949e;font-size:13px;direction:rtl}
+.shots{display:flex;flex-wrap:wrap;gap:12px;margin-top:14px}
+.shot{display:flex;flex-direction:column;gap:4px;font-size:13px;color:#c9d1d9;font-weight:700}
+.shot img{height:150px;border-radius:10px;border:1px solid var(--line)}
+@media (max-width:700px){:root{--h:44vh}}
+</style>
+</head>
+<body>
+<h1>تستِ کادرِ دوربین</h1>
+<p class="lead">این صفحه هیچی ضبط نمی‌کنه و هیچ‌جا هم نمی‌فرسته. سمتِ راست کلِ تصویری رو نشون می‌ده که دوربین می‌ده، و کادرِ زرد همون تیکه‌ایه که تو ریل می‌افته. سمتِ چپ هم خودِ ریله، به همون اندازه، که ببینی صورتت تو هر دوتاش چقدر بزرگه.</p>
+
+<button class="main" id="open">دوربین رو باز کن</button>
+
+<div id="view" hidden>
+  <div class="row">
+    <div class="pane">
+      <p class="cap">کلِ تصویرِ دوربین</p>
+      <div class="box" id="wholeBox">
+        <video id="v1" playsinline muted autoplay></video>
+        <div class="strip" id="strip"><span>این تیکه تو ریل می‌افته</span></div>
+      </div>
+    </div>
+    <div class="pane">
+      <p class="cap">ریل</p>
+      <div class="box" id="reelBox"><video id="v2" playsinline muted autoplay></video></div>
+    </div>
+  </div>
+
+  <div class="ctl">
+    <div class="grp" id="zoomGrp" hidden>
+      <span>زومِ خودِ دوربین: <b id="zoomTxt"></b></span>
+      <input type="range" id="zoom" aria-label="زومِ دوربین">
+      <button id="zoomMin">بدونِ زوم</button>
+    </div>
+    <div class="grp">
+      <span>کیفیت:</span>
+      <button id="q4k" data-q="4k">۴K (مثلِ «عمودی»)</button>
+      <button id="q1080" data-q="1080">۱۰۸۰ (مثلِ «کامل»)</button>
+    </div>
+    <button id="next" hidden>دوربینِ بعدی</button>
+  </div>
+  <p id="say" role="status" aria-live="polite"></p>
+  <p id="info"></p>
+  <div class="shots" id="shots"></div>
+</div>
+
+<script>
+(() => {
+'use strict';
+const $ = id => document.getElementById(id);
+const fa = s => String(s).replace(/[0-9]/g, d => '۰۱۲۳۴۵۶۷۸۹'[d]).replace(/\./g, '٫');
+const ls = {
+  get(k, d) { try { const v = localStorage.getItem(k); return v === null ? d : JSON.parse(v); } catch (e) { return d; } },
+  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+};
+const DEV = 'tapagh.cam.device';   // the same camera the recording page uses
+let devId = typeof ls.get(DEV, '') === 'string' ? ls.get(DEV, '') : '';
+let quality = '4k', stream = null, track = null, zoomAtOpen = null, zoomCaps = null, opened = false;
+const v1 = $('v1'), v2 = $('v2');
+
+function say(t) { $('say').textContent = t || ''; }
+function stop() {
+  if (stream) stream.getTracks().forEach(t => { try { t.stop(); } catch (e) {} });
+  stream = null; track = null;
+}
+// zoom as "how many times": the camera's own numbers divided by its smallest one
+function times(z) {
+  if (!zoomCaps || z == null) return '';
+  const lo = zoomCaps.min;
+  return lo > 0 ? fa((z / lo).toFixed(1)) + ' برابر' : fa(z) + ' (از ' + fa(zoomCaps.min) + ' تا ' + fa(zoomCaps.max) + ')';
+}
+function paintQuality() {
+  $('q4k').classList.toggle('on', quality === '4k');
+  $('q1080').classList.toggle('on', quality === '1080');
+}
+// the yellow frame: the 9:16 strip from the middle at full height, exactly what «عمودی» records
+function paintStrip() {
+  const vw = v1.videoWidth, vh = v1.videoHeight;
+  if (!vw || !vh) return;
+  $('wholeBox').style.aspectRatio = vw + ' / ' + vh;
+  const f = vw * 16 > vh * 9 ? (vh * 9 / 16) / vw : 1;
+  const s = $('strip');
+  s.style.width = (f * 100) + '%';
+  s.style.left = ((1 - f) / 2 * 100) + '%';
+  paintInfo();
+}
+function paintInfo() {
+  const st = track && track.getSettings ? track.getSettings() : {};
+  const parts = [];
+  if (track && track.label) parts.push('دوربین: ' + track.label.replace(/\s*\([0-9a-f]{4}:[0-9a-f]{4}\)\s*$/i, ''));
+  if (v1.videoWidth) parts.push('تصویر: ' + fa(v1.videoWidth) + '×' + fa(v1.videoHeight));
+  if (zoomCaps && st.zoom != null) parts.push('زوم: ' + times(st.zoom));
+  $('info').textContent = parts.join(' · ');
+}
+function snap(label) {
+  if (!v1.videoWidth) return;
+  const h = 300, w = Math.round(h * v1.videoWidth / v1.videoHeight);
+  const c = document.createElement('canvas');
+  c.width = w; c.height = h;
+  const x = c.getContext('2d');
+  x.translate(w, 0); x.scale(-1, 1);
+  x.drawImage(v1, 0, 0, w, h);
+  x.setTransform(1, 0, 0, 1, 0, 0);
+  const f = v1.videoWidth * 16 > v1.videoHeight * 9 ? (v1.videoHeight * 9 / 16) / v1.videoWidth : 1;
+  x.strokeStyle = '#FFD84D'; x.lineWidth = 4;
+  x.strokeRect(w * (1 - f) / 2, 2, w * f, h - 4);
+  const d = document.createElement('div'), im = new Image(), p = document.createElement('span');
+  d.className = 'shot';
+  im.src = c.toDataURL('image/jpeg', 0.8);
+  im.alt = label;
+  p.textContent = label;
+  d.append(im, p);
+  const box = $('shots');
+  box.prepend(d);
+  while (box.children.length > 4) box.lastChild.remove();
+}
+
+async function open() {
+  stop();
+  const want = quality === '4k' ? {width: {ideal: 3840}, height: {ideal: 2160}} : {width: {ideal: 1920}, height: {ideal: 1080}};
+  want.frameRate = {ideal: 30};
+  // «zoom: true» asks Chrome for the right to read and change the camera's own zoom (the browser calls it "move the camera")
+  const tries = [];
+  if (devId) {
+    tries.push(Object.assign({deviceId: {exact: devId}, zoom: true}, want));
+    tries.push(Object.assign({deviceId: {exact: devId}}, want));
+  }
+  tries.push(Object.assign({zoom: true}, want), want, true);
+  let err = null;
+  for (const v of tries) {
+    try { stream = await navigator.mediaDevices.getUserMedia({video: v, audio: false}); break; }
+    catch (e) { err = e; }
+  }
+  if (!stream) {
+    const n = err && err.name;
+    say(n === 'NotAllowedError' || n === 'SecurityError'
+      ? 'اجازه‌ی دوربین داده نشد. کنارِ نوارِ آدرس آیکونِ قفل رو بزن، Camera رو روی Allow بذار و صفحه رو دوباره باز کن.'
+      : n === 'NotReadableError'
+        ? 'یه برنامه‌ی دیگه دوربین رو گرفته، مثلاً صفحه‌ی ضبط یا Link Controller. اونا رو ببند و دوباره بزن.'
+        : 'دوربین باز نشد. صفحه رو یه بار ببند و دوباره باز کن.');
+    return false;
+  }
+  track = stream.getVideoTracks()[0];
+  v1.srcObject = stream; v2.srcObject = stream;
+  try { await v1.play(); } catch (e) {}
+  try { await v2.play(); } catch (e) {}
+  const caps = track.getCapabilities ? track.getCapabilities() : {};
+  const st = track.getSettings ? track.getSettings() : {};
+  zoomCaps = caps.zoom && caps.zoom.max > caps.zoom.min ? caps.zoom : null;
+  if (zoomCaps) {
+    const z = $('zoom');
+    z.min = zoomCaps.min; z.max = zoomCaps.max; z.step = zoomCaps.step || 1; z.value = st.zoom;
+    $('zoomTxt').textContent = times(st.zoom);
+    if (zoomAtOpen == null) zoomAtOpen = st.zoom;
+  }
+  $('zoomGrp').hidden = !zoomCaps;
+  let cams = [];
+  try { cams = (await navigator.mediaDevices.enumerateDevices()).filter(d => d.kind === 'videoinput' && d.deviceId); } catch (e) {}
+  $('next').hidden = cams.length < 2;
+  paintQuality();
+  paintInfo();
+  return true;
+}
+function firstWords() {
+  if (zoomCaps && zoomAtOpen != null) {
+    if (zoomAtOpen > zoomCaps.min) {
+      const how = zoomCaps.min > 0 ? 'خودِ دوربین الان ' + times(zoomAtOpen) + ' زوم کرده' : 'زومِ خودِ دوربین الان روی ' + fa(zoomAtOpen) + ' ـه، در حالی که کمترینش ' + fa(zoomCaps.min) + ' ـه';
+      say(how + '، یعنی قبل از این‌که تصویر به این صفحه برسه، خودِ دوربین بزرگش کرده. «بدونِ زوم» رو بزن تا ببینی کادر چقدر بازتر می‌شه. این زوم تو خودِ دوربین ذخیره می‌شه، برای همین بعدش تو بقیه‌ی برنامه‌ها هم همین‌جوری می‌مونه.');
+    }
+    else say('زومِ خودِ دوربین روی کمترینه، یعنی دوربین هیچ زومی نکرده. حالا «۱۰۸۰» رو بزن تا ببینی تصویرِ کامل عوض می‌شه یا نه.');
+  } else {
+    say('مرورگر زومِ دوربین رو نشون نداد. اگه Chrome پرسید که اجازه می‌دی دوربین رو حرکت بده (Use & move your camera)، Allow رو بزن و صفحه رو دوباره باز کن تا زومش هم دیده بشه. تا اون موقع «۱۰۸۰» رو بزن تا ببینی تصویرِ کامل عوض می‌شه یا نه.');
+  }
+}
+
+v1.addEventListener('loadedmetadata', paintStrip);
+v1.addEventListener('resize', paintStrip);
+
+$('open').addEventListener('click', async () => {
+  if (!(window.isSecureContext && navigator.mediaDevices && navigator.mediaDevices.getUserMedia)) { say('این مرورگر دوربین نداره. صفحه رو تو Chrome باز کن.'); return; }
+  $('open').disabled = true;
+  if (await open()) {
+    opened = true;
+    $('open').hidden = true;
+    $('view').hidden = false;
+    setTimeout(firstWords, 400);
+  } else $('open').disabled = false;
+});
+$('zoom').addEventListener('input', async e => {
+  if (!track) return;
+  const z = Number(e.target.value);
+  try { await track.applyConstraints({advanced: [{zoom: z}]}); } catch (err) {}
+  $('zoomTxt').textContent = times(z);
+  paintInfo();
+});
+$('zoomMin').addEventListener('click', async () => {
+  if (!track || !zoomCaps) return;
+  snap('قبل: زوم ' + times(track.getSettings().zoom));
+  try { await track.applyConstraints({advanced: [{zoom: zoomCaps.min}]}); } catch (err) {}
+  const z = track.getSettings().zoom;
+  $('zoom').value = z;
+  $('zoomTxt').textContent = times(z);
+  paintInfo();
+  say(z <= zoomCaps.min ? 'زوم رفت روی کمترین. تصویرِ سمتِ راست و ریل رو با عکسِ «قبل» پایینِ صفحه مقایسه کن.' : 'دوربین زوم رو عوض نکرد. شاید Link Controller بازه و خودش زوم رو نگه داشته؛ ببندش و دوباره امتحان کن.');
+});
+document.querySelectorAll('[data-q]').forEach(b => b.addEventListener('click', async () => {
+  const q = b.getAttribute('data-q');
+  if (q === quality || !opened) return;
+  snap('قبل: ' + (quality === '4k' ? '۴K' : '۱۰۸۰') + (v1.videoWidth ? ' (' + fa(v1.videoWidth) + '×' + fa(v1.videoHeight) + ')' : ''));
+  quality = q;
+  if (await open()) say('الان روی ' + (q === '4k' ? '۴K' : '۱۰۸۰') + ' ـه. اگه تصویرِ سمتِ راست با عکسِ «قبل» که پایینِ صفحه‌ست فرقی نداره، یعنی کیفیت روی کادر اثری نداره و هر دوتاش یه‌اندازه بازن.');
+}));
+$('next').addEventListener('click', async () => {
+  let cams = [];
+  try { cams = (await navigator.mediaDevices.enumerateDevices()).filter(d => d.kind === 'videoinput' && d.deviceId); } catch (e) {}
+  if (cams.length < 2) return;
+  const cur = (track && track.getSettings && track.getSettings().deviceId) || devId;
+  devId = cams[(cams.findIndex(d => d.deviceId === cur) + 1) % cams.length].deviceId;
+  zoomAtOpen = null;
+  if (await open()) setTimeout(firstWords, 400);
+});
+addEventListener('pagehide', stop);
+})();
+</script>
+</body>
+</html>

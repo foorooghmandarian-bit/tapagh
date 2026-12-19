@@ -1,5 +1,5 @@
 // ضبط بی‌تپق: works offline after the first visit; the page itself is always fetched fresh when online
-const CACHE = 'tapagh-v4';
+const CACHE = 'tapagh-v5';
 const CORE = ['./', './manifest.webmanifest', './icon-192.png', './icon-512.png', './apple-touch-icon.png'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(CORE)).then(() => self.skipWaiting()));
@@ -12,6 +12,8 @@ self.addEventListener('activate', e => {
 self.addEventListener('fetch', e => {
   const req = e.request;
   if (req.method !== 'GET') return;
+  // the episode file always comes from the network (the page keeps its own copy for offline use)
+  if (new URL(req.url).pathname.endsWith('/pod.enc')) return;
   if (req.mode === 'navigate') {
     // only the recorder's own page is kept for offline use; other pages here (cam/) always come from the network
     const root = new URL(req.url).pathname === new URL('./', self.registration.scope).pathname;

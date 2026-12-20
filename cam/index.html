@@ -225,7 +225,9 @@ function normalize(o) {
   }
   if (!b.length && !str(o.t, 300).trim()) return null;
   const f = str(o.f, 80).replace(/[\\/:*?"<>|\u0000-\u001f]+/g, '-').trim();
-  return {t: str(o.t, 300), p: str(o.p, 120), k: str(o.k, 60), f, b};
+  const out = {t: str(o.t, 300), p: str(o.p, 120), k: str(o.k, 60), f, b};
+  if (o.ver === 'me' || o.ver === 'book') out.ver = o.ver;   // «تیکه‌های کتاب»: which of a card's two texts this is
+  return out;
 }
 function fromB64(b64) {
   const s = b64.replace(/-/g, '+').replace(/_/g, '/');
@@ -648,6 +650,7 @@ async function sendTake() {
   const mime = String(t.type || 'video/mp4').split(';')[0];
   const meta = {v: 1, app: 'tapagh-cam', k: (script && script.k) || '', t: (script && script.t) || '', p: (script && script.p) || '', f: (script && script.f) || '',
     seconds: Math.round(t.secs || 0), w: canCanvas ? OUT_W : null, h: canCanvas ? OUT_H : null, src: t.src || null, sentAt: new Date().toISOString()};
+  if (script && script.ver) meta.ver = script.ver;   // «تیکه‌های کتاب»: which text he read ('me' = the card's own text, 'book' = «فقط کتاب»)
   const b = $('sendBtn');
   sending = true;
   b.setAttribute('aria-busy', 'true');

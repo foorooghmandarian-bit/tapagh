@@ -51,6 +51,20 @@ bdi.en{font-weight:800;white-space:nowrap}
 .btn:focus-visible,.bar button:focus-visible{outline:3px solid currentColor;outline-offset:2px}
 .meta{flex-basis:100%;display:flex;flex-wrap:wrap;gap:4px 12px;margin:6px 0 0;font-size:13px;line-height:1.7;opacity:.85}
 .done{font-weight:800}
+/* a card's top row: the book on one side, × (delete the card on this phone) on the other; under it the switch between the two texts */
+.head{display:flex;align-items:flex-start;gap:10px;margin:0 0 14px}
+.head .chip{flex:1;margin:0}
+.x{flex:none;width:40px;height:40px;margin-top:-6px;border-radius:50%;border:1.5px solid currentColor;background:none;font-size:24px;line-height:1;font-weight:600;display:inline-flex;align-items:center;justify-content:center;opacity:.8;touch-action:manipulation;-webkit-appearance:none;appearance:none}
+.x:focus-visible,.ver button:focus-visible{outline:3px solid currentColor;outline-offset:2px}
+.ver{display:inline-flex;align-self:flex-start;margin:0 0 16px;border:1.5px solid currentColor;border-radius:99px;overflow:hidden}
+.ver button{min-height:38px;padding:0 15px;border:0;background:none;font-size:13.5px;line-height:1.5;font-weight:800;white-space:nowrap;touch-action:manipulation;-webkit-appearance:none;appearance:none}
+.ver button[aria-pressed="true"]{background:var(--k);color:var(--c)}
+.ver button:disabled{opacity:.5;cursor:default}
+.restore{scroll-snap-align:end;padding:34px 20px 70px;text-align:center;font-size:14.5px;line-height:1.8;color:#fff}
+.restore p{margin:0 0 12px}
+.restore button{min-height:44px;padding:0 18px;border-radius:99px;border:1.5px solid rgba(255,255,255,.6);background:none;color:#fff;font-size:14.5px;font-weight:800;touch-action:manipulation}
+.undo{position:fixed;inset-inline:0;top:58px;z-index:61;margin:0 auto;width:max-content;max-width:92vw;display:flex;align-items:center;gap:12px;padding:6px 8px 6px 16px;border-radius:14px;background:#0d0f13;border:1px solid rgba(255,255,255,.28);box-shadow:0 6px 22px rgba(0,0,0,.45);color:#fff;font-size:14px;line-height:1.7;font-weight:600}
+.undo button{min-height:38px;padding:0 15px;border-radius:99px;border:1.5px solid #fff;background:#fff;color:#0d0f13;font-size:14px;font-weight:800;touch-action:manipulation}
 
 /* every take has its own copy of the site's camera page in a frame: small beside the dock while it records, out of sight while it sends, and filling the page only for a look at the take or for the camera's own settings */
 .fr{position:fixed;overflow:hidden;background:#000}
@@ -116,6 +130,7 @@ body.docked .feed{padding-bottom:calc(var(--dock,0px) + 8px)}
 
 <div class="bar" id="bar" hidden><button type="button" id="camBack">برگشت به متن‌ها</button><span id="camNote" role="status" aria-live="polite"></span></div>
 <p class="toast" id="toast" role="status" aria-live="polite"></p>
+<div class="undo" id="undo" hidden><span role="status" aria-live="polite">کارت پاک شد.</span><button type="button" id="undoBtn">برگردون</button></div>
 
 <script>
 (() => {
@@ -1521,16 +1536,29 @@ const OLD = [
  tags: "#دعوا #حق_به_جانب #گفت_و_گو #زوج #رابطه #کتاب"}
 ];
 
-/* ---------- what this phone remembers: the chosen first sentence, which cards are recorded, where he was ---------- */
+/* ---------- «فقط کتاب»: the same card told only with the book's own points, examples and cases, in narrative order ----------
+   card id -> paragraphs. A card without an entry here has only its first text (the switch says «به‌زودی»). Kept apart from CARDS,
+   so that adding or removing cards and adding these texts never touch the same lines. */
+const BOOK = {
+};
+
+/* ---------- what this phone remembers: the chosen first sentence, which cards are recorded, where he was,
+   which cards he deleted (×) and which text each card shows ---------- */
 let state = store.get(KEY, {});
 if (!state || typeof state !== 'object') state = {};
 if (!state.hook || typeof state.hook !== 'object') state.hook = {};
 if (!state.done || typeof state.done !== 'object') state.done = {};
+if (!state.gone || typeof state.gone !== 'object') state.gone = {};
+if (!state.ver || typeof state.ver !== 'object') state.ver = {};
 const save = () => store.set(KEY, state);
 const byId = id => CARDS.find(c => c.id === id);
 const node = c => $('k-' + c.id);   // a card's own element; the prefix keeps book ids apart from the page's other ids
 const hookIdx = c => { const i = Number(state.hook[c.id]) || 0; return i >= 0 && i < c.hooks.length ? i : 0; };
 const hookOf = c => c.hooks[hookIdx(c)];
+const bookOf = c => { const b = BOOK[c.id]; return Array.isArray(b) && b.length ? b : null; };
+const onBook = c => !!(bookOf(c) && state.ver[c.id] === 'book');
+const textOf = c => onBook(c) ? bookOf(c) : c.body;   // the text on the card, and the text the camera gets
+const shownCards = () => CARDS.filter(c => !state.gone[c.id]);
 
 function el(tag, cls, text) {
   const e = document.createElement(tag);
@@ -1540,8 +1568,17 @@ function el(tag, cls, text) {
 }
 function btn(cls, a, text) { const b = el('button', cls, text); b.type = 'button'; b.dataset.a = a; return b; }
 function secs(c) {
-  const n = (hookOf(c) + ' ' + c.body.join(' ')).split(/\s+/).filter(Boolean).length;
+  const n = (hookOf(c) + ' ' + textOf(c).join(' ')).split(/\s+/).filter(Boolean).length;
   return Math.max(10, Math.round(n / 2.6 / 5) * 5);
+}
+function paintText(c) {
+  const s = node(c), b = onBook(c), vb = s.querySelector('[data-a="ver-book"]');
+  s.querySelector('.txt').replaceChildren(...textOf(c).map(p => el('p', '', p)));
+  s.querySelector('[data-a="ver-me"]').setAttribute('aria-pressed', String(!b));
+  vb.setAttribute('aria-pressed', String(b));
+  vb.disabled = !bookOf(c);
+  vb.textContent = bookOf(c) ? 'فقط کتاب' : 'فقط کتاب · به‌زودی';
+  s.querySelector('.len').textContent = 'حدودِ ' + fa(secs(c)) + ' ثانیه';
 }
 function paintHook(c) {
   const s = node(c);
@@ -1564,8 +1601,16 @@ function build(c, i) {
   const en = el('bdi', 'en', c.en);
   en.dir = 'ltr';
   chip.append(en, el('span', '', c.by));
-  const txt = el('div', 'txt');
-  c.body.forEach(p => txt.append(el('p', '', p)));
+  const x = btn('x', 'del', '×');
+  x.setAttribute('aria-label', 'این کارت رو پاک کن');
+  x.title = 'پاک کن';
+  const head = el('div', 'head');
+  head.append(chip, x);
+  const ver = el('div', 'ver');
+  ver.setAttribute('role', 'group');
+  ver.setAttribute('aria-label', 'کدوم متن');
+  ver.append(btn('', 'ver-me', 'متنِ من'), btn('', 'ver-book', 'فقط کتاب'));
+  const txt = el('div', 'txt');   // filled by paintText: the text he picked for this card
   const cap = el('div', 'cap');
   cap.append(el('p', '', c.cap), el('p', 'tags', c.tags), btn('btn', 'copy', 'کپیِ کپشن و هشتگ‌ها'));
   const acts = el('div', 'acts');
@@ -1576,14 +1621,24 @@ function build(c, i) {
   done.hidden = true;
   meta.append(el('span', '', fa(i + 1) + ' از ' + fa(CARDS.length)), el('span', 'len'), done);
   acts.append(go, btn('btn', 'hook', ''), btn('btn', 'cap', 'کپشن'), meta);
-  col.append(chip, el('h2', 'hook'), txt, el('p', 'src', c.src), cap, acts);
+  col.append(head, ver, el('h2', 'hook'), txt, el('p', 'src', c.src), cap, acts);
   s.append(col);
+  if (state.gone[c.id]) s.hidden = true;
   return s;
 }
 
 const feed = $('feed');
 CARDS.forEach((c, i) => feed.append(build(c, i)));
-CARDS.forEach(c => { paintHook(c); paintDone(c); });
+CARDS.forEach(c => { paintHook(c); paintText(c); paintDone(c); });
+const rest = el('section', 'restore');   // at the end of the feed: the cards he deleted on this phone, to bring back
+rest.id = 'restore';
+feed.append(rest);
+function paintRestore() {
+  const n = CARDS.filter(c => state.gone[c.id]).length;
+  rest.hidden = !n;
+  if (n) rest.replaceChildren(el('p', '', fa(n) + ' تا کارت رو پاک کردی.'), btn('', 'restore-all', 'همه رو برگردون'));
+}
+paintRestore();
 
 let tt = 0;
 function toast(msg, ms) {
@@ -1608,11 +1663,53 @@ async function copy(text) {
   } catch (e) { return false; }
 }
 
+/* × deletes a card on this phone (with «برگردون» for a few seconds, and «همه رو برگردون» at the end of the feed);
+   the switch shows the card's own text or its «فقط کتاب» text, and the camera gets the one on screen */
+const busyWith = c => !!((live && !live.gone && live.card === c) || (full && !full.gone && full.card === c));
+let undoT = 0, lastGone = null;
+function del(c) {
+  if (busyWith(c)) { toast('این کارت داره ضبط می‌شه؛ اول ضبطش رو تموم کن.', 3600); return; }
+  state.gone[c.id] = Date.now();
+  save();
+  node(c).hidden = true;
+  lastGone = c;
+  paintRestore();
+  where();
+  $('undo').hidden = false;
+  clearTimeout(undoT);
+  undoT = setTimeout(() => { $('undo').hidden = true; lastGone = null; }, 6000);
+}
+function bringBack(list) {
+  list.forEach(c => { delete state.gone[c.id]; node(c).hidden = false; });
+  save();
+  paintRestore();
+  where();
+}
+$('undoBtn').addEventListener('click', () => {
+  const c = lastGone;
+  $('undo').hidden = true;
+  clearTimeout(undoT);
+  lastGone = null;
+  if (c) { bringBack([c]); feed.scrollTop = node(c).offsetTop; where(); }
+});
+
 feed.addEventListener('click', async e => {
   const b = e.target.closest('button[data-a]');
   if (!b) return;
-  const s = b.closest('.card'), c = byId(s.id.slice(2)), a = b.dataset.a;
-  if (a === 'hook') {
+  if (b.dataset.a === 'restore-all') { bringBack(CARDS.filter(c => state.gone[c.id])); toast('همه‌ی کارت‌ها برگشتن.'); return; }
+  const s = b.closest('.card'), c = s && byId(s.id.slice(2)), a = b.dataset.a;
+  if (!c) return;
+  if (a === 'del') {
+    del(c);
+  } else if (a === 'ver-me' || a === 'ver-book') {
+    const want = a === 'ver-book';
+    if (want === onBook(c)) return;
+    if (want && !bookOf(c)) { toast('نسخه‌ی «فقط کتاب»ِ این کارت هنوز آماده نیست.'); return; }
+    if (busyWith(c)) { toast('تا ضبطِ این کارت تموم نشده، متنش عوض نمی‌شه.', 3600); return; }
+    if (want) state.ver[c.id] = 'book'; else delete state.ver[c.id];
+    save();
+    paintText(c);
+  } else if (a === 'hook') {
     state.hook[c.id] = (hookIdx(c) + 1) % c.hooks.length;
     save();
     paintHook(c);
@@ -1631,15 +1728,17 @@ feed.addEventListener('click', async e => {
 let ticking = false;
 function where() {
   ticking = false;
+  const vis = shownCards();   // deleted cards are hidden and don't count
+  if (!vis.length) { $('count').textContent = ''; return; }
   const mid = feed.scrollTop + feed.clientHeight * 0.4;
   let at = 0;
-  CARDS.forEach((c, i) => { if (node(c).offsetTop <= mid) at = i; });
-  $('count').textContent = fa(at + 1) + ' از ' + fa(CARDS.length);
-  if (state.at !== CARDS[at].id) { state.at = CARDS[at].id; save(); }
+  vis.forEach((c, i) => { if (node(c).offsetTop <= mid) at = i; });
+  $('count').textContent = fa(at + 1) + ' از ' + fa(vis.length);
+  if (state.at !== vis[at].id) { state.at = vis[at].id; save(); }
 }
 feed.addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(where); } }, {passive: true});
 const start = byId(state.at);
-if (start && start !== CARDS[0]) feed.scrollTop = node(start).offsetTop;
+if (start && !state.gone[start.id] && start !== shownCards()[0]) feed.scrollTop = node(start).offsetTop;
 where();
 
 /* ---------- recording right on the card ----------
@@ -1672,7 +1771,8 @@ function b64url(str) {
   for (let i = 0; i < bytes.length; i += 0x8000) bin += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000));
   return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
 }
-const scriptOf = c => ({t: hookOf(c), p: APP, k: 'ketab-' + c.id, f: 'ketab-' + c.id, b: c.body.map(x => ({x, k: '', h: 0, a: 0}))});
+// ver: 'book' when he reads the «فقط کتاب» text, so the take says which text the editor has to follow
+const scriptOf = c => ({t: hookOf(c), p: APP, k: 'ketab-' + c.id, f: 'ketab-' + c.id, ver: onBook(c) ? 'book' : 'me', b: textOf(c).map(x => ({x, k: '', h: 0, a: 0}))});
 const cardOf = name => { const m = /^ketab-(.+)-\d{4}-\d{4}\.[a-z0-9]+$/i.exec(String(name || '')); return (m && (byId(m[1]) || OLD.find(c => c.id === m[1]))) || null; };
 const doc = u => { try { return u.frame.contentWindow.document; } catch (e) { return null; } };
 const st = u => { try { return u.frame.contentWindow.__cam.state; } catch (e) { return null; } };

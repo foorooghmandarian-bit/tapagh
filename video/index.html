@@ -39,6 +39,11 @@ bdi.en{font-weight:800}
 .chip{display:flex;flex-wrap:wrap;gap:2px 10px;align-items:baseline;margin:0 0 14px;font-size:13.5px;line-height:1.7;font-weight:600;opacity:.88}
 .hook{margin:0 0 18px;font-weight:900;font-size:clamp(25px,6.6vw,36px);line-height:1.5;text-wrap:balance}
 .txt p{margin:0 0 .85em;font-size:clamp(17px,4.5vw,19.5px);line-height:2.05}
+.own{display:block;width:100%;margin:0 0 14px;padding:12px 14px;border:2px solid color-mix(in srgb,currentColor 45%,transparent);border-radius:16px;background:color-mix(in srgb,currentColor 8%,transparent);color:inherit;font:inherit;font-size:clamp(17px,4.5vw,19.5px);line-height:2.05;resize:none;overflow:hidden;unicode-bidi:plaintext;-webkit-user-select:text;user-select:text}
+.own.h{font-weight:900;font-size:clamp(21px,5.6vw,28px);line-height:1.5}
+.own:focus{outline:none;border-color:currentColor}
+.ownn{margin:0 0 14px;font-size:14px;line-height:1.9;font-weight:700;display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center}
+.ownn button{border:0;background:none;color:inherit;font:inherit;text-decoration:underline;text-underline-offset:4px;padding:8px 0;min-height:44px}
 .dmq{margin:0 0 16px;padding:9px 14px 10px;border:1.5px solid currentColor;border-radius:18px 18px 18px 5px;font-size:15.5px;line-height:1.85}
 .dmq b{display:block;font-size:12.5px;font-weight:700;opacity:.75;margin:0 0 3px}
 .dmq p{margin:0}
@@ -153,6 +158,37 @@ body.docked .feed{padding-bottom:calc(var(--dock,0px) + 8px)}
 
 <script type="application/json" id="cards">
 [
+ {
+  "id": "zang",
+  "v": {
+   "name": "مردی که تو سینه‌ش زنگ داره",
+   "by": "david_j_design",
+   "url": "https://www.instagram.com/reel/Df5K_GessLv/"
+  },
+  "en": "Emotional Agility",
+  "by": "چابکیِ هیجانی · سوزان دیوید",
+  "src": "از فصلِ سهِ کتاب: حسی که قورتش می‌دی",
+  "c": "#4a2c1a",
+  "k": "#ffffff",
+  "dm": {
+   "g": "m",
+   "t": "هر چی ناراحتم می‌کنه قورتش می‌دم که دلش نشکنه | دیشب سرِ یه چیزِ الکی یهو همه‌ش از دهنم ریخت بیرون و گریه‌ش گرفت | منی که این‌همه مراقبش بودم، چرا این‌جوری شکستمش؟"
+  },
+  "hooks": [
+   "چرا حرفی که نمی‌زنی تا دلش نشکنه، آخرش همون دلش رو می‌شکنه؟",
+   "چرا کسی که از همه بیشتر دوستت داره، از همه ساکت‌تره؟",
+   "تا حالا یکی رو درست همون لحظه‌ای شکستی که می‌خواستی نجاتش بدی؟",
+   "چرا یه عمر هیچی نمی‌گی، بعد یه شب همه‌ش رو با هم می‌گی؟"
+  ],
+  "body": [
+   "چون حرفی که قورتش می‌دی، تموم نمی‌شه. می‌مونه تو سینه‌ت و هر روز بلندتر می‌شه. این مرد رو ببین. جای قلب یه زنگ تو سینه‌شه، و زنی که دوستش داره از شیشه‌ست. زنه یه بار دستش رو گذاشت رو قلبش. زنگ صدا داد و رو شونه‌ش یه ترک افتاد. مرده از همون لحظه با هر دو تا دستش زنگ رو گرفت که دیگه صدا نده. تو هم یه بار حرفِ دلت رو زدی و دیدی چشماش پر شد. از همون شب دیگه هیچی نگفتی.",
+   "حالا زنه سرش رو می‌ذاره رو شونه‌ش، ولی اون نمی‌تونه بغلش کنه، چون هر دو تا دستش به سینه‌شه. تو هم فکر می‌کنی داری ازش مراقبت می‌کنی، ولی اون فقط می‌بینه که بغلش نمی‌کنی. می‌پرسه «چیزی شده؟» و تو می‌گی «نه، هیچی». شب رو به دیوار می‌خوابه و با خودش می‌گه «دیگه براش مهم نیستم».",
+   "ولی اون حرفا که جایی نرفتن. اون زیر جمع می‌شن، تا یه شب سرِ یه چیزِ الکی همه‌شون با هم می‌ریزن بیرون. به این می‌گن نشتِ احساس (Emotional Leakage). برای همین صدات خیلی بلندتر از چیزی درمیاد که تو دلت بود. این مرد هم وقتی دید زنه داره از دستش می‌ره، زنگ رو ول کرد که بغلش کنه. می‌خواست نجاتش بده. ولی صدایی که این‌همه وقت نگهش داشته بود یه‌جا دراومد، و زنه تو بغلِ خودش شکست.",
+   "پس نذار به اونجا برسه. همین امشب که حرفت هنوز کوچیکه، آروم بهش بگو. لازم نیست همه‌ش رو بگی. فقط بگو «من بی‌خیال نیستم. یه چیزی تو دلمه و می‌ترسم بگم و ناراحتت کنم». اولش یه کم دلش می‌گیره، ولی یه ترکِ کوچیک رو می‌شه با هم درست کرد. و همین یه جمله یکی از دستات رو آزاد می‌کنه. اون خیلی وقته منتظرِ همون یه دسته که بغلش کنه."
+  ],
+  "cap": "بعضیا رو با داد نمی‌شکنیم، با «هیچی نشده» می‌شکنیم. با شبایی که کنارشون دراز کشیدیم و نگفتیم چی تو دلمونه، و اونا تا صبح دنبالِ تقصیرِ خودشون گشتن.\n\nیه حرفی هست که خیلی وقته تو سینه‌ت نگهش داشتی؟ لازم نیست اینجا بنویسیش. امشب آروم به خودش بگو.\n\nویدیو از @david_j_design",
+  "tags": "#فروغمند #روانشناسی #سکوت #رابطه_عاطفی #حرف_نگفته"
+ },
  {
   "id": "eynak",
   "v": {
@@ -294,12 +330,16 @@ if (!state || typeof state !== 'object') state = {};
 if (!state.hook || typeof state.hook !== 'object') state.hook = {};
 if (!state.done || typeof state.done !== 'object') state.done = {};
 if (!state.gone || typeof state.gone !== 'object') state.gone = {};
+if (!state.mine || typeof state.mine !== 'object') state.mine = {};   // the texts he changed in his own words: id → {b: paragraphs, h: first sentence}
 const save = () => store.set(KEY, state);
 const byId = id => CARDS.find(c => c.id === id);
 const node = c => $('k-' + c.id);   // a card's own element; the prefix keeps book ids apart from the page's other ids
-const hookIdx = c => { const i = Number(state.hook[c.id]) || 0; return i >= 0 && i < c.hooks.length ? i : 0; };
-const hookOf = c => c.hooks[hookIdx(c)];
-const textOf = c => c.body;   // the text on the card, and the text the camera gets
+const mine = c => { const m = state.mine[c.id]; return m && typeof m === 'object' ? m : {}; };
+const hooksOf = c => typeof mine(c).h === 'string' ? c.hooks.concat([mine(c).h]) : c.hooks;   // his own first sentence is one more to choose from
+const hookIdx = c => { const i = Number(state.hook[c.id]) || 0; return i >= 0 && i < hooksOf(c).length ? i : 0; };
+const hookOf = c => hooksOf(c)[hookIdx(c)];
+const textOf = c => { const b = mine(c).b; return Array.isArray(b) && b.length ? b : c.body; };   // the text on the card, and the text the camera gets
+const changed = c => !!(textOf(c) !== c.body || (typeof mine(c).h === 'string' && hookOf(c) === mine(c).h));
 const shownCards = () => CARDS.filter(c => !state.gone[c.id]);
 
 function el(tag, cls, text) {
@@ -316,13 +356,49 @@ function secs(c) {
 function paintHook(c) {
   const s = node(c);
   s.querySelector('.hook').textContent = hookOf(c);
-  s.querySelector('[data-a="hook"]').textContent = 'جمله‌ی اول: ' + fa(hookIdx(c) + 1) + ' از ' + fa(c.hooks.length);
+  s.querySelector('[data-a="hook"]').textContent = 'جمله‌ی اول: ' + fa(hookIdx(c) + 1) + ' از ' + fa(hooksOf(c).length);
   s.querySelector('.len').textContent = 'حدودِ ' + fa(secs(c)) + ' ثانیه';
 }
 function paintDone(c) {
   const d = node(c).querySelector('.done'), v = state.done[c.id];
   d.hidden = !v;
   d.textContent = v === 'sent' ? 'ضبط و فرستاده شد ✓ حالا تو چت بگو done' : 'ضبط شد ✓';
+}
+function paintText(c) {
+  const s = node(c), txt = s.querySelector('.txt'), b = s.querySelector('[data-a="edit"]'), hk = s.querySelector('h2.hook');
+  txt.replaceChildren();
+  hk.hidden = editing === c;
+  b.textContent = editing === c ? 'همینو نگه دار' : 'عوضش کن';
+  if (editing === c) {   // what he types is kept at once, letter by letter
+    const h = el('textarea', 'own h'), t = el('textarea', 'own');
+    h.value = hookOf(c); h.rows = 1; h.setAttribute('aria-label', 'جمله‌ی اول');
+    t.value = textOf(c).join('\n\n'); t.setAttribute('aria-label', 'متن');
+    const grow = e => { e.style.height = 'auto'; e.style.height = (e.scrollHeight + 4) + 'px'; };
+    const keep = () => {
+      const m = Object.assign({}, mine(c)), b2 = t.value.split(/\n+/).map(x => x.trim()).filter(Boolean), h2 = h.value.replace(/\s+/g, ' ').trim();
+      if (!b2.length || b2.join('\n') === c.body.join('\n')) delete m.b; else m.b = b2;
+      if (h2 && c.hooks.indexOf(h2) < 0) { m.h = h2; state.hook[c.id] = c.hooks.length; }
+      else if (h2) { state.hook[c.id] = c.hooks.indexOf(h2); }
+      if (Object.keys(m).length) state.mine[c.id] = m; else delete state.mine[c.id];
+      save();
+    };
+    [h, t].forEach(e => e.addEventListener('input', () => { grow(e); keep(); }));
+    txt.append(h, t);
+    requestAnimationFrame(() => { grow(h); grow(t); });
+    return;
+  }
+  textOf(c).forEach(p => {   // an English term in brackets is kept on one line, so it reads at a glance
+    const e = el('p');
+    p.split(/(\([A-Za-z][^()]*\))/).forEach(x => e.append(/^\([A-Za-z]/.test(x) ? el('span', 'nb', x) : x));
+    txt.append(e);
+  });
+  if (changed(c)) { const n = el('p', 'ownn', 'این متن رو خودت عوض کردی.'); n.append(btn('', 'first', 'متنِ اولش رو برگردون')); txt.append(n); }
+}
+let editing = null;
+function edit(c) {   // null = close the box
+  const was = editing;
+  editing = c;
+  [was, c].forEach(x => { if (x) { paintText(x); paintHook(x); } });
 }
 function build(c, i) {
   const s = el('section', 'card');
@@ -348,11 +424,6 @@ function build(c, i) {
   vid.append(el('i'), vn);
   if (v.url) vid.append(el('b', '', 'ببینش'));
   const txt = el('div', 'txt');
-  c.body.forEach(p => {   // an English term in brackets is kept on one line, so it reads at a glance
-    const e = el('p');
-    p.split(/(\([A-Za-z][^()]*\))/).forEach(x => e.append(/^\([A-Za-z]/.test(x) ? el('span', 'nb', x) : x));
-    txt.append(e);
-  });
   const cap = el('div', 'cap');
   const capP = el('p', 'capt');   // an @name is kept in one piece inside the right-to-left lines
   c.cap.split(/(@[A-Za-z0-9._]+)/).forEach(x => { if (/^@[A-Za-z0-9._]+$/.test(x)) { const h = el('bdi', '', x); h.dir = 'ltr'; capP.append(h); } else capP.append(x); });
@@ -362,7 +433,7 @@ function build(c, i) {
   const done = el('span', 'done');
   done.hidden = true;
   meta.append(el('span', '', fa(i + 1) + ' از ' + fa(CARDS.length)), el('span', 'len'), done);
-  acts.append(btn('btn', 'hook', ''), btn('btn', 'cap', 'کپشن'), x, meta);   // × at the bottom («ضربدر رو بذار پایین»)
+  acts.append(btn('btn', 'hook', ''), btn('btn', 'edit', 'عوضش کن'), btn('btn', 'cap', 'کپشن'), x, meta);   // × at the bottom («ضربدر رو بذار پایین»)
   const dmq = el('div', 'dmq');   // the follower's message the reel opens with
   dmq.hidden = !c.dm;
   if (c.dm) dmq.append(el('b', '', 'دایرکتی که ریل باهاش شروع می‌شه'), ...c.dm.t.split('|').map(x => el('p', '', x.trim())));
@@ -374,7 +445,7 @@ function build(c, i) {
 
 const feed = $('feed');
 CARDS.forEach((c, i) => feed.append(build(c, i)));
-CARDS.forEach(c => { paintHook(c); paintDone(c); });
+CARDS.forEach(c => { paintText(c); paintHook(c); paintDone(c); });
 const rest = el('section', 'restore');   // at the end of the feed: the cards he deleted on this phone, to bring back
 rest.id = 'restore';
 feed.append(rest);
@@ -455,9 +526,23 @@ feed.addEventListener('click', async e => {
   if (a === 'del') {
     del(c);
   } else if (a === 'hook') {
-    state.hook[c.id] = (hookIdx(c) + 1) % c.hooks.length;
+    state.hook[c.id] = (hookIdx(c) + 1) % hooksOf(c).length;
     save();
+    if (editing === c) edit(null);
+    paintText(c);
     paintHook(c);
+  } else if (a === 'edit') {
+    if (busyWith(c)) { toast('این کارت داره ضبط می‌شه؛ اول ضبطش رو تموم کن.', 3600); return; }
+    if (s.dataset.view) { delete s.dataset.view; s.querySelector('[data-a="cap"]').textContent = 'کپشن'; }
+    const on = editing !== c;
+    edit(on ? c : null);
+    if (on) toast('هر چی خواستی عوض کن؛ خودش نگه داشته می‌شه و همون میاد جلوی دوربین.', 4200);
+  } else if (a === 'first') {
+    delete state.mine[c.id];
+    if (hookIdx(c) !== (Number(state.hook[c.id]) || 0)) state.hook[c.id] = 0;
+    save();
+    paintText(c); paintHook(c);
+    toast('متنِ اول برگشت.');
   } else if (a === 'cap') {
     const on = s.dataset.view !== 'cap';
     if (on) s.dataset.view = 'cap'; else delete s.dataset.view;
@@ -465,6 +550,7 @@ feed.addEventListener('click', async e => {
   } else if (a === 'copy') {
     toast(await copy(c.cap + '\n\n' + c.tags) ? 'کپی شد.' : 'کپی نشد؛ متن رو با انگشت انتخاب کن.');
   } else if (a === 'rec') {
+    if (editing) edit(null);
     recPressed(c);
   }
 });
@@ -524,7 +610,7 @@ function b64url(str) {
   return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
 }
 // hold: these takes wait in Drive until he says «done» in the chat, so the camera page sends them marked that way
-const scriptOf = c => ({t: hookOf(c), p: APP, k: 'vid-' + c.id, f: 'vid-' + c.id, hold: 1, b: textOf(c).map(x => ({x, k: '', h: 0, a: 0}))});
+const scriptOf = c => ({t: hookOf(c), p: APP, k: 'vid-' + c.id, f: 'vid-' + c.id, hold: 1, ed: changed(c) ? 1 : 0, b: textOf(c).map(x => ({x, k: '', h: 0, a: 0}))});
 const cardOf = name => { const m = /^vid-(.+)-\d{4}-\d{4}\.[a-z0-9]+$/i.exec(String(name || '')); return (m && byId(m[1])) || null; };
 const doc = u => { try { return u.frame.contentWindow.document; } catch (e) { return null; } };
 const st = u => { try { return u.frame.contentWindow.__cam.state; } catch (e) { return null; } };
@@ -1156,6 +1242,7 @@ window.__appState = () => {
 };
 window.__appBack = dry => {
   if (asking) { if (!dry) asking(false); return true; }
+  if (editing) { if (!dry) edit(null); return true; }
   if (!full && !holding()) return false;
   if (dry) return true;
   if (full) closeFull();

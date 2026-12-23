@@ -227,6 +227,7 @@ function normalize(o) {
   const f = str(o.f, 80).replace(/[\\/:*?"<>|\u0000-\u001f]+/g, '-').trim();
   const out = {t: str(o.t, 300), p: str(o.p, 120), k: str(o.k, 60), f, b};
   if (o.ver === 'me' || o.ver === 'book') out.ver = o.ver;   // «تیکه‌های کتاب»: which of a card's two texts this is
+  if (o.hold === 1) out.hold = 1;   // «ویدیو و کتاب»: this take waits in Drive until he says «done»
   return out;
 }
 function fromB64(b64) {
@@ -651,6 +652,10 @@ async function sendTake() {
   const meta = {v: 1, app: 'tapagh-cam', k: (script && script.k) || '', t: (script && script.t) || '', p: (script && script.p) || '', f: (script && script.f) || '',
     seconds: Math.round(t.secs || 0), w: canCanvas ? OUT_W : null, h: canCanvas ? OUT_H : null, src: t.src || null, sentAt: new Date().toISOString()};
   if (script && script.ver) meta.ver = script.ver;   // «تیکه‌های کتاب»: which text he read ('me' = the card's own text, 'book' = «فقط کتاب»)
+  // «ویدیو و کتاب»: he has these edited when he says «done», not by the hourly edit. That one takes a take only when all its parts are there and
+  // add up to its size, so a waiting take is announced with one more part than it has; real = what is really there
+  const hold = !!(script && script.hold) || /^vid-/.test(t.name);
+  if (hold) { meta.hold = 'done'; meta.real = {parts, size: total}; meta.note = 'این ضبط فقط وقتی ادیت می‌شه که خودش بگه done؛ ادیتِ خودکارِ ساعتی بهش دست نزنه.'; }
   const b = $('sendBtn');
   sending = true;
   b.setAttribute('aria-busy', 'true');
@@ -670,7 +675,7 @@ async function sendTake() {
         const data = await toB64(t.blob.slice((i - 1) * PART, Math.min(total, i * PART)));
         for (let tries = 1; ; tries++) {
           try {
-            await post(url, JSON.stringify({app: 'tapagh', kind: 'video', id: st.uid, part: i, parts, size: total, name: t.name, mime, data, meta}));
+            await post(url, JSON.stringify({app: 'tapagh', kind: 'video', id: st.uid, part: i, parts: hold ? parts + 1 : parts, size: hold ? total + PART : total, name: t.name, mime, data, meta}));
             break;
           } catch (e) {
             if (tries >= 3 || failed) throw e;

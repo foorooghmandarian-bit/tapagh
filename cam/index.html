@@ -117,7 +117,7 @@ body.recording .side{visibility:hidden}
 <h1 id="gateTitle">متنت رو بیار، جلوی دوربین بخونش.</h1>
 <p id="gateText">متن بالای صفحه، نزدیکِ دوربین میاد و وقتی ضبط شروع بشه، خودش آروم می‌ره بالا. تصویر به اندازه‌ی ریل ضبط می‌شه، یعنی ۹ به ۱۶؛ گوشی رو صاف نگه دار. اگه جایی تپق زدی، همون جمله رو از اول بگو؛ تپق و تکرار و سکوت‌ها تو ادیت درمیان.</p>
 <p id="gateNoText" hidden>هنوز متنی نیومده. تو «ریلزِ کتاب»، پرامپترِ هر کارت رو باز کن و «ضبط با دوربین» رو بزن، یا متنت رو همین‌جا بچسبون.</p>
-<div class="back" id="restore" hidden><span id="restoreText"></span><button data-a="restore">ببینش</button><button data-a="forget">پاکش کن</button></div>
+<div class="back" id="restore" hidden><span id="restoreText"></span><button data-a="restore">ببینش</button></div>
 <button class="main" data-a="open">دوربین رو باز کن</button>
 <button class="ghost" data-a="text" id="pasteBtn" hidden>متن رو بچسبون</button>
 <p class="err" id="gateErr" hidden></p>
@@ -147,6 +147,12 @@ body.recording .side{visibility:hidden}
 .sheet .main{margin:12px 0 0}
 .toast{position:fixed;left:50%;width:max-content;top:max(16px,env(safe-area-inset-top,0px));z-index:9;transform:translate(-50%,-8px);opacity:0;transition:.25s;max-width:92vw;padding:8px 16px;border-radius:14px;background:#151b24;border:1px solid #33404f;font-size:14px;font-weight:700;line-height:1.7;pointer-events:none;text-align:center}
 .toast.on{opacity:1;transform:translate(-50%,0)}
+.ask{position:fixed;inset:0;z-index:10;display:grid;place-items:center;padding:20px;background:rgba(0,0,0,.6)}
+.ask-in{width:100%;max-width:340px;padding:20px 20px 16px;border-radius:20px;background:#151b24;border:1px solid #33404f;text-align:center}
+.ask-in p{margin:0 0 16px;font-size:18px;line-height:1.8;font-weight:800}
+.ask-b{display:flex;gap:10px}
+.ask-b button{flex:1;min-height:50px;border-radius:14px;border:1px solid var(--line);background:none;font-size:16px;font-weight:800}
+.ask-b .yes{background:#fff;color:#0d1117;border-color:#fff}
 </style>
 <div class="count" id="count" hidden></div>
 <div class="after" id="after" hidden>
@@ -170,6 +176,7 @@ body.recording .side{visibility:hidden}
 <button class="main" data-a="use-text">همینو بذار</button>
 </div>
 </div>
+<div class="ask" id="ask" hidden><div class="ask-in" role="alertdialog" aria-modal="true" aria-labelledby="askText"><p id="askText"></p><div class="ask-b"><button id="askOk" class="yes">باشه</button><button id="askNo">نه</button></div></div></div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script>
@@ -182,7 +189,7 @@ const ls = {
   get(k, d) { try { const v = localStorage.getItem(k); return v === null ? d : JSON.parse(v); } catch (e) { return d; } },
   set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
 };
-const K = {script: 'tapagh.cam.script', speed: 'tapagh.cam.speed', size: 'tapagh.cam.size', facing: 'tapagh.cam.facing', device: 'tapagh.cam.device', rot: 'tapagh.cam.rot', zoom: 'tapagh.cam.zoom'};
+const K = {script: 'tapagh.cam.script', speed: 'tapagh.cam.speed', size: 'tapagh.cam.size', facing: 'tapagh.cam.facing', device: 'tapagh.cam.device', rot: 'tapagh.cam.rot', zoom: 'tapagh.cam.zoom', whole: 'tapagh.cam.whole'};
 const SIZES = [18, 21, 24, 26, 29, 32, 36, 41, 46];
 const body = document.body, cam = $('cam'), takeEl = $('take'), prBox = $('prBox'), prText = $('prText');
 let OUT_W = 1080, OUT_H = 1920;
@@ -202,10 +209,17 @@ let fit = 'reel';
 // how near he is in the upright frame: 1 is all that the camera sees, 1.5 is one and a half times nearer; kept on this device
 let zoom = clamp(Number(ls.get(K.zoom, 1)) || 1, 1, 2);
 const near = () => fit === 'full' ? 1 : zoom;
+// Some computer cameras show all that they see only in 4:3, and their 16:9 sizes cut its top and bottom off. An upright reel needs that height, so such a
+// camera is opened in 4:3. Insta360 Link 2C Pro, looked at on his computer: 1920x1440 is the whole picture; 3840x2160 has the same width and three quarters
+// of the height, at twice the detail, so from 4/3 times nearer on the 16:9 one is the better picture
+const WHOLE = {name: /insta360/i, gain: 4 / 3, size: {width: {exact: 1920}, height: {exact: 1440}, frameRate: {ideal: 30}, resizeMode: {exact: 'none'}}};
+let whole = false, wanted = null;   // whether the open camera is one of these; the size it is asked for otherwise
+const isWhole = () => cam.videoWidth * 3 === cam.videoHeight * 4;
+const cut = () => Math.max(1, near() / (whole && !isWhole() ? WHOLE.gain : 1));   // how much of the open picture is cut away for that
 let takeSrc = null, lowTold = '';
 const coarse = !!(window.matchMedia && matchMedia('(pointer: coarse)').matches);
 let stream = null, actx = null, meter = null, meterBuf = null;
-let rec = null, mime = '', chunks = [], t0 = 0, takeId = '', seq = 0, take = null, saved = false, againArmed = 0;
+let rec = null, mime = '', chunks = [], t0 = 0, takeId = '', seq = 0, take = null, saved = false;
 let scrolling = false, held = false, pos = 0, perWord = 10, words = 1, last = 0, wake = null, counting = 0, warnedDb = false;
 let tt = 0;
 let drawing = false, drawId = 0, drawMode = '', lastDraw = 0, draws = 0, cvStream = null;
@@ -217,6 +231,18 @@ function toast(msg, ms) {
   clearTimeout(tt);
   tt = setTimeout(() => t.classList.remove('on'), ms || 2600);
 }
+// one question with «باشه» and «نه»; true only for «باشه»
+let asking = null;
+function ask(text) {
+  if (asking) asking(false);
+  $('askText').textContent = text;
+  $('ask').hidden = false;
+  $('askOk').focus();
+  return new Promise(done => { asking = v => { asking = null; $('ask').hidden = true; done(v); }; });
+}
+$('askOk').addEventListener('click', () => { if (asking) asking(true); });
+$('askNo').addEventListener('click', () => { if (asking) asking(false); });
+$('ask').addEventListener('click', e => { if (e.target === $('ask') && asking) asking(false); });
 const clock = s => { s = Math.max(0, Math.floor(s)); return fa(Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0')); };
 const mb = n => fa((n / 1048576).toFixed(n < 10485760 ? 1 : 0)).replace('.', '٫') + ' مگ';
 
@@ -335,7 +361,7 @@ function cropSize() {
   const rw = rot ? vh : vw, rh = rot ? vw : vh;
   let cw = rw, ch = rh;
   if (rw * OUT_H > rh * OUT_W) cw = rh * OUT_W / OUT_H; else ch = rw * OUT_H / OUT_W;
-  return {vw, vh, cw: Math.round(cw / near()), ch: Math.round(ch / near())};
+  return {vw, vh, cw: Math.round(cw / cut()), ch: Math.round(ch / cut())};
 }
 function drawFrame() {
   const vw = cam.videoWidth, vh = cam.videoHeight;
@@ -346,14 +372,14 @@ function drawFrame() {
     if (!rot) {
       let sw = vw, sh = vh;
       if (vw * OUT_H > vh * OUT_W) sw = vh * OUT_W / OUT_H; else sh = vw * OUT_H / OUT_W;
-      sw /= near(); sh /= near();
+      sw /= cut(); sh /= cut();
       cx.drawImage(cam, (vw - sw) / 2, (vh - sh) / 2, sw, sh, 0, 0, OUT_W, OUT_H);
     } else {
       // the camera lies on its side: turned upright, its height is the frame's width
       const rw = vh, rh = vw;
       let cw = rw, ch = rh;
       if (rw * OUT_H > rh * OUT_W) cw = rh * OUT_W / OUT_H; else ch = rw * OUT_H / OUT_W;
-      cw /= near(); ch /= near();
+      cw /= cut(); ch /= cut();
       cx.save();
       cx.translate(OUT_W / 2, OUT_H / 2);
       cx.rotate(rot * Math.PI / 180);
@@ -368,7 +394,7 @@ function paintRes(tell) {
   setOut();
   const s = cropSize(), el = $('res');
   if (!s) return;
-  const low = canCanvas && (fit === 'full' ? Math.max(s.cw, s.ch) < 1200 : s.cw * near() < 1000);   // the camera's own size, not how near he chose to be
+  const low = canCanvas && (fit === 'full' ? Math.max(s.cw, s.ch) < 1200 : s.cw * cut() < 800);   // the camera's own size, not how near he chose to be
   el.textContent = canCanvas ? fa(s.cw) + '×' + fa(s.ch) : fa(s.vw) + '×' + fa(s.vh);
   el.classList.toggle('low', low);
   const key = s.vw + 'x' + s.vh + 'r' + rot;
@@ -411,7 +437,7 @@ function camError(e) {
   if (n === 'NotFoundError' || n === 'DevicesNotFoundError')
     return 'دوربین یا میکروفونی پیدا نشد.';
   if (n === 'NotReadableError' || n === 'TrackStartError')
-    return 'یه برنامه‌ی دیگه دوربین یا میکروفون رو گرفته. ببندش و دوباره بزن.';
+    return 'یه برنامه‌ی دیگه، مثلاً Camo، دوربین یا میکروفون رو گرفته. ببندش و دوباره بزن.';
   return 'دوربین باز نشد. صفحه رو یه بار ببند و دوباره باز کن.';
 }
 function stopTracks() {
@@ -437,6 +463,13 @@ async function standUp(vt, want) {
   if (now && now.cw * now.ch > was.cw * was.ch * 1.1) return;
   try { await vt.applyConstraints(want); } catch (e) {}
 }
+// the whole 4:3 picture while he wants to be far, the sharper 16:9 one from where both show the same
+async function setView(vt) {
+  const wide = zoom < WHOLE.gain;
+  await waitFor(() => cam.videoWidth > 0, 3000);
+  if (wide === isWhole()) return;
+  try { await vt.applyConstraints(wide ? WHOLE.size : wanted); await waitFor(() => isWhole() === wide, 3000); } catch (e) {}
+}
 async function openCam() {
   if (!(window.isSecureContext && navigator.mediaDevices && navigator.mediaDevices.getUserMedia && window.MediaRecorder)) {
     showErr('این مرورگر ضبطِ ویدیو نداره. لینک رو تو Chrome یا Safari باز کن.');
@@ -449,7 +482,9 @@ async function openCam() {
   // picture it has (up to 4K), because only the upright strip of it is used; in «کامل» for its normal full-HD one
   const big = fit === 'reel' && !coarse;
   const want = {width: {ideal: big ? 3840 : 1920}, height: {ideal: big ? 2160 : 1080}, frameRate: {ideal: 30}};
-  const tries = [];
+  const tries = [], known = big && zoom < WHOLE.gain ? ls.get(K.whole, '') : '';
+  wanted = want;
+  if (known && (!devId || devId === known)) tries.push(Object.assign({deviceId: {exact: known}}, WHOLE.size));
   if (devId) tries.push(Object.assign({deviceId: {exact: devId}}, want));
   tries.push(Object.assign({}, face, want), face, true);
   let err = null;
@@ -458,7 +493,8 @@ async function openCam() {
     try { stream = await navigator.mediaDevices.getUserMedia({video: tries[i], audio}); }
     catch (e) {
       err = e;
-      if (devId && i === 0) { devId = ''; ls.set(K.device, ''); }
+      // the camera he picked is not there any more; one that is only busy stays picked
+      if (devId && e && (e.name === 'OverconstrainedError' || e.name === 'NotFoundError') && tries[i].deviceId && tries[i].width.ideal) { devId = ''; ls.set(K.device, ''); }
       if (e && (e.name === 'NotAllowedError' || e.name === 'SecurityError')) break;
     }
   }
@@ -469,7 +505,11 @@ async function openCam() {
   try { await cam.play(); } catch (e) {}
   const vt = stream.getVideoTracks()[0];
   const st = vt && vt.getSettings ? vt.getSettings() : {};
-  if (vt && vt.applyConstraints && fit === 'reel' && coarse && standing()) {
+  whole = !!(big && vt && WHOLE.name.test(vt.label));
+  if (whole) {
+    if (st.deviceId) ls.set(K.whole, st.deviceId);
+    await setView(vt);
+  } else if (vt && vt.applyConstraints && fit === 'reel' && coarse && standing()) {
     await waitFor(() => cam.videoWidth > 0, 3000);
     if (cam.videoWidth > cam.videoHeight && !(await waitFor(() => cam.videoHeight > cam.videoWidth, 700))) await standUp(vt, want);
   } else if (vt && vt.applyConstraints && vt.getCapabilities && big) {
@@ -594,7 +634,7 @@ function finish(name, type) {
   showTake({id: takeId, blob, type, secs, name, src: takeSrc}, false);
 }
 function showTake(t, wasSaved) {
-  take = t; saved = !!wasSaved; againArmed = 0;
+  take = t; saved = !!wasSaved;
   stopTracks();
   $('ctl').hidden = true; $('pr').hidden = true; $('gate').hidden = true;
   try { if (takeEl.src) URL.revokeObjectURL(takeEl.src); } catch (e) {}
@@ -741,10 +781,11 @@ async function sendTake() {
   }
 }
 async function again() {
-  if (!saved && Date.now() - againArmed > 4000) {
-    againArmed = Date.now();
-    toast('این ضبط هنوز ذخیره نشده. اگه مطمئنی، یه بار دیگه بزن.', 3800);
-    return;
+  if (sending || !take) return;
+  if (!saved) {
+    const old = take;
+    if (!(await ask('ضبطِ قبلی پاک می‌شه.')) || take !== old) return;
+    await dbDrop(old.id);
   }
   $('after').hidden = true;
   takeEl.pause(); takeEl.hidden = true; frameEl.hidden = false;
@@ -829,12 +870,6 @@ async function restore() {
   if (!blob) { toast('اون ضبط دیگه پیدا نشد.'); await dbDrop(pending.id); checkPending(); return; }
   showTake({id: pending.id, blob, type: pending.type, secs: pending.secs, name: pending.name, src: pending.src || null}, false);
 }
-async function forget() {
-  if (!pending) return;
-  await dbDrop(pending.id);
-  toast('پاک شد.');
-  checkPending();
-}
 
 /* ---------- gate, sheet and errors ---------- */
 function showErr(msg) { const e = $('gateErr'); e.textContent = msg; e.hidden = false; $('gate').hidden = false; $('ctl').hidden = true; }
@@ -895,6 +930,13 @@ document.addEventListener('click', async e => {
   const a = b.dataset.a;
   if (a === 'open') {
     $('gateErr').hidden = true;
+    // a take from before that was never sent or saved: the new one takes its place. Inside another page, that page has asked already
+    if (window.parent === window && pending) {
+      const old = pending;
+      if (!(await ask('ضبطِ قبلی پاک می‌شه.'))) return;
+      await dbDrop(old.id);
+      await checkPending();
+    }
     if (await openCam()) showRecorder();
   }
   else if (a === 'rec') { if (body.classList.contains('recording')) stopRec(); else startRec(); }
@@ -931,6 +973,7 @@ document.addEventListener('click', async e => {
     ls.set(K.zoom, zoom);
     paintFit();
     paintRes(false);
+    if (whole && stream) { await setView(stream.getVideoTracks()[0]); paintRes(false); }
   }
   else if (a === 'rot') {
     if (body.classList.contains('recording')) return;
@@ -955,10 +998,10 @@ document.addEventListener('click', async e => {
   else if (a === 'send') sendTake();
   else if (a === 'again') again();
   else if (a === 'restore') restore();
-  else if (a === 'forget') forget();
 });
 $('sheet').addEventListener('click', e => { if (e.target === $('sheet')) closeSheet(); });
 document.addEventListener('keydown', e => {
+  if (asking) { if (e.key === 'Escape') asking(false); return; }
   if (!$('sheet').hidden) { if (e.key === 'Escape') closeSheet(); return; }
   if (e.key === ' ' && !$('ctl').hidden) { e.preventDefault(); $('recBtn').click(); return; }
   if ($('pr').hidden) return;

@@ -95,6 +95,13 @@ bdi.en{font-weight:800}
 .dbtn.stop{background:var(--rec);border-color:var(--rec)}
 .dbtn.ok{background:#fff;color:#0d0f13;border-color:#fff}
 .dbtn:focus-visible{outline:3px solid #fff;outline-offset:2px}
+/* one question before a new take takes the place of an old one */
+.ask{position:fixed;inset:0;z-index:70;display:grid;place-items:center;padding:20px;background:rgba(0,0,0,.6)}
+.ask[hidden]{display:none}
+.ask-in{width:100%;max-width:340px;padding:20px 20px 16px;border-radius:20px;background:#0d0f13;border:1px solid rgba(255,255,255,.28);box-shadow:0 10px 40px rgba(0,0,0,.6);color:#fff;text-align:center}
+.ask-in p{margin:0 0 16px;font-size:18px;line-height:1.8;font-weight:800}
+.ask-in div{display:flex;gap:10px}
+.ask-in .dbtn{flex:1;min-height:50px;font-size:16px}
 body.docked .feed{padding-bottom:calc(var(--dock,0px) + 8px)}
 .feed.reading{scroll-snap-type:none}
 .feed:focus{outline:none}
@@ -3026,7 +3033,7 @@ where();
    Every take gets its own copy of that page in a frame and this page presses its buttons, so the card and its text stay where they are:
    the frame is small beside the dock while it records, hidden while it waits or sends, and fills the page only for a look at the take
    or for the camera's own settings. Takes go to Drive one after another behind the page. */
-const CAM = '../cam/?v=20261224';
+const CAM = '../cam/?v=20261224c';
 const HOLD = 'tapagh.cam.hold';   // takes the camera page must not clear out of the browser yet, because they have not reached Drive
 const INBOX_RE = /^https:\/\/script\.google\.com\/macros\/s\/[A-Za-z0-9_-]{20,}\/exec$/;
 const hasInbox = () => { const u = store.get('tapagh.inbox', ''); return typeof u === 'string' && INBOX_RE.test(u); };
@@ -3037,7 +3044,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
 const title = c => '«⁨' + c.en + '⁩»';
 const AGAIN_MS = 12000;   // a sending that stopped is started again after this long, three times, then it waits for him or for the internet
 // what the camera page shows of itself in the small frame (k-mini: only the picture and the 3-2-1) and in a look at a take (k-look: only the player)
-const DRESS = 'html.k-mini .pr,html.k-mini .ctl,html.k-mini .gate,html.k-mini .after,html.k-mini .sheet,html.k-mini .toast{display:none!important}html.k-mini .frame{border-radius:0!important}html.k-look .after,html.k-look .toast{display:none!important}html.k-look #take{height:100%!important}';
+const DRESS = 'html.k-mini .pr,html.k-mini .ctl,html.k-mini .gate,html.k-mini .after,html.k-mini .sheet,html.k-mini .toast{display:none!important}html.k-mini .frame{border-radius:0!important}html.k-look .after,html.k-look .toast{display:none!important}html.k-look #take{height:100%!important}html.k-full .back{display:none!important}';
 
 // open inside the one app (app/): that page owns the phone's back button, and says when another part of it is recording
 const host = (() => { try { return (parent !== window && parent.__app) || null; } catch (e) { return null; } })();
@@ -3161,24 +3168,81 @@ async function dropTake(id) {
   } catch (e) {} finally { d.close(); }
 }
 
+/* one question with one tap: what is about to go. True only for «باشه» */
+const askBox = document.createElement('div');
+askBox.className = 'ask';
+askBox.hidden = true;
+askBox.innerHTML = '<div class="ask-in" role="alertdialog" aria-modal="true" aria-labelledby="askText"><p id="askText"></p><div><button type="button" class="dbtn ok" id="askOk">باشه</button><button type="button" class="dbtn" id="askNo">نه</button></div></div>';
+document.body.append(askBox);
+let asking = null;
+function ask(text) {
+  if (asking) asking(false);
+  $('askText').textContent = text;
+  askBox.hidden = false;
+  $('askOk').focus({preventScroll: true});
+  return new Promise(done => { asking = v => { asking = null; askBox.hidden = true; done(v); }; });
+}
+askBox.addEventListener('click', e => {
+  if (!asking) return;
+  if (e.target.id === 'askOk') asking(true);
+  else if (e.target.id === 'askNo' || e.target === askBox) asking(false);
+});
+document.addEventListener('keydown', e => {
+  if (!asking) return;
+  if (e.key === 'Escape') { e.preventDefault(); asking(false); }
+  e.stopPropagation();   // the page's own keys rest while the question is open
+}, true);
+const GOES = 'ضبطِ قبلی پاک می‌شه.';
+
 /* «ضبط کن» on a card: camera on, 3-2-1, recording; the card stays where it is */
 function recPressed(c) {
   const u = live;
   if (u && !u.gone && u.card === c) {
     if (u.phase === 'rec') { stop(); return; }
     if (u.phase === 'open' || u.phase === 'count') { cancel(); return; }
-    if (u.phase === 'ready') { toast('این کارت یه ضبطِ نفرستاده داره؛ پایینِ صفحه «بفرست برای ادیت» یا «دوباره» رو بزن.', 5000); return; }
+    if (u.phase === 'ready') { again(); return; }   // over the take before it
   }
   record(c);
 }
-async function record(c) {
+// takes of this card that are still only in this browser: not sent, not saved, and not on their way
+async function unsentOf(c) {
+  const log = sentLog(), busyOnes = jobs.concat(live ? [live] : []).filter(u => u && u.take).map(u => u.take.id);
+  return (await takesInDb()).filter(t => t.done && !t.saved && !(log[t.id] && log[t.id].done) && busyOnes.indexOf(t.id) < 0 && cardOf(t.name) === c);
+}
+async function throwAway(c, takes) {
+  for (const t of takes) await dropTake(t.id);
+  if (state.done[c.id] === 'rec') { delete state.done[c.id]; save(); }
+}
+// a take that waited for «بفرست» makes room for a new one; what he saved to the phone stays there
+async function letGo(u) {
+  live = null;
+  drop(u);
+  if (u.kept) holdTake(u.take.id, false); else await throwAway(u.card, [u.take]);
+  paint();
+}
+// sure: he has just said «باشه» to the take before it going
+async function record(c, sure) {
   if (busy || full) return;
   if (live && live.phase === 'err') live = null;
-  if (waiting()) {   // moving on to another card sends the take before it
-    if (!hasInbox()) { toast('اول ضبطِ قبلی رو با «ذخیره تو گوشی» نگه دار.', 4200); return; }
-    send();
-    toast('ضبطِ قبلی رفت تو صفِ فرستادن.', 3000);
-  }
+  busy = true;
+  try {
+    if (waiting()) {   // moving on to another card sends the take before it; where nothing can be sent, that one makes room
+      const u = live;
+      if (hasInbox()) { send(); toast('ضبطِ قبلی رفت تو صفِ فرستادن.', 3000); }
+      else {
+        if (!u.kept && !(await ask(GOES))) return;
+        if (live !== u || !waiting()) return;
+        await letGo(u);
+      }
+    }
+    if (!live) {   // a take of this card from an earlier visit
+      const old = await unsentOf(c);
+      if (old.length) {
+        if (!sure && !(await ask(GOES))) return;
+        await throwAway(c, old);
+      }
+    }
+  } finally { busy = false; }
   if (live) { toast('یه ضبط در جریانه.'); return; }
   const u = live = makeUnit(c, 'mini', 'k-mini');
   u.phase = 'open';
@@ -3273,23 +3337,12 @@ function lookAt() {
 }
 async function again() {
   const u = live;
-  if (!waiting()) return;
-  if (!u.kept && !u.sure) {
-    u.sure = true;
-    paint();
-    setTimeout(() => { if (live === u && u.sure) { u.sure = false; paint(); } }, 4000);
-    return;
-  }
+  if (!waiting() || asking || busy) return;
+  if (!u.kept && !(await ask(GOES))) return;
+  if (live !== u || !waiting()) return;
   const c = u.card;
-  live = null;
-  drop(u);
-  if (u.kept) holdTake(u.take.id, false);
-  else {
-    await dropTake(u.take.id);
-    if (state.done[c.id] === 'rec') { delete state.done[c.id]; save(); }
-  }
-  paint();
-  record(c);
+  await letGo(u);
+  record(c, true);
 }
 
 /* on the way to Drive: one take at a time, behind the page; a stop in the middle is picked up where it stopped */
@@ -3366,7 +3419,6 @@ async function refreshLeft() {
       if (c) { found = {take: t, card: c}; break; }
     }
   }
-  if (found && left && left.take.id === found.take.id) found.sure = left.sure;
   left = found;
   paint();
 }
@@ -3405,19 +3457,11 @@ async function resume() {
   paint();
 }
 async function forget() {
-  if (!left) return;
-  if (!left.sure) {
-    const l = left;
-    l.sure = true;
-    paint();
-    setTimeout(() => { if (left === l && l.sure) { l.sure = false; paint(); } }, 4000);
-    return;
-  }
-  const t = left.take, c = left.card;
+  const l = left;
+  if (!l || asking || !(await ask(GOES)) || !left || left.take.id !== l.take.id) return;
   left = null;
   paint();
-  await dropTake(t.id);
-  if (state.done[c.id] === 'rec') { delete state.done[c.id]; save(); }
+  await throwAway(l.card, [l.take]);
   refreshLeft();
 }
 
@@ -3425,20 +3469,16 @@ async function forget() {
 function openFull(c) {
   if (full || busy) return;
   if (making()) { toast('یه ضبط در جریانه.'); return; }
-  if (waiting()) {
-    if (!hasInbox()) { toast('اول ضبطِ قبلی رو با «ذخیره تو گوشی» نگه دار.', 4200); return; }
-    send();
-  }
-  live = null;
-  const u = full = makeUnit(c, 'full', '');
+  if (!waiting()) live = null;   // a take that waits for «بفرست» goes on waiting while he looks at the camera
+  const u = full = makeUnit(c, 'full', 'k-full');
   u.phase = 'full';
   left = null;
   bar(true, 'برگشت به متن‌ها');
   paint();
-  // open its camera for him, unless it is offering an earlier unsaved take
+  // open its camera for him
   until(() => { const s = st(u); return s && s.script; }, 8000, u).then(ok => {
     if (!ok) return;
-    setTimeout(() => { if (!u.gone && shown(u, 'gate') && !shown(u, 'restore')) press(u, 'button[data-a="open"]'); }, 350);
+    setTimeout(() => { if (!u.gone && shown(u, 'gate')) press(u, 'button[data-a="open"]'); }, 350);
   });
 }
 function closeFull() {
@@ -3474,7 +3514,11 @@ function closeFull() {
       mode(u, 'bg');
       dress(u, 'k-mini');
       if (s.sending) { u.phase = 'send'; u.tries = 1; u.kick = Date.now(); jobs.push(u); tickOn(); }   // it goes on sending behind the page
-      else { u.phase = 'ready'; live = u; }   // recorded there and not sent yet: it waits at the foot of the page
+      else {   // recorded there and not sent yet: it waits at the foot of the page; one that waited before it stays in the browser and is offered again later
+        if (waiting()) { const o = live; live = null; drop(o); }
+        u.phase = 'ready';
+        live = u;
+      }
     }
   } else drop(u);
   paint();
@@ -3487,7 +3531,7 @@ function paintLive() {
   const u = live, row = $('dLive');
   if (!u || full === u) { row.hidden = true; liveKey = ''; return; }
   row.hidden = false;
-  const key = [u.phase, u.noInbox ? 1 : 0, u.sure ? 1 : 0, u.kept ? 1 : 0].join();
+  const key = [u.phase, u.noInbox ? 1 : 0, u.kept ? 1 : 0].join();
   if (key !== liveKey) {
     liveKey = key;
     const box = $('dBtns');
@@ -3500,7 +3544,7 @@ function paintLive() {
       else if (u.noInbox) add('ok', 'save', 'ذخیره تو گوشی');
       else add('ok', 'send', 'بفرست برای ادیت');
       add('', 'look', 'ببینمش');
-      add('', 'again', u.sure ? 'مطمئنی؟ این پاک می‌شه' : 'دوباره');
+      add('', 'again', 'دوباره');
     } else if (u.phase === 'err') {
       add('ok', 'retry', 'دوباره');
       add('', 'fullcam', 'صفحه‌ی دوربین');
@@ -3527,7 +3571,6 @@ function paintLeft() {
   const t = left.take, log = sentLog()[t.id], n = log && Array.isArray(log.got) ? log.got.length : 0;
   setText($('lSay'), 'ضبطِ قبلیِ ' + title(left.card) + (t.secs ? ' (' + clock(t.secs) + ')' : '') + (n ? ' نصفه رفته: ' + fa(n) + ' از ' + fa(log.parts) + ' تیکه رسیده.' : ' هنوز فرستاده نشده.'));
   setText($('lGo'), n ? 'ادامه‌ی فرستادن' : 'بفرستش');
-  setText($('lDel'), left.sure ? 'مطمئنی؟ پاک می‌شه' : 'پاکش کن');
 }
 function paintJobs() {
   const row = $('dJobs');
@@ -3634,6 +3677,7 @@ window.addEventListener('popstate', () => {
   if (host) return;
   if (unwinding) { unwinding = false; if (holding()) guard(); return; }
   pushed = false;
+  if (asking) { asking(false); if (holding()) guard(); return; }
   if (full) { closeFull(); if (holding()) guard(); return; }
   if (!holding()) return;
   guard();
@@ -3647,6 +3691,7 @@ window.__appState = () => {
   return waiting() || left ? 'wait' : '';
 };
 window.__appBack = dry => {
+  if (asking) { if (!dry) asking(false); return true; }
   if (!full && !holding()) return false;
   if (dry) return true;
   if (full) closeFull();

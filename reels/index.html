@@ -2958,7 +2958,7 @@ bdi.en{font-weight:700;white-space:nowrap}
 <button class="sec" data-pr="done" aria-pressed="false">ضبط شد</button>
 <button class="sec" data-pr="next">بعدی</button>
 <button class="go" data-pr="go" style="display:none">شروع</button>
-<a class="go" id="prCam" href="../cam/?v=20261211" target="_blank" rel="noopener">ضبط با دوربین</a>
+<a class="go" id="prCam" href="../cam/?v=20261224c" target="_blank" rel="noopener">ضبط با دوربین</a>
 </div>
 </div>
 
@@ -2993,6 +2993,13 @@ bdi.en{font-weight:700;white-space:nowrap}
 .dbtn.stop{background:#e5283c;border-color:#e5283c}
 .dbtn.ok{background:#fff;color:#0d0f13;border-color:#fff}
 .dbtn:focus-visible{outline:3px solid #fff;outline-offset:2px}
+/* one question before a new take takes the place of an old one */
+.ask{position:fixed;inset:0;z-index:70;display:grid;place-items:center;padding:20px;background:rgba(0,0,0,.6)}
+.ask[hidden]{display:none}
+.ask-in{width:100%;max-width:340px;padding:20px 20px 16px;border-radius:20px;background:#0d0f13;border:1px solid rgba(255,255,255,.28);box-shadow:0 10px 40px rgba(0,0,0,.6);color:#fff;text-align:center}
+.ask-in p{margin:0 0 16px;font-size:18px;line-height:1.8;font-weight:800}
+.ask-in div{display:flex;gap:10px}
+.ask-in .dbtn{flex:1;min-height:50px;font-size:16px}
 body.taking .feed{overflow:hidden}
 body.taking #count{visibility:hidden}
 .campill{position:fixed;inset-inline-start:12px;bottom:74px;z-index:19;min-height:38px;padding:0 14px;border-radius:99px;border:0;background:#16181d;color:#fff;font:inherit;font-size:13px;font-weight:800;box-shadow:0 4px 16px rgba(0,0,0,.3);cursor:pointer}
@@ -3045,7 +3052,7 @@ const LV = {
   1: 'از تجربه‌ی درمانگرها و منطق میاد، یا تنها پژوهشش وقتی تکرار شد همون نتیجه رو نداد.'
 };
 const SIZES = [22, 26, 30, 35, 41, 48, 56];
-const CAM = '../cam/?v=20261211';
+const CAM = '../cam/?v=20261224c';
 function b64url(bytes) {
   let bin = '';
   for (let i = 0; i < bytes.length; i += 8192) bin += String.fromCharCode.apply(null, bytes.subarray(i, i + 8192));
@@ -3699,13 +3706,39 @@ function camPark(u) {
   tickOn();
 }
 
+/* one question with one tap: what is about to go. True only for «باشه» */
+const askBox = document.createElement('div');
+askBox.className = 'ask';
+askBox.hidden = true;
+askBox.innerHTML = '<div class="ask-in" role="alertdialog" aria-modal="true" aria-labelledby="askText"><p id="askText"></p><div><button type="button" class="dbtn ok" id="askOk">باشه</button><button type="button" class="dbtn" id="askNo">نه</button></div></div>';
+document.body.append(askBox);
+let asking = null;
+function ask(text) {
+  if (asking) asking(false);
+  $('askText').textContent = text;
+  askBox.hidden = false;
+  $('askOk').focus({preventScroll: true});
+  return new Promise(done => { asking = v => { asking = null; askBox.hidden = true; done(v); }; });
+}
+askBox.addEventListener('click', e => {
+  if (!asking) return;
+  if (e.target.id === 'askOk') asking(true);
+  else if (e.target.id === 'askNo' || e.target === askBox) asking(false);
+});
+document.addEventListener('keydown', e => {
+  if (!asking) return;
+  if (e.key === 'Escape') { e.preventDefault(); asking(false); }
+  e.stopPropagation();   // the page's own keys rest while the question is open
+}, true);
+const GOES = 'ضبطِ قبلی پاک می‌شه.';
+
 /* «ضبط» on a card: camera on, 3-2-1, recording; the card stays where it is */
 function recOnCard(c) {
   const u = live;
   if (u && !u.gone && u.card === c) {
     if (u.phase === 'rec') { liveStop(); return; }
     if (u.phase === 'open' || u.phase === 'count') { liveCancel(); return; }
-    if (u.phase === 'ready') { camSay('این کارت یه ضبطِ نفرستاده داره؛ پایینِ صفحه «بفرست برای ادیت» یا «دوباره» رو بزن.', 5000); return; }
+    if (u.phase === 'ready') { liveAgain(); return; }   // over the take before it
   }
   micArm();
   liveStart(c);
@@ -3714,8 +3747,13 @@ async function liveStart(c) {
   if (camIsOn() || liveBusy) return;
   if (live && live.phase === 'err') live = null;
   if (waiting()) {   // moving on to another card sends the take before it
-    if (!hasInbox()) { camSay('اول ضبطِ قبلی رو با «ذخیره تو گوشی» نگه دار، یا «دوباره» رو بزن.', 4500); return; }
-    liveSend();
+    if (hasInbox()) liveSend();
+    else {   // nothing can be sent from here, so that take makes room for the new one
+      const u = live;
+      if (asking || (!u.kept && !(await ask(GOES))) || live !== u || !waiting()) return;
+      micArm();
+      await liveGo(u);
+    }
   }
   if (live) { toast('یه ضبط در جریانه.'); return; }
   liveBusy = true;
@@ -3815,20 +3853,20 @@ function liveLook() {
   camDress(u, 'k-look');
   camOn(u, 'برگشت');
 }
-async function liveAgain() {
-  const u = live;
-  if (!waiting()) return;
-  if (!u.kept && !u.sure) {
-    u.sure = true;
-    paintLive();
-    setTimeout(() => { if (live === u && u.sure) { u.sure = false; paintLive(); } }, 4000);
-    return;
-  }
-  const c = u.card;
+async function liveGo(u) {
   live = null;
   camDrop(u);
   if (u.kept) camHold(u.take.id, false); else await camDropTake(u.take.id);
   paintLive();
+}
+async function liveAgain() {
+  const u = live;
+  if (!waiting() || asking) return;
+  if (!u.kept && !(await ask(GOES))) return;
+  if (live !== u || !waiting()) return;
+  micArm();
+  const c = u.card;
+  await liveGo(u);
   liveStart(c);
 }
 function paintLive() {
@@ -3843,7 +3881,7 @@ function paintLive() {
   else if (u.phase === 'wrap') say = 'داره ضبط رو جمع می‌کنه…';
   else if (u.phase === 'ready') {
     say = u.note || ('ضبط شد: ' + clock(u.take.secs) + '، ' + mb(u.take.size) + '.' + (u.quiet ? ' ولی میکروفون صدایی نگرفت؛ قبل از فرستادن با «ببینش» گوش بده.' : ''));
-    btns = [['send', 'بفرست برای ادیت', 'ok'], ['look', 'ببینش', ''], ['again', u.sure ? 'مطمئنی؟ یه بار دیگه بزن' : 'دوباره', ''], ['keep', 'ذخیره تو گوشی', '']];
+    btns = [['send', 'بفرست برای ادیت', 'ok'], ['look', 'ببینش', ''], ['again', 'دوباره', ''], ['keep', 'ذخیره تو گوشی', '']];
     if (u.noInbox) btns.shift();
   }
   else if (u.phase === 'err') { say = u.err; btns = [['close', 'بستن', '']]; }

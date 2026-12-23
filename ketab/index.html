@@ -3026,7 +3026,7 @@ where();
    Every take gets its own copy of that page in a frame and this page presses its buttons, so the card and its text stay where they are:
    the frame is small beside the dock while it records, hidden while it waits or sends, and fills the page only for a look at the take
    or for the camera's own settings. Takes go to Drive one after another behind the page. */
-const CAM = '../cam/?v=20261211';
+const CAM = '../cam/?v=20261224';
 const HOLD = 'tapagh.cam.hold';   // takes the camera page must not clear out of the browser yet, because they have not reached Drive
 const INBOX_RE = /^https:\/\/script\.google\.com\/macros\/s\/[A-Za-z0-9_-]{20,}\/exec$/;
 const hasInbox = () => { const u = store.get('tapagh.inbox', ''); return typeof u === 'string' && INBOX_RE.test(u); };
@@ -3112,14 +3112,15 @@ function until(fn, ms, u) {
     }, 100);
   });
 }
-// the small picture of himself, in the shape of what is being recorded: larger while he gets ready, smaller while he reads;
-// on a wide screen it sits in the empty margin beside the text
+// the picture of himself, upright like the reel it is recorded as: large while he gets ready, so that he can see how he sits in the frame, and
+// smaller while he reads. On a wide screen it stands in the empty margin beside the text and has room to stay large
 function size(u, big) {
-  let w = 0, h = 0;
-  try { const d = doc(u), v = d.getElementById('cam'), cv = d.getElementById('cv'); if (v.videoWidth) { w = cv.width; h = cv.height; } } catch (e) {}
-  if (!w || !h) { const tall = innerHeight > innerWidth; w = tall ? 9 : 16; h = tall ? 16 : 9; }
-  const L = big ? Math.round(Math.min(220, innerHeight * 0.28)) : (innerWidth >= 1000 ? 160 : 104);
-  const tw = w >= h ? L : Math.round(L * w / h), th = w >= h ? Math.round(L * h / w) : L;
+  let on = false;
+  try { on = doc(u).getElementById('cam').videoWidth > 0; } catch (e) {}
+  const margin = innerWidth / 2 - 336 - 24, wide = margin >= 100;   // beside the 640px column
+  let th = !on ? 220 : big ? Math.min(innerHeight * 0.5, 460) : wide ? Math.min(innerHeight * 0.42, 380) : Math.min(innerHeight * 0.2, 170);
+  th = Math.round(Math.min(th, (wide ? margin : innerWidth * 0.55) * 16 / 9));
+  const tw = Math.round(th * 9 / 16);
   if (u.tw === tw && u.th === th) return;
   u.tw = tw; u.th = th;
   u.box.style.setProperty('--tw', tw + 'px');

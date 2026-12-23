@@ -725,6 +725,8 @@ async function sendTake() {
     seconds: Math.round(t.secs || 0), w: canCanvas ? (t.src && t.src.out || [OUT_W])[0] : null, h: canCanvas ? (t.src && t.src.out || [0, OUT_H])[1] : null, src: t.src || null, sentAt: new Date().toISOString()};
   if (script && script.ver) meta.ver = script.ver;   // «تیکه‌های کتاب»: which text he read ('me' = the card's own text, 'book' = «فقط کتاب»)
   if (script && script.ed) meta.ed = 1;
+  // the words he changed himself, and the words and chords he typed in for a song, stand nowhere else: they go along with the take
+  if (script && (script.ed || /^avaz-/.test(script.f || ''))) meta.text = script.b.map(r => r.x).filter(Boolean).join('\n\n').slice(0, 2400);
   // «ویدیو و کتاب» and «دونفره»: he has these edited when he says «done», not by the hourly edit. That one takes a take only when all its parts are there and
   // add up to its size, so a waiting take is announced with one more part than it has; real = what is really there
   const hold = !!(script && script.hold) || /^(vid|duo)-/.test(t.name);

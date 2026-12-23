@@ -11,7 +11,7 @@
 <meta name="apple-mobile-web-app-title" content="فروغمند">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
 <title>فروغمند</title>
-<meta name="description" content="ویدیو، کتاب، دونفره و پادکست، همه تو یه اپ.">
+<meta name="description" content="ویدیو، کتاب، دونفره، آواز، شعر و پادکست، همه تو یه اپ.">
 <link rel="manifest" href="app.webmanifest">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -19,8 +19,8 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;600;800;900&display=swap">
 <style>
-/* IDEA    one app for everything he reads and records: four parts, one row of buttons at the foot, each part exactly the page he already knows
-   COLOUR  near-black frame; every part has its own colour, the same four as on the app's icon
+/* IDEA    one app for everything he reads and records: six parts, one row of buttons at the foot, each part exactly the page he already knows
+   COLOUR  near-black frame; every part has its own colour; the first four are the ones on the app's icon
    LAYOUT  a part fills everything above the row; a part that was opened stays alive behind the others, so a take on its way to Drive keeps going */
 :root{color-scheme:dark;--bg:#0d0f13;--bar:60px;--sat:env(safe-area-inset-top,0px);--sab:env(safe-area-inset-bottom,0px)}
 *{box-sizing:border-box;min-width:0}
@@ -39,6 +39,7 @@ button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation;-webk
 .nav .ic{width:54px;height:28px;border-radius:99px;display:grid;place-items:center;transition:background .15s ease}
 .nav svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .nav [aria-current]{color:#fff;font-weight:800}
+@media (max-width:400px){.nav button{font-size:12px}.nav .ic{width:46px}.dot{left:calc(50% + 11px)}}
 .nav [aria-current] .ic{background:var(--a);color:var(--i,#fff)}
 .nav button:focus-visible{outline:3px solid #fff;outline-offset:-4px;border-radius:14px}
 .nav.busy button:not([aria-current]){opacity:.35}
@@ -60,6 +61,8 @@ button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation;-webk
 <button type="button" data-p="video" style="--a:#c8402f"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4.5" width="18" height="15" rx="4"/><path d="M10 8.8v6.4l5.2-3.2z" fill="currentColor"/></svg></span><span>ویدیو</span><i class="dot" hidden></i></button>
 <button type="button" data-p="ketab" style="--a:#2f6aa8"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6.6C9.9 5 7 4.5 3.2 4.8v13c3.8-.3 6.7.2 8.8 1.8 2.1-1.6 5-2.1 8.8-1.8v-13C17 4.5 14.1 5 12 6.6zM12 6.6v13"/></svg></span><span>کتاب</span><i class="dot" hidden></i></button>
 <button type="button" data-p="duo" style="--a:#ffd02e;--i:#1d1a24"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="7.6" cy="8" r="3.3"/><circle cx="16.4" cy="8" r="3.3"/><path d="M1.8 19c.3-3.4 2.5-5.2 5.8-5.2 1.9 0 3.4.6 4.4 1.7 1-1.1 2.5-1.7 4.4-1.7 3.3 0 5.5 1.8 5.8 5.2"/></svg></span><span>دونفره</span><i class="dot" hidden></i></button>
+<button type="button" data-p="avaz" style="--a:#b0407c"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.2 17.4V6.2l10-2.2v11"/><circle cx="6.6" cy="17.4" r="2.6"/><circle cx="16.6" cy="15" r="2.6"/></svg></span><span>آواز</span><i class="dot" hidden></i></button>
+<button type="button" data-p="sher" style="--a:#5f7a35"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.2" y="4.4" width="17.6" height="15.2" rx="3.4"/><circle cx="8.8" cy="9.6" r="1.7"/><path d="M3.8 16.8l5-4.2 3.6 2.8 3.4-3.4 4.6 4.2"/></svg></span><span>شعر</span><i class="dot" hidden></i></button>
 <button type="button" data-p="pod" style="--a:#17887f"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="2.8" width="6" height="11.2" rx="3"/><path d="M5.2 11.2a6.8 6.8 0 0 0 13.6 0M12 18v3.2"/></svg></span><span>پادکست</span><i class="dot" hidden></i></button>
 </nav>
 <p class="toast" id="toast" role="status" aria-live="polite"></p>
@@ -77,6 +80,8 @@ const PARTS = [
   {k: 'video', n: 'ویدیو', src: '../video/', pre: 'vid-'},
   {k: 'ketab', n: 'کتاب', src: '../ketab/', pre: 'ketab-'},
   {k: 'duo', n: 'دونفره', src: '../duo/', pre: 'duo-'},
+  {k: 'avaz', n: 'آواز', src: '../avaz/', pre: 'avaz-'},
+  {k: 'sher', n: 'شعر', src: '../sher/', pre: 'sher-'},
   {k: 'pod', n: 'پادکست', src: '../'}
 ];
 const AT = 'tapagh.app.at';

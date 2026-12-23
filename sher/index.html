@@ -1,0 +1,1158 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#16181d">
+<meta name="format-detection" content="telephone=no">
+<meta name="robots" content="noindex">
+<title>عکس و شعر</title>
+<meta name="description" content="هر عکس با شعری که روش می‌خونم، با ضبطِ همون‌جا.">
+<link rel="icon" type="image/png" sizes="192x192" href="../icon-192.png">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;600;800;900&display=swap">
+<style>
+/* IDEA    a picture he gave and the poem he says over it, recorded on the spot; the same picture is brought to life with his voice afterwards
+   COLOUR  one flat colour per card, taken from its picture, white ink
+   LAYOUT  one card per picture, the lines of the poem large and centred */
+:root{color-scheme:dark;--ink:#16181d;--rec:#e5383b;--font:Vazirmatn,Tahoma,"Segoe UI",system-ui,sans-serif}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{height:100%;margin:0}
+body{background:var(--ink);color:#fff;font:16px/1.8 var(--font);overflow:hidden;-webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent;-webkit-text-size-adjust:100%}
+button{font:inherit;color:inherit;cursor:pointer}
+bdi.en{font-weight:800}
+.nb{white-space:nowrap}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+.top{position:fixed;top:0;inset-inline:0;z-index:5;display:flex;justify-content:space-between;align-items:center;padding:12px 14px;pointer-events:none}
+.pill{padding:5px 14px;border-radius:99px;background:rgba(10,10,12,.6);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);color:#fff;font-size:14px;line-height:1.6;font-weight:800;white-space:nowrap}
+.pill.n{font-weight:600}
+
+.feed{position:fixed;inset:0;overflow-y:auto;scroll-snap-type:y proximity;overscroll-behavior-y:contain;scrollbar-width:none}
+.feed::-webkit-scrollbar{display:none}
+.card{min-height:100%;scroll-snap-align:start;background:var(--c);color:var(--k);display:flex}
+.col{width:100%;max-width:640px;margin:0 auto;padding:68px max(20px,5vw) 30px;display:flex;flex-direction:column}
+.chip{display:flex;flex-wrap:wrap;gap:2px 10px;align-items:baseline;margin:0 0 14px;font-size:13.5px;line-height:1.7;font-weight:600;opacity:.88}
+.hook{margin:0 0 18px;font-weight:900;font-size:clamp(25px,6.6vw,36px);line-height:1.5;text-wrap:balance}
+.txt p{margin:0 0 .85em;font-size:clamp(17px,4.5vw,19.5px);line-height:2.05}
+.own{display:block;width:100%;margin:0 0 14px;padding:12px 14px;border:2px solid color-mix(in srgb,currentColor 45%,transparent);border-radius:16px;background:color-mix(in srgb,currentColor 8%,transparent);color:inherit;font:inherit;font-size:clamp(17px,4.5vw,19.5px);line-height:2.05;resize:none;overflow:hidden;unicode-bidi:plaintext;-webkit-user-select:text;user-select:text}
+.own.h{font-weight:900;font-size:clamp(21px,5.6vw,28px);line-height:1.5}
+.own:focus{outline:none;border-color:currentColor}
+.ownn{margin:0 0 14px;font-size:14px;line-height:1.9;font-weight:700;display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center}
+.ownn button{border:0;background:none;color:inherit;font:inherit;text-decoration:underline;text-underline-offset:4px;padding:8px 0;min-height:44px}
+.dmq{margin:0 0 16px;padding:9px 14px 10px;border:1.5px solid currentColor;border-radius:18px 18px 18px 5px;font-size:15.5px;line-height:1.85}
+.dmq b{display:block;font-size:12.5px;font-weight:700;opacity:.75;margin:0 0 3px}
+.dmq p{margin:0}
+.src{margin:4px 0 0;font-size:13.5px;line-height:1.7;opacity:.8}
+.cap{display:none}
+.cap p{margin:0 0 .8em;font-size:clamp(17px,4.5vw,19.5px);line-height:2}
+.cap .tags{font-size:15px;line-height:1.9;opacity:.9}
+.card[data-view="cap"] .txt,.card[data-view="cap"] .src{display:none}
+.card[data-view="cap"] .cap{display:block}
+.acts{margin-top:auto;padding-top:22px;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.btn{min-height:46px;padding:0 16px;border-radius:99px;border:1.5px solid currentColor;background:none;font-size:14.5px;line-height:1.5;font-weight:800;white-space:nowrap;display:inline-flex;align-items:center;gap:8px;touch-action:manipulation;-webkit-appearance:none;appearance:none}
+.btn.go{background:var(--k);color:var(--c);border-color:var(--k)}
+.btn.go i{width:12px;height:12px;border-radius:50%;background:var(--rec);flex:none}
+.btn:focus-visible,.bar button:focus-visible{outline:3px solid currentColor;outline-offset:2px}
+.meta{flex-basis:100%;display:flex;flex-wrap:wrap;gap:4px 12px;margin:6px 0 0;font-size:13px;line-height:1.7;opacity:.85}
+.done{font-weight:800}
+/* a card's top row: the book on one side, «ضبط کن» on the other; × (delete the card on this phone) with the buttons at the end */
+.head{display:flex;align-items:flex-start;gap:10px;margin:0 0 14px}
+.head .chip{flex:1;margin:0}
+.head .btn.go{flex:none;margin-top:-8px}
+.x{flex:none;width:46px;height:46px;border-radius:50%;border:1.5px solid currentColor;background:none;font-size:24px;line-height:1;font-weight:600;display:inline-flex;align-items:center;justify-content:center;opacity:.8;touch-action:manipulation;-webkit-appearance:none;appearance:none}
+.x:focus-visible{outline:3px solid currentColor;outline-offset:2px}
+.vid{display:flex;align-items:center;gap:12px;margin:0 0 16px;padding-block:9px;padding-inline:10px 14px;border-radius:14px;background:color-mix(in srgb,var(--k) 13%,transparent);color:inherit;text-decoration:none;font-size:14.5px;line-height:1.7;font-weight:700;touch-action:manipulation}
+.vid i{flex:none;width:34px;height:34px;border-radius:50%;background:var(--k);display:grid;place-items:center}
+.vid i::before{content:"";margin-left:3px;border-style:solid;border-width:7px 0 7px 11px;border-color:transparent transparent transparent var(--c)}
+.vid span{flex:1}
+.vid small{display:block;font-size:12.5px;line-height:1.6;font-weight:600;opacity:.82}
+.vid b{flex:none;font-size:13px;font-weight:800;text-decoration:underline;text-underline-offset:4px}
+.vid:focus-visible{outline:3px solid currentColor;outline-offset:2px}
+.none{min-height:100%;display:grid;place-content:center;gap:8px;padding:80px 28px;text-align:center}
+.none h2{margin:0;font-size:24px;line-height:1.6;font-weight:900}
+.none p{margin:0;font-size:16px;line-height:1.95;opacity:.85}
+.cap .capt{white-space:pre-line}
+.restore{scroll-snap-align:end;padding:34px 20px 70px;text-align:center;font-size:14.5px;line-height:1.8;color:#fff}
+.restore p{margin:0 0 12px}
+.restore button{min-height:44px;padding:0 18px;border-radius:99px;border:1.5px solid rgba(255,255,255,.6);background:none;color:#fff;font-size:14.5px;font-weight:800;touch-action:manipulation}
+.undo{position:fixed;inset-inline:0;top:58px;z-index:61;margin:0 auto;width:max-content;max-width:92vw;display:flex;align-items:center;gap:12px;padding:6px 8px 6px 16px;border-radius:14px;background:#0d0f13;border:1px solid rgba(255,255,255,.28);box-shadow:0 6px 22px rgba(0,0,0,.45);color:#fff;font-size:14px;line-height:1.7;font-weight:600}
+.undo button{min-height:38px;padding:0 15px;border-radius:99px;border:1.5px solid #fff;background:#fff;color:#0d0f13;font-size:14px;font-weight:800;touch-action:manipulation}
+
+/* every take has its own copy of the site's camera page in a frame: small beside the dock while it records, out of sight while it sends, and filling the page only for a look at the take or for the camera's own settings */
+.fr{position:fixed;overflow:hidden;background:#000}
+.fr iframe{position:absolute;inset:0;width:100%;height:100%;border:0;background:#000}
+.fr.mini{z-index:41;left:max(12px,calc(50vw - 336px - var(--tw,90px)));bottom:calc(var(--dock,76px) + 10px);width:var(--tw,90px);height:var(--th,160px);border-radius:14px;box-shadow:0 0 0 2px #fff,0 8px 26px rgba(0,0,0,.55);pointer-events:none;transition:width .25s ease,height .25s ease}
+.fr.bg{display:none}
+.fr.full{z-index:50;inset:0 0 calc(54px + env(safe-area-inset-bottom,0px)) 0}
+.bar{position:fixed;inset-inline:0;bottom:0;z-index:51;height:calc(54px + env(safe-area-inset-bottom,0px));display:flex;align-items:center;gap:12px;padding:0 12px env(safe-area-inset-bottom,0px);background:#0d0f13;border-top:1px solid rgba(255,255,255,.14)}
+.bar button{min-height:40px;padding:0 14px;border-radius:99px;border:1.5px solid rgba(255,255,255,.5);background:none;color:#fff;font-size:14px;font-weight:800;white-space:nowrap;touch-action:manipulation}
+.bar span{font-size:13px;line-height:1.6;color:#ffd166;font-weight:600}
+
+/* the dock: what the recording is doing and its buttons, at the foot of the page; the card and its text stay where they are */
+.dock{position:fixed;inset-inline:0;bottom:0;z-index:40;padding:0 10px max(10px,env(safe-area-inset-bottom,0px));pointer-events:none}
+.dock-in{max-width:640px;margin:0 auto;border-radius:18px;background:#0d0f13;border:1px solid rgba(255,255,255,.18);box-shadow:0 8px 30px rgba(0,0,0,.5);color:#fff;overflow:hidden;pointer-events:auto}
+.drow{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;padding:10px 12px}
+.drow + .drow{border-top:1px solid rgba(255,255,255,.13)}
+.drow .dot{width:11px;height:11px;border-radius:50%;background:var(--rec);flex:none;animation:blink 1s steps(2) infinite}
+@keyframes blink{50%{opacity:.2}}
+.drow .t{font-size:18px;line-height:1.4;font-weight:900;font-variant-numeric:tabular-nums}
+.drow .say{flex:1 1 170px;margin:0;font-size:14px;line-height:1.75;font-weight:600}
+.drow.small .say{font-size:13px;opacity:.92}
+.dbtns{display:flex;flex-wrap:wrap;gap:8px}
+.dbtn{min-height:42px;padding:0 15px;border-radius:99px;border:1.5px solid rgba(255,255,255,.5);background:none;color:#fff;font-size:14px;line-height:1.5;font-weight:800;white-space:nowrap;touch-action:manipulation;-webkit-appearance:none;appearance:none}
+.dbtn.stop{background:var(--rec);border-color:var(--rec)}
+.dbtn.ok{background:#fff;color:#0d0f13;border-color:#fff}
+.dbtn:focus-visible{outline:3px solid #fff;outline-offset:2px}
+/* one question before a new take takes the place of an old one */
+.ask{position:fixed;inset:0;z-index:70;display:grid;place-items:center;padding:20px;background:rgba(0,0,0,.6)}
+.ask[hidden]{display:none}
+.ask-in{width:100%;max-width:340px;padding:20px 20px 16px;border-radius:20px;background:#0d0f13;border:1px solid rgba(255,255,255,.28);box-shadow:0 10px 40px rgba(0,0,0,.6);color:#fff;text-align:center}
+.ask-in p{margin:0 0 16px;font-size:18px;line-height:1.8;font-weight:800}
+.ask-in div{display:flex;gap:10px}
+.ask-in .dbtn{flex:1;min-height:50px;font-size:16px}
+body.docked .feed{padding-bottom:calc(var(--dock,0px) + 8px)}
+.feed.reading{scroll-snap-type:none}
+.feed:focus{outline:none}
+.btn.go.on i{border-radius:3px}
+
+.toast{position:fixed;inset-inline:0;top:58px;z-index:60;margin:0 auto;width:max-content;max-width:88vw;padding:8px 16px;border-radius:14px;background:#0d0f13;border:1px solid rgba(255,255,255,.28);box-shadow:0 6px 22px rgba(0,0,0,.45);color:#fff;font-size:14px;line-height:1.7;font-weight:600;text-align:center;opacity:0;transform:translateY(-8px);transition:opacity .2s ease,transform .2s ease;pointer-events:none}
+.toast.on{opacity:1;transform:none}
+.pills{display:flex;gap:8px;align-items:center}
+.pill.tap{pointer-events:auto;border:0;-webkit-appearance:none;appearance:none;touch-action:manipulation}
+.pill.tap:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.txt p{white-space:pre-line}
+.vers{display:flex;flex-wrap:wrap;gap:0;align-self:flex-start;margin:0 0 16px;border:1.5px solid currentColor;border-radius:99px;overflow:hidden}
+.vers button{min-height:38px;padding:0 15px;border:0;background:none;color:inherit;font:inherit;font-size:13.5px;line-height:1.5;font-weight:800;touch-action:manipulation;-webkit-appearance:none;appearance:none}
+.vers button[aria-pressed="true"]{background:var(--k);color:var(--c)}
+.empty{display:block;width:100%;margin:0 0 14px;padding:26px 18px;border:2px dashed color-mix(in srgb,currentColor 55%,transparent);border-radius:16px;background:none;color:inherit;font:inherit;font-size:16px;line-height:1.95;font-weight:600;text-align:center;touch-action:manipulation}
+.lab{display:block;margin:0 0 5px;font-size:13px;font-weight:700;opacity:.82}
+.vers button:focus-visible,.empty:focus-visible{outline:3px solid currentColor;outline-offset:2px}
+.tell{margin:2px 0 0;font-size:14px;line-height:1.95;opacity:.85}
+.pic{display:block;width:100%;max-height:46vh;object-fit:cover;border-radius:18px;margin:0 0 16px}
+.card h2.hook{font-size:clamp(20px,5.4vw,26px)}
+.card .txt p{font-size:clamp(17px,5.35vw,27px);line-height:2.15;font-weight:700;text-align:center;margin:.2em 0 1.1em;text-wrap:balance}
+</style>
+</head>
+<body>
+<header class="top">
+<span class="pill">عکس و شعر</span>
+<span class="pills"><button type="button" class="pill tap" id="camFull" aria-label="صفحه‌ی خودِ دوربین، برای عوض کردنِ دوربین و کادر">تنظیمِ دوربین</button><span class="pill n" id="count"></span></span>
+</header>
+<main class="feed" id="feed" tabindex="-1" aria-label="عکس و شعر"></main>
+
+<div class="dock" id="dock" hidden>
+<div class="dock-in">
+<div class="drow" id="dLive" hidden>
+<i class="dot" id="dDot" hidden></i><b class="t" id="dTime" hidden></b>
+<p class="say" id="dSay" role="status" aria-live="polite"></p>
+<span class="dbtns" id="dBtns"></span>
+</div>
+<div class="drow" id="dLeft" hidden>
+<p class="say" id="lSay"></p>
+<span class="dbtns"><button type="button" class="dbtn ok" id="lGo" data-d="resume">ادامه‌ی فرستادن</button><button type="button" class="dbtn" id="lDel" data-d="forget">پاکش کن</button></span>
+</div>
+<div class="drow small" id="dJobs" hidden>
+<p class="say" id="jSay" role="status" aria-live="polite"></p>
+<span class="dbtns"><button type="button" class="dbtn ok" id="jGo" data-d="retryjob" hidden>دوباره بفرست</button></span>
+</div>
+</div>
+</div>
+
+<div class="bar" id="bar" hidden><button type="button" id="camBack">برگشت به متن‌ها</button><span id="camNote" role="status" aria-live="polite"></span></div>
+<p class="toast" id="toast" role="status" aria-live="polite"></p>
+<div class="undo" id="undo" hidden><span role="status" aria-live="polite">کارت پاک شد.</span><button type="button" id="undoBtn">برگردون</button></div>
+
+<!-- the cards, locked: they open only in his own browsers, with the same key as the podcast texts (see README) -->
+<script type="text/plain" id="locked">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</script>
+<script>
+(async () => {
+'use strict';
+const $ = id => document.getElementById(id);
+const fa = n => String(n).replace(/[0-9]/g, d => '۰۱۲۳۴۵۶۷۸۹'[d]);
+const store = {
+  get(k, d) { try { const v = localStorage.getItem(k); return v === null ? d : JSON.parse(v); } catch (e) { return d; } },
+  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+};
+const APP = 'عکس و شعر';
+const KEY = 'tapagh.sher.v1';
+/* one card: id; v = its name (and url); en, by = the line over it; c, k = the card's colour and its ink; hooks = its name again, for the take;
+   vers = the versions of the words to choose from (n, b = paragraphs, a line break inside one is kept); pic = the picture he gave;
+   own = a card he fills in himself; cap, tags = the caption. They are unlocked here */
+let locked = '';   // why there are no cards, if there are none
+async function openCards() {
+  if (!/^https:\/\/script\.google\.com\/macros\/s\/[A-Za-z0-9_-]{20,}\/exec$/.test(store.get('tapagh.inbox', '') || '')) { locked = 'این بخش فقط تو مرورگری باز می‌شه که قبلاً به درایوت وصل شده. یه بار تو همین مرورگر از اپِ «پادکست‌های خودمون» رو یه اپیزود «ضبطش کن» رو بزن؛ بعد از اون همیشه باز می‌شه.'; return []; }
+  try {
+    const key = await crypto.subtle.importKey('raw', await crypto.subtle.digest('SHA-256', new TextEncoder().encode('tapagh-feed-v1|' + store.get('tapagh.inbox', ''))), 'AES-GCM', false, ['decrypt']);
+    const b = atob($('locked').textContent.replace(/\s+/g, '')), a = new Uint8Array(b.length);
+    for (let i = 0; i < b.length; i++) a[i] = b.charCodeAt(i);
+    const p = await crypto.subtle.decrypt({name: 'AES-GCM', iv: a.slice(0, 12), additionalData: new TextEncoder().encode('tapagh-sher')}, key, a.slice(12));
+    return JSON.parse(await new Response(new Blob([p]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).text());
+  } catch (e) { locked = 'DecompressionStream' in window ? 'این بخش باز نشد. صفحه رو یه بار ببند و دوباره باز کن؛ اگه بازم نشد، تو چت بهم بگو.' : 'این مرورگر قدیمیه و این بخش رو باز نمی‌کنه. به‌روزش کن و دوباره بیا.'; return []; }
+}
+const CARDS = await openCards();
+window.addEventListener('storage', e => { if (e.key === 'tapagh.inbox' && locked) location.reload(); });
+
+/* ---------- what this phone remembers: the chosen first sentence, which cards are recorded, where he was,
+   which cards he deleted (×) ---------- */
+let state = store.get(KEY, {});
+if (!state || typeof state !== 'object') state = {};
+if (!state.hook || typeof state.hook !== 'object') state.hook = {};
+if (!state.done || typeof state.done !== 'object') state.done = {};
+if (!state.gone || typeof state.gone !== 'object') state.gone = {};
+if (!state.ver || typeof state.ver !== 'object') state.ver = {};   // which version of the words each card shows
+if (!state.mine || typeof state.mine !== 'object') state.mine = {};   // the texts he changed in his own words: id → {b: paragraphs, h: first sentence}
+const save = () => store.set(KEY, state);
+const byId = id => CARDS.find(c => c.id === id);
+const node = c => $('k-' + c.id);   // a card's own element; the prefix keeps book ids apart from the page's other ids
+const mine = c => { const m = state.mine[c.id]; return m && typeof m === 'object' ? m : {}; };
+const hooksOf = c => typeof mine(c).h === 'string' ? c.hooks.concat([mine(c).h]) : c.hooks;   // his own first sentence is one more to choose from
+const hookIdx = c => { const i = Number(state.hook[c.id]) || 0; return i >= 0 && i < hooksOf(c).length ? i : 0; };
+const hookOf = c => hooksOf(c)[hookIdx(c)];
+const verIdx = c => { const i = Number(state.ver[c.id]) || 0; return c.vers && i >= 0 && i < c.vers.length ? i : 0; };
+const bodyOf = c => c.vers ? c.vers[verIdx(c)].b : c.body;
+const textOf = c => { const b = mine(c).b; return Array.isArray(b) && b.length ? b : bodyOf(c); };   // the text on the card, and the text the camera gets
+const changed = c => !!(textOf(c) !== bodyOf(c) || (typeof mine(c).h === 'string' && hookOf(c) === mine(c).h));
+const shownCards = () => CARDS.filter(c => !state.gone[c.id]);
+
+function el(tag, cls, text) {
+  const e = document.createElement(tag);
+  if (cls) e.className = cls;
+  if (text != null) e.textContent = text;
+  return e;
+}
+function btn(cls, a, text) { const b = el('button', cls, text); b.type = 'button'; b.dataset.a = a; return b; }
+function paintHook(c) {
+  const s = node(c);
+  s.querySelector('.hook').textContent = hookOf(c);
+  s.querySelector('[data-a="hook"]').hidden = true;   // one name, nothing to choose
+  s.querySelector('[data-a="hook"]').textContent = 'جمله‌ی اول: ' + fa(hookIdx(c) + 1) + ' از ' + fa(hooksOf(c).length);
+  s.querySelector('.len').textContent = '';
+}
+function paintDone(c) {
+  const d = node(c).querySelector('.done'), v = state.done[c.id];
+  d.hidden = !v;
+  d.textContent = v === 'sent' ? 'ضبط و فرستاده شد ✓ حالا تو چت بگو done' : 'ضبط شد ✓';
+}
+function paintText(c) {
+  const s = node(c), txt = s.querySelector('.txt'), b = s.querySelector('[data-a="edit"]'), hk = s.querySelector('h2.hook');
+  txt.replaceChildren();
+  hk.hidden = editing === c;
+  { const v0 = s.querySelector('.vers'); if (v0 && editing === c) v0.hidden = true; }
+  b.textContent = editing === c ? 'همینو نگه دار' : 'عوضش کن';
+  if (editing === c) {   // what he types is kept at once, letter by letter
+    const h = el('textarea', 'own h'), t = el('textarea', 'own');
+    h.value = hookOf(c); h.rows = 1; h.setAttribute('aria-label', 'جمله‌ی اول');
+    t.value = textOf(c).join('\n\n'); t.setAttribute('aria-label', 'شعر');
+    const grow = e => { e.style.height = 'auto'; e.style.height = (e.scrollHeight + 4) + 'px'; };
+    const keep = () => {
+      const m = Object.assign({}, mine(c)), b2 = t.value.split(/\n\s*\n/).map(x => x.split('\n').map(y => y.trim()).filter(Boolean).join('\n')).filter(Boolean), h2 = h.value.replace(/\s+/g, ' ').trim();
+      if (!b2.length || b2.join('\n\n') === bodyOf(c).join('\n\n')) delete m.b; else m.b = b2;
+      if (h2 && c.hooks.indexOf(h2) < 0) { m.h = h2; state.hook[c.id] = c.hooks.length; }
+      else if (h2) { state.hook[c.id] = c.hooks.indexOf(h2); }
+      if (Object.keys(m).length) state.mine[c.id] = m; else delete state.mine[c.id];
+      save();
+    };
+    [h, t].forEach(e => e.addEventListener('input', () => { grow(e); keep(); }));
+    txt.append(h, t);
+    requestAnimationFrame(() => { grow(h); grow(t); });
+    return;
+  }
+  textOf(c).forEach(p => {   // an English term in brackets is kept on one line, so it reads at a glance
+    const e = el('p');
+    p.split(/(\([A-Za-z][^()]*\))/).forEach(x => e.append(/^\([A-Za-z]/.test(x) ? el('span', 'nb', x) : x));
+    txt.append(e);
+  });
+  const vs = s.querySelector('.vers');
+  if (vs) { vs.hidden = editing === c || Array.isArray(mine(c).b); [...vs.children].forEach((b, i) => b.setAttribute('aria-pressed', String(i === verIdx(c)))); }
+  if (changed(c) && !c.own) { const n = el('p', 'ownn', 'این متن رو خودت عوض کردی.'); n.append(btn('', 'first', 'متنِ اولش رو برگردون')); txt.append(n); }
+}
+let editing = null;
+function edit(c) {   // null = close the box
+  const was = editing;
+  editing = c;
+  [was, c].forEach(x => { if (x) { paintText(x); paintHook(x); } });
+}
+function build(c, i) {
+  const s = el('section', 'card');
+  s.id = 'k-' + c.id;
+  s.style.setProperty('--c', c.c);
+  s.style.setProperty('--k', c.k);
+  const col = el('div', 'col');
+  const chip = el('p', 'chip');
+  const en = el('bdi', 'en', c.en);
+  en.dir = 'auto';
+  chip.append(en, el('span', '', c.by));
+  const x = btn('x', 'del', '×');
+  x.setAttribute('aria-label', 'این کارت رو پاک کن');
+  x.title = 'پاک کن';
+  const go = btn('btn go', 'rec', '');   // at the top of the card (his note, 20 Dec 2026: «دکمه‌ی رکورد رو بذار بالا»)
+  go.append(el('i'), el('span', '', 'ضبط کن'));
+  const head = el('div', 'head');
+  head.append(chip, go);
+  const vid = el('img', 'pic');
+  vid.src = c.pic; vid.alt = 'عکسی که دادی: ' + ((c.v && c.v.name) || '');
+  const vers = el('div', 'vers');
+  vers.setAttribute('role', 'group'); vers.setAttribute('aria-label', 'کدوم متن');
+  if (c.vers) c.vers.forEach((x, i) => { const b = btn('', 'vers', x.n); b.dataset.i = i; vers.append(b); });
+  const txt = el('div', 'txt');
+  const cap = el('div', 'cap');
+  const capP = el('p', 'capt');   // an @name is kept in one piece inside the right-to-left lines
+  c.cap.split(/(@[A-Za-z0-9._]+)/).forEach(x => { if (/^@[A-Za-z0-9._]+$/.test(x)) { const h = el('bdi', '', x); h.dir = 'ltr'; capP.append(h); } else capP.append(x); });
+  cap.append(capP, el('p', 'tags', c.tags), btn('btn', 'copy', 'کپیِ کپشن و هشتگ‌ها'));
+  const acts = el('div', 'acts');
+  const meta = el('p', 'meta');
+  const done = el('span', 'done');
+  done.hidden = true;
+  meta.append(el('span', '', fa(i + 1) + ' از ' + fa(CARDS.length)), el('span', 'len'), done);
+  acts.append(btn('btn', 'hook', ''), btn('btn', 'edit', 'عوضش کن'), btn('btn', 'cap', 'کپشن'), x, meta);   // × at the bottom («ضربدر رو بذار پایین»)
+  col.append(head, vid, el('h2', 'hook'), ...(c.vers ? [vers] : []), txt, el('p', 'src tell', 'تو فقط شعر رو بخون. بعدش تو چت بگو done؛ همین عکس رو با صدات زنده می‌کنم.'), cap, acts);
+  s.append(col);
+  if (state.gone[c.id]) s.hidden = true;
+  return s;
+}
+
+const feed = $('feed');
+CARDS.forEach((c, i) => feed.append(build(c, i)));
+CARDS.forEach(c => { paintText(c); paintHook(c); paintDone(c); });
+const rest = el('section', 'restore');   // at the end of the feed: the cards he deleted on this phone, to bring back
+rest.id = 'restore';
+feed.append(rest);
+const none = el('section', 'none');
+none.append(el('h2', '', locked ? 'هنوز باز نشده.' : 'هنوز عکسی این‌جا نیست.'), el('p', '', locked || 'یه عکس تو چت بفرست تا با شعرش بیاد این‌جا.'));
+feed.prepend(none);
+function paintRestore() {
+  none.hidden = shownCards().length > 0;
+  const n = CARDS.filter(c => state.gone[c.id]).length;
+  rest.hidden = !n;
+  if (n) rest.replaceChildren(el('p', '', fa(n) + ' تا کارت رو پاک کردی.'), btn('', 'restore-all', 'همه رو برگردون'));
+}
+paintRestore();
+
+let tt = 0;
+function toast(msg, ms) {
+  const t = $('toast');
+  t.textContent = msg;
+  t.classList.add('on');
+  clearTimeout(tt);
+  tt = setTimeout(() => t.classList.remove('on'), ms || 2400);
+}
+async function copy(text) {
+  try { await navigator.clipboard.writeText(text); return true; } catch (e) {}
+  try {
+    const ta = el('textarea');
+    ta.value = text;
+    ta.setAttribute('readonly', '');
+    ta.style.cssText = 'position:fixed;top:0;opacity:0';
+    document.body.append(ta);
+    ta.select();
+    const ok = document.execCommand('copy');
+    ta.remove();
+    return ok;
+  } catch (e) { return false; }
+}
+
+/* × deletes a card on this phone (with «برگردون» for a few seconds, and «همه رو برگردون» at the end of the feed) */
+const busyWith = c => !!((live && !live.gone && live.card === c) || (full && !full.gone && full.card === c));
+let undoT = 0, lastGone = null;
+function del(c) {
+  if (busyWith(c)) { toast('این کارت داره ضبط می‌شه؛ اول ضبطش رو تموم کن.', 3600); return; }
+  state.gone[c.id] = Date.now();
+  save();
+  node(c).hidden = true;
+  lastGone = c;
+  paintRestore();
+  where();
+  $('undo').hidden = false;
+  clearTimeout(undoT);
+  undoT = setTimeout(() => { $('undo').hidden = true; lastGone = null; }, 6000);
+}
+function bringBack(list) {
+  list.forEach(c => { delete state.gone[c.id]; node(c).hidden = false; });
+  save();
+  paintRestore();
+  where();
+}
+$('undoBtn').addEventListener('click', () => {
+  const c = lastGone;
+  $('undo').hidden = true;
+  clearTimeout(undoT);
+  lastGone = null;
+  if (c) { bringBack([c]); feed.scrollTop = node(c).offsetTop; where(); }
+});
+
+feed.addEventListener('click', async e => {
+  const b = e.target.closest('button[data-a]');
+  if (!b) return;
+  if (b.dataset.a === 'restore-all') { bringBack(CARDS.filter(c => state.gone[c.id])); toast('همه‌ی کارت‌ها برگشتن.'); return; }
+  const s = b.closest('.card'), c = s && byId(s.id.slice(2)), a = b.dataset.a;
+  if (!c) return;
+  if (a === 'del') {
+    del(c);
+  } else if (a === 'vers') {
+    if (busyWith(c)) { toast('تا ضبطِ این کارت تموم نشده، متنش عوض نمی‌شه.', 3600); return; }
+    state.ver[c.id] = Number(b.dataset.i) || 0;
+    save();
+    paintText(c);
+  } else if (a === 'hook') {
+    state.hook[c.id] = (hookIdx(c) + 1) % hooksOf(c).length;
+    save();
+    if (editing === c) edit(null);
+    paintText(c);
+    paintHook(c);
+  } else if (a === 'edit') {
+    if (busyWith(c)) { toast('این کارت داره ضبط می‌شه؛ اول ضبطش رو تموم کن.', 3600); return; }
+    if (s.dataset.view) { delete s.dataset.view; s.querySelector('[data-a="cap"]').textContent = 'کپشن'; }
+    const on = editing !== c;
+    edit(on ? c : null);
+    if (on) toast('هر چی خواستی عوض کن؛ خودش نگه داشته می‌شه و همون میاد جلوی دوربین.', 4200);
+  } else if (a === 'first') {
+    delete state.mine[c.id];
+    if (hookIdx(c) !== (Number(state.hook[c.id]) || 0)) state.hook[c.id] = 0;
+    save();
+    paintText(c); paintHook(c);
+    toast('متنِ اول برگشت.');
+  } else if (a === 'cap') {
+    const on = s.dataset.view !== 'cap';
+    if (on) s.dataset.view = 'cap'; else delete s.dataset.view;
+    b.textContent = on ? 'متن' : 'کپشن';
+  } else if (a === 'copy') {
+    toast(await copy(c.cap + '\n\n' + c.tags) ? 'کپی شد.' : 'کپی نشد؛ متن رو با انگشت انتخاب کن.');
+  } else if (a === 'rec') {
+    if (editing) edit(null);
+    recPressed(c);
+  }
+});
+
+/* ---------- which card is on screen ---------- */
+let ticking = false;
+function where() {
+  ticking = false;
+  const vis = shownCards();   // deleted cards are hidden and don't count
+  if (!vis.length) { $('count').textContent = ''; return; }
+  const mid = feed.scrollTop + feed.clientHeight * 0.4;
+  let at = 0;
+  vis.forEach((c, i) => { if (node(c).offsetTop <= mid) at = i; });
+  $('count').textContent = fa(at + 1) + ' از ' + fa(vis.length);
+  if (state.at !== vis[at].id) { state.at = vis[at].id; save(); }
+}
+feed.addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(where); } }, {passive: true});
+const start = byId(state.at);
+// a card he has not seen yet is shown first; otherwise he comes back to the card he was on
+const fresh = shownCards()[0] && (state.seen || []).indexOf(shownCards()[0].id) < 0;
+if (!fresh && start && !state.gone[start.id] && start !== shownCards()[0]) feed.scrollTop = node(start).offsetTop;
+state.seen = CARDS.map(c => c.id);
+save();
+where();
+
+/* ---------- recording right on the card ----------
+   The site's camera page (cam/) still does the camera, the 3-2-1, the recording, the safe copy in the browser and the sending to Drive.
+   Every take gets its own copy of that page in a frame and this page presses its buttons, so the card and its text stay where they are:
+   the frame is small beside the dock while it records, hidden while it waits or sends, and fills the page only for a look at the take
+   or for the camera's own settings. Takes go to Drive one after another behind the page. */
+const CAM = '../cam/?v=20261224d';
+const HOLD = 'tapagh.cam.hold';   // takes the camera page must not clear out of the browser yet, because they have not reached Drive
+const INBOX_RE = /^https:\/\/script\.google\.com\/macros\/s\/[A-Za-z0-9_-]{20,}\/exec$/;
+const hasInbox = () => { const u = store.get('tapagh.inbox', ''); return typeof u === 'string' && INBOX_RE.test(u); };
+const sentLog = () => { const o = store.get('tapagh.cam.sent', {}); return o && typeof o === 'object' ? o : {}; };
+const clock = s => { s = Math.max(0, Math.floor(s || 0)); return fa(Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0')); };
+const mb = n => fa((n / 1048576).toFixed(n < 10485760 ? 1 : 0)).replace('.', '٫') + ' مگ';
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+const title = c => '«' + (mine(c).h || (c.v && c.v.name) || c.en) + '»';
+const AGAIN_MS = 12000;   // a sending that stopped is started again after this long, three times, then it waits for him or for the internet
+// what the camera page shows of itself in the small frame (k-mini: only the picture and the 3-2-1) and in a look at a take (k-look: only the player)
+const DRESS = 'html.k-mini .pr,html.k-mini .ctl,html.k-mini .gate,html.k-mini .after,html.k-mini .sheet,html.k-mini .toast{display:none!important}html.k-mini .frame{border-radius:0!important}html.k-look .after,html.k-look .toast{display:none!important}html.k-look #take{height:100%!important}html.k-full .back{display:none!important}';
+
+// open inside the one app (app/): that page owns the phone's back button, and says when another part of it is recording
+const host = (() => { try { return (parent !== window && parent.__app) || null; } catch (e) { return null; } })();
+
+let live = null;      // the take being made now: camera opening, 3-2-1, recording, or recorded and waiting for «بفرست»
+let jobs = [];        // takes on their way to Drive, one at a time, in the order he sent them
+let full = null;      // the frame that fills the page now: a look at a take, or the camera's own page
+let left = null;      // a take of this app from an earlier visit that never fully went: {take, card}
+let busy = false, armed = 0, pushed = false, unwinding = false, timer = 0, liveKey = '', jobKey = '', paused = false;
+
+function b64url(str) {
+  const bytes = new TextEncoder().encode(str);
+  let bin = '';
+  for (let i = 0; i < bytes.length; i += 0x8000) bin += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000));
+  return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+}
+// hold: these takes wait in Drive until he says «done» in the chat, so the camera page sends them marked that way
+const scriptOf = c => ({t: hookOf(c), p: APP, k: 'sher-' + c.id, f: 'sher-' + c.id, hold: 1, ed: changed(c) ? 1 : 0, b: [...(textOf(c).length ? textOf(c) : [hookOf(c)]).map(x => ({x, k: '', h: 0, a: 0}))]});
+const cardOf = name => { const m = /^sher-(.+)-\d{4}-\d{4}\.[a-z0-9]+$/i.exec(String(name || '')); return (m && byId(m[1])) || null; };
+const doc = u => { try { return u.frame.contentWindow.document; } catch (e) { return null; } };
+const st = u => { try { return u.frame.contentWindow.__cam.state; } catch (e) { return null; } };
+const q = (u, sel) => { const d = doc(u); return d ? d.querySelector(sel) : null; };
+const press = (u, sel) => { const b = q(u, sel); if (b) b.click(); return !!b; };
+const shown = (u, id) => { const e = q(u, '#' + id); return !!e && !e.hidden; };
+const making = () => !!(live && !live.gone && ['open', 'count', 'rec', 'wrap'].indexOf(live.phase) >= 0);
+const waiting = () => !!(live && !live.gone && live.phase === 'ready');
+const holding = () => !!(full || making() || waiting() || jobs.length);
+const setText = (e, t) => { if (e.textContent !== t) e.textContent = t; };
+function note(msg) { $('camNote').textContent = msg || ''; }
+function bar(on, text) { $('bar').hidden = !on; if (text) $('camBack').textContent = text; note(''); }
+// the camera page's own words, where they name one of its own buttons
+const ours = t => String(t || '').replace('دوباره «دوربین رو باز کن» رو بزن', 'دوباره «ضبط کن» رو بزن').replace('صفحه رو یه بار ببند و دوباره باز کن', 'دوباره «ضبط کن» رو بزن').replace('صفحه رو ببند و دوباره باز کن', 'دوباره «ضبط کن» رو بزن');
+function holdTake(id, on) {
+  let h = store.get(HOLD, []);
+  if (!Array.isArray(h)) h = [];
+  h = h.filter(x => x !== id);
+  if (on) h.push(id);
+  store.set(HOLD, h.slice(-40));
+}
+
+/* one frame = one copy of the camera page = one take */
+function makeUnit(c, m, cls) {
+  const box = el('div', 'fr ' + m), f = el('iframe');
+  const u = {card: c, box, frame: f, cls: cls || '', phase: '', take: null, tries: 0, kick: 0, gone: false};
+  f.title = 'دوربین';
+  f.setAttribute('allow', 'camera; microphone; autoplay; fullscreen; screen-wake-lock');
+  f.setAttribute('allowfullscreen', '');
+  f.addEventListener('load', () => dress(u));
+  f.src = CAM + '#j=' + b64url(JSON.stringify(scriptOf(c)));
+  box.append(f);
+  document.body.append(box);
+  return u;
+}
+function dress(u, cls) {
+  if (cls !== undefined) u.cls = cls;
+  const d = doc(u);
+  if (!d || !d.head) return;
+  if (!d.getElementById('k-dress')) { const s = d.createElement('style'); s.id = 'k-dress'; s.textContent = DRESS; d.head.appendChild(s); }
+  d.documentElement.className = u.cls;
+}
+const mode = (u, m) => { u.box.className = 'fr ' + m; };
+function drop(u) {
+  if (!u || u.gone) return;
+  u.gone = true;
+  try { const v = q(u, '#cam'); if (v && v.srcObject) v.srcObject.getTracks().forEach(t => t.stop()); } catch (e) {}
+  if (u.box) u.box.remove();
+}
+function until(fn, ms, u) {
+  return new Promise(res => {
+    const t0 = Date.now();
+    const id = setInterval(() => {
+      let v = null;
+      try { v = fn(); } catch (e) {}
+      if (v || (u && u.gone) || Date.now() - t0 > ms) { clearInterval(id); res(u && u.gone ? null : (v || null)); }
+    }, 100);
+  });
+}
+// the picture of himself, upright like the reel it is recorded as: large while he gets ready, so that he can see how he sits in the frame, and
+// smaller while he reads. On a wide screen it stands in the empty margin beside the text and has room to stay large
+function size(u, big) {
+  let on = false;
+  try { on = doc(u).getElementById('cam').videoWidth > 0; } catch (e) {}
+  const margin = innerWidth / 2 - 336 - 24, wide = margin >= 100;   // beside the 640px column
+  let th = !on ? 220 : big ? Math.min(innerHeight * 0.5, 460) : wide ? Math.min(innerHeight * 0.42, 380) : Math.min(innerHeight * 0.2, 170);
+  th = Math.round(Math.min(th, (wide ? margin : innerWidth * 0.55) * 16 / 9));
+  const tw = Math.round(th * 9 / 16);
+  if (u.tw === tw && u.th === th) return;
+  u.tw = tw; u.th = th;
+  u.box.style.setProperty('--tw', tw + 'px');
+  u.box.style.setProperty('--th', th + 'px');
+}
+
+/* the takes the camera page keeps in this browser until they are sent or saved; this page reads that list and can remove one take from it */
+function camDb() {
+  return new Promise(res => {
+    let r;
+    try { r = indexedDB.open('tapagh-cam'); } catch (e) { res(null); return; }
+    r.onupgradeneeded = () => { try { r.transaction.abort(); } catch (e) {} };   // nothing kept yet: leave making the store to the camera page
+    r.onsuccess = () => res(r.result);
+    r.onerror = e => { try { e.preventDefault(); } catch (x) {} res(null); };
+    r.onblocked = () => res(null);
+  });
+}
+async function takesInDb() {
+  const d = await camDb();
+  if (!d) return [];
+  try {
+    const all = await new Promise((res, rej) => { const g = d.transaction('takes').objectStore('takes').getAll(); g.onsuccess = () => res(g.result || []); g.onerror = () => rej(g.error); });
+    return all.sort((a, b) => b.started - a.started);
+  } catch (e) { return []; } finally { d.close(); }
+}
+async function dropTake(id) {
+  holdTake(id, false);
+  const d = await camDb();
+  if (!d) return;
+  try {
+    const tx = d.transaction(['takes', 'chunks'], 'readwrite');
+    tx.objectStore('takes').delete(id);
+    tx.objectStore('chunks').delete(IDBKeyRange.bound([id, 0], [id, Infinity]));
+    await new Promise(r => { tx.oncomplete = r; tx.onerror = r; tx.onabort = r; });
+  } catch (e) {} finally { d.close(); }
+}
+
+/* one question with one tap: what is about to go. True only for «باشه» */
+const askBox = document.createElement('div');
+askBox.className = 'ask';
+askBox.hidden = true;
+askBox.innerHTML = '<div class="ask-in" role="alertdialog" aria-modal="true" aria-labelledby="askText"><p id="askText"></p><div><button type="button" class="dbtn ok" id="askOk">باشه</button><button type="button" class="dbtn" id="askNo">نه</button></div></div>';
+document.body.append(askBox);
+let asking = null;
+function ask(text) {
+  if (asking) asking(false);
+  $('askText').textContent = text;
+  askBox.hidden = false;
+  $('askOk').focus({preventScroll: true});
+  return new Promise(done => { asking = v => { asking = null; askBox.hidden = true; done(v); }; });
+}
+askBox.addEventListener('click', e => {
+  if (!asking) return;
+  if (e.target.id === 'askOk') asking(true);
+  else if (e.target.id === 'askNo' || e.target === askBox) asking(false);
+});
+document.addEventListener('keydown', e => {
+  if (!asking) return;
+  if (e.key === 'Escape') { e.preventDefault(); asking(false); }
+  e.stopPropagation();   // the page's own keys rest while the question is open
+}, true);
+const GOES = 'ضبطِ قبلی پاک می‌شه.';
+
+/* «ضبط کن» on a card: camera on, 3-2-1, recording; the card stays where it is */
+function recPressed(c) {
+  const u = live;
+  if (u && !u.gone && u.card === c) {
+    if (u.phase === 'rec') { stop(); return; }
+    if (u.phase === 'open' || u.phase === 'count') { cancel(); return; }
+    if (u.phase === 'ready') { again(); return; }   // over the take before it
+  }
+  record(c);
+}
+// takes of this card that are still only in this browser: not sent, not saved, and not on their way
+async function unsentOf(c) {
+  const log = sentLog(), busyOnes = jobs.concat(live ? [live] : []).filter(u => u && u.take).map(u => u.take.id);
+  return (await takesInDb()).filter(t => t.done && !t.saved && !(log[t.id] && log[t.id].done) && busyOnes.indexOf(t.id) < 0 && cardOf(t.name) === c);
+}
+async function throwAway(c, takes) {
+  for (const t of takes) await dropTake(t.id);
+  if (state.done[c.id] === 'rec') { delete state.done[c.id]; save(); }
+}
+// a take that waited for «بفرست» makes room for a new one; what he saved to the phone stays there
+async function letGo(u) {
+  live = null;
+  drop(u);
+  if (u.kept) holdTake(u.take.id, false); else await throwAway(u.card, [u.take]);
+  paint();
+}
+// sure: he has just said «باشه» to the take before it going
+async function record(c, sure) {
+  if (busy || full) return;
+  if (live && live.phase === 'err') live = null;
+  busy = true;
+  try {
+    if (waiting()) {   // moving on to another card sends the take before it; where nothing can be sent, that one makes room
+      const u = live;
+      if (hasInbox()) { send(); toast('ضبطِ قبلی رفت تو صفِ فرستادن.', 3000); }
+      else {
+        if (!u.kept && !(await ask(GOES))) return;
+        if (live !== u || !waiting()) return;
+        await letGo(u);
+      }
+    }
+    if (!live) {   // a take of this card from an earlier visit
+      const old = await unsentOf(c);
+      if (old.length) {
+        if (!sure && !(await ask(GOES))) return;
+        await throwAway(c, old);
+      }
+    }
+  } finally { busy = false; }
+  if (live) { toast('یه ضبط در جریانه.'); return; }
+  const u = live = makeUnit(c, 'mini', 'k-mini');
+  u.phase = 'open';
+  left = null;
+  size(u, true);
+  feed.classList.add('reading');
+  const s0 = node(c), h0 = s0.querySelector('.hook');
+  if (s0.dataset.view) { delete s0.dataset.view; s0.querySelector('[data-a="cap"]').textContent = 'کپشن'; }   // what he reads is the text, not the caption
+  feed.scrollTo({top: Math.max(0, feed.scrollTop + h0.getBoundingClientRect().top - feed.getBoundingClientRect().top - 58), behavior: 'smooth'});   // the first sentence goes right under the page's top line, close to the lens
+  paint();
+  tickOn();
+  const there = await until(() => { const s = st(u); return s && s.script; }, 20000, u);
+  if (u.gone || live !== u) return;
+  if (!there) { fail(u, 'دوربین باز نشد. اینترنت رو چک کن و دوباره بزن.'); return; }
+  dress(u);
+  press(u, 'button[data-a="open"]');
+  const opened = await until(() => shown(u, 'ctl') ? 'ok' : (shown(u, 'gateErr') ? 'err' : ''), 180000, u);
+  if (u.gone || live !== u) return;
+  if (opened !== 'ok') { fail(u, opened === 'err' ? ours(q(u, '#gateErr').textContent) : 'دوربین باز نشد. دوباره بزن.'); return; }
+  press(u, '#recBtn');
+  u.phase = 'count';
+  paint();
+  const going = await until(() => { const s = st(u); return s && s.recording ? 'ok' : (shown(u, 'gateErr') ? 'err' : ''); }, 15000, u);
+  if (u.gone || live !== u || u.phase !== 'count') return;
+  if (going !== 'ok') { fail(u, going === 'err' ? ours(q(u, '#gateErr').textContent) : 'ضبط شروع نشد. دوباره بزن.'); return; }
+  u.phase = 'rec';
+  try { feed.focus({preventScroll: true}); } catch (e) {}   // so that the keyboard scrolls the text and never presses a button
+  paint();
+}
+function fail(u, msg) {
+  drop(u);
+  if (live === u) live = {card: u.card, phase: 'err', err: msg, gone: true};
+  feed.classList.remove('reading');
+  paint();
+  refreshLeft();
+}
+function took(u, t) {
+  u.take = t;
+  u.phase = 'ready';
+  holdTake(t.id, true);
+  mode(u, 'bg');
+  feed.classList.remove('reading');
+  if (state.done[u.card.id] !== 'sent') { state.done[u.card.id] = 'rec'; save(); }
+  paint();
+  refreshLeft();
+}
+function stop() { const u = live; if (u && !u.gone && u.phase === 'rec') press(u, '#recBtn'); }
+function cancel() {
+  const u = live;
+  if (!u) return;
+  const s = st(u);
+  if (s && s.recording) { u.phase = 'rec'; press(u, '#recBtn'); return; }   // it had just started: keep what there is
+  closeLive();
+}
+function closeLive() {
+  const u = live;
+  live = null;
+  drop(u);
+  feed.classList.remove('reading');
+  paint();
+  refreshLeft();
+}
+async function send() {
+  const u = live;
+  if (!waiting()) return;
+  if (!hasInbox()) {
+    press(u, '#sendBtn');   // the camera page says in its own words what is missing
+    await sleep(80);
+    const say = q(u, '#say');
+    u.note = say && !say.hidden && say.textContent ? say.textContent : 'این دستگاه هنوز به درایوت وصل نیست. «ذخیره تو گوشی» رو بزن.';
+    u.noInbox = true;
+    paint();
+    return;
+  }
+  live = null;
+  enqueue(u);
+}
+function keep() {
+  const u = live;
+  if (!waiting()) return;
+  press(u, 'button[data-a="save"]');
+  u.kept = true;
+  u.note = 'تو گوشی ذخیره شد، تو پوشه‌ی دانلودها.';
+  paint();
+}
+function lookAt() {
+  const u = live;
+  if (!waiting() || full) return;
+  full = u;
+  mode(u, 'full');
+  dress(u, 'k-look');
+  bar(true, 'برگشت');
+  paint();
+}
+async function again() {
+  const u = live;
+  if (!waiting() || asking || busy) return;
+  if (!u.kept && !(await ask(GOES))) return;
+  if (live !== u || !waiting()) return;
+  const c = u.card;
+  await letGo(u);
+  record(c, true);
+}
+
+/* on the way to Drive: one take at a time, behind the page; a stop in the middle is picked up where it stopped */
+function enqueue(u) {
+  u.phase = 'queue';
+  u.tries = 0;
+  mode(u, 'bg');
+  dress(u, 'k-mini');
+  jobs.push(u);
+  pump();
+  paint();
+  tickOn();
+}
+// while a take is being recorded, the takes on their way start no new part: the work of preparing a part could hold up the
+// recording page for a moment and leave a gap in its picture, and the sound must never drift from it
+function hush() {
+  const s = full && full.phase === 'full' ? st(full) : null;
+  const w = !!((live && !live.gone && ['count', 'rec', 'wrap'].indexOf(live.phase) >= 0) || (s && s.recording) || (host && host.recording(window)));
+  jobs.forEach(j => { try { j.frame.contentWindow.__camWait = w; } catch (e) {} });
+  if (w !== paused) { paused = w; paintJobs(); }
+}
+function pump() {
+  hush();
+  const u = jobs[0];
+  if (!u || u.phase === 'send') return;
+  u.phase = 'send';
+  u.tries++;
+  u.kick = Date.now();
+  press(u, '#sendBtn');
+  paintJobs();
+}
+function watch() {
+  const u = jobs[0];
+  if (!u || u.phase === 'load') return;
+  const log = sentLog()[u.take.id], s = st(u);
+  if (log && log.done) {
+    jobs.shift();
+    drop(u);
+    holdTake(u.take.id, false);
+    state.done[u.card.id] = 'sent';
+    save();
+    toast(title(u.card) + ' رسید ✓ رفت تو درایوت. حالا تو چت بگو done.', 7000);
+    pump();
+    paint();
+    refreshLeft();
+    return;
+  }
+  if (s && s.sending) { u.kick = Date.now(); paintJobs(); return; }
+  const idle = Date.now() - u.kick;
+  if (u.phase === 'send' && idle > 3000) {   // it stopped before the end
+    u.phase = s && u.tries < 4 ? 'wait' : 'stuck';
+    u.kick = Date.now();
+    paintJobs();
+  } else if (u.phase === 'wait' && idle > AGAIN_MS) pump();
+  else if (u.phase === 'stuck' && idle > 60000) pump();   // and after that, once a minute, for as long as the page is open
+}
+function retryJob() { const u = jobs[0]; if (u && u.phase === 'stuck') { u.tries = 0; u.phase = 'wait'; pump(); tickOn(); } }
+window.addEventListener('online', retryJob);
+
+/* a take from an earlier visit that never fully went (the page was closed, the internet dropped): offered again at the foot of the page */
+async function refreshLeft() {
+  const all = await takesInDb();
+  const log = sentLog();
+  const ids = all.filter(t => !t.saved || (log[t.id] && !log[t.id].done)).map(t => t.id);
+  const h = store.get(HOLD, []);
+  if (Array.isArray(h)) store.set(HOLD, h.filter(id => ids.indexOf(id) >= 0));
+  let found = null;
+  if (!making() && !full) {
+    const mine = jobs.concat(live ? [live] : []).filter(u => u && u.take).map(u => u.take.id);
+    for (const t of all) {
+      const l = log[t.id], half = !!(l && !l.done && Array.isArray(l.got) && l.got.length);
+      if (mine.indexOf(t.id) >= 0 || !t.done || !(half || !t.saved)) continue;
+      const c = cardOf(t.name);
+      if (c) { found = {take: t, card: c}; break; }
+    }
+  }
+  left = found;
+  paint();
+}
+async function resume() {
+  if (!left || full || busy) return;
+  if (!hasInbox()) { toast('این دستگاه هنوز به درایوت وصل نیست. از «دوربین» بالای صفحه بازش کن و «ذخیره تو گوشی» رو بزن.', 6000); return; }
+  const t = left.take, c = left.card;
+  const u = makeUnit(c, 'bg', 'k-mini');
+  u.phase = 'load';
+  u.take = {id: t.id, name: t.name, secs: t.secs || 0, size: 0};
+  left = null;
+  jobs.push(u);
+  holdTake(t.id, true);
+  paint();
+  tickOn();
+  const there = await until(() => { const s = st(u); return s && s.script; }, 20000, u);
+  let tk = null;
+  if (there) {
+    if (window.__videoPart) try { u.frame.contentWindow.__cam.setPart(window.__videoPart); } catch (e) {}   // tests only: smaller parts for a short take
+    try { u.frame.contentWindow.__cam.show(t.id); } catch (e) { if (shown(u, 'restore')) press(u, 'button[data-a="restore"]'); }
+    tk = await until(() => { const s = st(u); return s && s.take && s.take.id === t.id ? s.take : null; }, 60000, u);
+  }
+  if (u.gone) return;
+  if (!tk) {
+    jobs.splice(jobs.indexOf(u), 1);
+    drop(u);
+    toast('اون ضبط باز نشد. از «دوربین» بالای صفحه بازش کن.', 5200);
+    pump();
+    paint();
+    refreshLeft();
+    return;
+  }
+  u.take = tk;
+  u.phase = 'queue';
+  if (jobs[0] === u) pump();
+  paint();
+}
+async function forget() {
+  const l = left;
+  if (!l || asking || !(await ask(GOES)) || !left || left.take.id !== l.take.id) return;
+  left = null;
+  paint();
+  await throwAway(l.card, [l.take]);
+  refreshLeft();
+}
+
+/* the camera's own page, full size: for choosing the camera and the frame */
+function openFull(c) {
+  if (full || busy) return;
+  if (making()) { toast('یه ضبط در جریانه.'); return; }
+  if (!waiting()) live = null;   // a take that waits for «بفرست» goes on waiting while he looks at the camera
+  const u = full = makeUnit(c, 'full', 'k-full');
+  u.phase = 'full';
+  left = null;
+  bar(true, 'برگشت به متن‌ها');
+  paint();
+  // open its camera for him
+  until(() => { const s = st(u); return s && s.script; }, 8000, u).then(ok => {
+    if (!ok) return;
+    setTimeout(() => { if (!u.gone && shown(u, 'gate')) press(u, 'button[data-a="open"]'); }, 350);
+  });
+}
+function closeFull() {
+  const u = full;
+  if (!u) return true;
+  if (u.phase !== 'full') {   // it was a look at a recorded take
+    try { q(u, '#take').pause(); } catch (e) {}
+    full = null;
+    mode(u, 'bg');
+    dress(u, 'k-mini');
+    bar(false);
+    paint();
+    return true;
+  }
+  const s = st(u);
+  if (s && s.recording && Date.now() - armed > 4000) {
+    armed = Date.now();
+    note('وسطِ ضبطی. برای بستن یه بار دیگه بزن.');
+    return false;
+  }
+  full = null;
+  bar(false);
+  const t = s && s.take;
+  if (t && !s.recording) {
+    const c = cardOf(t.name) || u.card, log = sentLog()[t.id];
+    u.card = c;
+    u.take = t;
+    if (log && log.done) { state.done[c.id] = 'sent'; save(); drop(u); }
+    else {
+      if (state.done[c.id] !== 'sent') { state.done[c.id] = 'rec'; save(); }
+      holdTake(t.id, true);
+      try { q(u, '#take').pause(); } catch (e) {}
+      mode(u, 'bg');
+      dress(u, 'k-mini');
+      if (s.sending) { u.phase = 'send'; u.tries = 1; u.kick = Date.now(); jobs.push(u); tickOn(); }   // it goes on sending behind the page
+      else {   // recorded there and not sent yet: it waits at the foot of the page; one that waited before it stays in the browser and is offered again later
+        if (waiting()) { const o = live; live = null; drop(o); }
+        u.phase = 'ready';
+        live = u;
+      }
+    }
+  } else drop(u);
+  paint();
+  refreshLeft();
+  return true;
+}
+
+/* what is on the page: the dock's three rows, and each card's own line and button */
+function paintLive() {
+  const u = live, row = $('dLive');
+  if (!u || full === u) { row.hidden = true; liveKey = ''; return; }
+  row.hidden = false;
+  const key = [u.phase, u.noInbox ? 1 : 0, u.kept ? 1 : 0].join();
+  if (key !== liveKey) {
+    liveKey = key;
+    const box = $('dBtns');
+    box.textContent = '';
+    const add = (cls, d, text) => { const b = el('button', 'dbtn' + (cls ? ' ' + cls : ''), text); b.type = 'button'; b.dataset.d = d; box.append(b); };
+    if (u.phase === 'open' || u.phase === 'count') add('', 'cancel', 'لغو');
+    else if (u.phase === 'rec') add('stop', 'stop', 'تموم');
+    else if (u.phase === 'ready') {
+      if (u.kept) add('ok', 'close', 'باشه');
+      else if (u.noInbox) add('ok', 'save', 'ذخیره تو گوشی');
+      else add('ok', 'send', 'بفرست برای ادیت');
+      add('', 'look', 'ببینمش');
+      add('', 'again', 'دوباره');
+    } else if (u.phase === 'err') {
+      add('ok', 'retry', 'دوباره');
+      add('', 'fullcam', 'صفحه‌ی دوربین');
+      add('', 'close', 'بستن');
+    }
+  }
+  $('dDot').hidden = u.phase !== 'rec';
+  const t = u.phase === 'rec' ? (u.clock || fa('0:00')) : (u.phase === 'count' ? (u.n || '') : '');
+  $('dTime').hidden = !t;
+  setText($('dTime'), t);
+  let say = '';
+  if (u.phase === 'open') say = 'دوربین داره باز می‌شه… اگه مرورگر اجازه خواست، قبول کن.';
+  else if (u.phase === 'count') say = 'آماده باش؛ الان ضبط شروع می‌شه.';
+  else if (u.phase === 'rec') say = 'داره ضبط می‌کنه. متن رو از رو همین کارت بخون.';
+  else if (u.phase === 'wrap') say = 'یه لحظه…';
+  else if (u.phase === 'ready') say = u.note || ('ضبط شد · ' + clock(u.take.secs) + ' · ' + mb(u.take.size) + (u.hid ? '. وقتی از این صفحه رفتی، ضبط خودش تموم شد که صدا و تصویرش از هم جدا نشن.' : ''));
+  else if (u.phase === 'err') say = u.err;
+  setText($('dSay'), say);
+}
+function paintLeft() {
+  const row = $('dLeft');
+  if (!left || full) { row.hidden = true; return; }
+  row.hidden = false;
+  const t = left.take, log = sentLog()[t.id], n = log && Array.isArray(log.got) ? log.got.length : 0;
+  setText($('lSay'), 'ضبطِ قبلیِ ' + title(left.card) + (t.secs ? ' (' + clock(t.secs) + ')' : '') + (n ? ' نصفه رفته: ' + fa(n) + ' از ' + fa(log.parts) + ' تیکه رسیده.' : ' هنوز فرستاده نشده.'));
+  setText($('lGo'), n ? 'ادامه‌ی فرستادن' : 'بفرستش');
+}
+function paintJobs() {
+  const row = $('dJobs');
+  row.hidden = !jobs.length;
+  if (!jobs.length) { jobKey = ''; return; }
+  const u = jobs[0], log = sentLog()[u.take.id], n = log && Array.isArray(log.got) ? log.got.length : 0;
+  let how = 'تو راهه';
+  if (u.phase === 'load') how = 'دارم بازش می‌کنم';
+  else if (u.phase === 'wait') how = 'وایساد؛ چند ثانیه‌ی دیگه خودش دوباره امتحان می‌کنه';
+  else if (u.phase === 'stuck') how = 'نرفت. اینترنت رو چک کن؛ هر یه دقیقه خودش دوباره امتحان می‌کنه، یا «دوباره بفرست» رو بزن';
+  else if (paused) how = (log && log.parts > 1 ? fa(n) + ' از ' + fa(log.parts) + ' تیکه رسیده؛ ' : '') + 'تا ضبط تموم نشه صبر می‌کنه که صدا و تصویرِ ضبط سینک بمونه';
+  else if (log && log.parts > 1) how = fa(n) + ' از ' + fa(log.parts) + ' تیکه رسیده';
+  const more = jobs.length > 1 ? fa(jobs.length) + ' تا ضبط تو راهِ درایوتن. اول ' + title(u.card) + ' می‌ره: ' : title(u.card) + ' داره می‌ره تو درایوت: ';
+  setText($('jSay'), more + how + (u.phase === 'stuck' ? '.' : '. تا کامل نرسیده این صفحه رو نبند.'));
+  $('jGo').hidden = u.phase !== 'stuck';
+  const key = jobs.map(j => j.card.id + j.phase).join();
+  if (key !== jobKey) { jobKey = key; CARDS.forEach(mark); fitDock(); }
+}
+function mark(c) {
+  paintDone(c);
+  if (jobs.some(j => j.card === c)) { const d = node(c).querySelector('.done'); d.hidden = false; setText(d, 'ضبط شد · داره می‌ره تو درایوت'); }
+}
+function paintGo(c) {
+  const b = node(c).querySelector('[data-a="rec"]'), u = live && !live.gone && live.card === c ? live : null;
+  const on = !!(u && u.phase === 'rec');
+  setText(b.querySelector('span'), on ? 'تموم' : (u && (u.phase === 'open' || u.phase === 'count') ? 'لغو' : 'ضبط کن'));
+  b.classList.toggle('on', on);
+}
+function paint() {
+  paintLive();
+  paintLeft();
+  jobKey = '';
+  paintJobs();
+  CARDS.forEach(c => { mark(c); paintGo(c); });
+  fitDock();
+  if (holding()) guard(); else unguard();
+}
+function fitDock() {
+  const on = !$('dLive').hidden || !$('dLeft').hidden || !$('dJobs').hidden;
+  $('dock').hidden = !on;
+  document.body.classList.toggle('docked', on);
+  const h = (on ? $('dock').offsetHeight : 0) + 'px';
+  if (fitDock.h !== h) { fitDock.h = h; document.documentElement.style.setProperty('--dock', h); }
+}
+
+/* four times a second while something is going on: the clock, the 3-2-1, the end of a take, the takes on their way */
+function tickOn() { if (!timer) timer = setInterval(tick, 250); }
+function tick() {
+  const u = live;
+  if (u && !u.gone) {
+    const s = st(u);
+    if (s) {
+      if (u.phase === 'count') { const n = q(u, '#count'); u.n = n && !n.hidden ? n.textContent : ''; }
+      if (u.phase === 'rec') {
+        const k = q(u, '#clock');
+        if (k) u.clock = k.textContent;
+        if (!s.recording) { u.phase = 'wrap'; u.t1 = Date.now(); paint(); }   // he pressed «تموم», or the camera went away
+      }
+      if (u.phase === 'wrap') {
+        if (s.take) took(u, s.take);
+        else if (Date.now() - u.t1 > 20000) fail(u, 'این ضبط ذخیره نشد. دوباره بگیرش.');
+      }
+      if (u.phase === 'open' || u.phase === 'count' || u.phase === 'rec') size(u, u.phase !== 'rec');
+    }
+    paintLive();
+    fitDock();
+  }
+  hush();
+  watch();
+  if (!jobs.length && !making()) { clearInterval(timer); timer = 0; }
+}
+
+$('dock').addEventListener('click', e => {
+  const b = e.target.closest('button[data-d]');
+  if (!b) return;
+  const a = b.dataset.d, u = live;
+  if (a === 'resume') { resume(); return; }
+  if (a === 'forget') { forget(); return; }
+  if (a === 'retryjob') { retryJob(); return; }
+  if (!u) return;
+  if (a === 'cancel') cancel();
+  else if (a === 'stop') stop();
+  else if (a === 'send') send();
+  else if (a === 'save') keep();
+  else if (a === 'look') lookAt();
+  else if (a === 'again') again();
+  else if (a === 'close') closeLive();
+  else if (a === 'retry') { const c = u.card; live = null; record(c); }
+  else if (a === 'fullcam') { const c = u.card; live = null; paint(); openFull(c); }
+});
+$('camFull').addEventListener('click', () => { const c = byId(state.at) || CARDS[0]; if (c) openFull(c); });
+$('camBack').addEventListener('click', () => closeFull());
+
+/* the phone's back button closes what fills the page, and does not walk out in the middle of a take or of a sending */
+function guard() { if (host || pushed) return; try { history.pushState({k: 1}, ''); pushed = true; } catch (e) {} }
+function unguard() {
+  if (host || !pushed || holding()) return;
+  pushed = false;
+  if (!history.state || history.state.k !== 1) return;
+  unwinding = true;
+  try { history.back(); } catch (e) { unwinding = false; }
+}
+window.addEventListener('popstate', () => {
+  if (host) return;
+  if (unwinding) { unwinding = false; if (holding()) guard(); return; }
+  pushed = false;
+  if (asking) { asking(false); if (holding()) guard(); return; }
+  if (full) { closeFull(); if (holding()) guard(); return; }
+  if (!holding()) return;
+  guard();
+  toast(making() ? 'وسطِ ضبطی. اول «تموم» رو بزن.' : (waiting() ? 'این ضبط هنوز نرفته. «بفرست برای ادیت» رو بزن.' : 'یه ضبط هنوز داره می‌ره. اگه از این صفحه بری، نصفه می‌مونه.'), 4600);
+});
+/* for the one app: what is going on here, what its back button does here (dry: only says whether there is anything), and a second tap on this part's own button */
+window.__appState = () => {
+  const s = full && full.phase === 'full' ? st(full) : null;
+  if (making() || (s && s.recording)) return 'rec';
+  if (jobs.length || (s && s.sending)) return 'send';
+  return waiting() || left ? 'wait' : '';
+};
+window.__appBack = dry => {
+  if (asking) { if (!dry) asking(false); return true; }
+  if (editing) { if (!dry) edit(null); return true; }
+  if (!full && !holding()) return false;
+  if (dry) return true;
+  if (full) closeFull();
+  else toast(making() ? 'وسطِ ضبطی. اول «تموم» رو بزن.' : (waiting() ? 'این ضبط هنوز نرفته. «بفرست برای ادیت» رو بزن.' : 'یه ضبط هنوز داره می‌ره. اگه الان ببندیش، نصفه می‌مونه.'), 4600);
+  return true;
+};
+window.__appHome = () => { if (!full && !making()) feed.scrollTo({top: 0, behavior: 'smooth'}); };
+window.addEventListener('beforeunload', e => {
+  const s = full && full.phase === 'full' ? st(full) : null;
+  if (making() || waiting() || jobs.length || (s && (s.recording || s.sending))) { e.preventDefault(); e.returnValue = ''; }
+});
+window.addEventListener('resize', () => { if (live && !live.gone) live.tw = 0; fitDock(); });
+document.addEventListener('visibilitychange', () => {
+  if (!document.hidden || !live || live.gone) return;
+  if (live.phase === 'rec') { live.hid = true; stop(); }
+  else if (live.phase === 'open' || live.phase === 'count') cancel();
+});
+
+/* a tab left open for hours shows old texts: when he comes back to it and nothing is going on, load the page again if the site has changed since */
+let asked = 0;
+async function freshen() {
+  const idle = () => !holding() && !busy;
+  if (!idle() || Date.now() - asked < 60000) return;
+  asked = Date.now();
+  try {
+    if (Date.now() - (Number(sessionStorage.getItem('tapagh.sher.fresh')) || 0) < 600000) return;
+    const r = await fetch(location.pathname, {method: 'HEAD', cache: 'no-store'});
+    const theirs = Date.parse(r.headers.get('last-modified') || ''), mine = Date.parse(document.lastModified);
+    if (!r.ok || !theirs || !mine || theirs - mine < 5000 || !idle()) return;
+    sessionStorage.setItem('tapagh.sher.fresh', String(Date.now()));
+    location.reload();
+  } catch (e) {}
+}
+document.addEventListener('visibilitychange', () => { if (!document.hidden) freshen(); });
+window.addEventListener('focus', freshen);
+
+refreshLeft();
+})();
+</script>
+</body>
+</html>

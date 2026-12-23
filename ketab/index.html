@@ -3039,6 +3039,9 @@ const AGAIN_MS = 12000;   // a sending that stopped is started again after this 
 // what the camera page shows of itself in the small frame (k-mini: only the picture and the 3-2-1) and in a look at a take (k-look: only the player)
 const DRESS = 'html.k-mini .pr,html.k-mini .ctl,html.k-mini .gate,html.k-mini .after,html.k-mini .sheet,html.k-mini .toast{display:none!important}html.k-mini .frame{border-radius:0!important}html.k-look .after,html.k-look .toast{display:none!important}html.k-look #take{height:100%!important}';
 
+// open inside the one app (app/): that page owns the phone's back button, and says when another part of it is recording
+const host = (() => { try { return (parent !== window && parent.__app) || null; } catch (e) { return null; } })();
+
 let live = null;      // the take being made now: camera opening, 3-2-1, recording, or recorded and waiting for «بفرست»
 let jobs = [];        // takes on their way to Drive, one at a time, in the order he sent them
 let full = null;      // the frame that fills the page now: a look at a take, or the camera's own page
@@ -3304,7 +3307,7 @@ function enqueue(u) {
 // recording page for a moment and leave a gap in its picture, and the sound must never drift from it
 function hush() {
   const s = full && full.phase === 'full' ? st(full) : null;
-  const w = !!((live && !live.gone && ['count', 'rec', 'wrap'].indexOf(live.phase) >= 0) || (s && s.recording));
+  const w = !!((live && !live.gone && ['count', 'rec', 'wrap'].indexOf(live.phase) >= 0) || (s && s.recording) || (host && host.recording(window)));
   jobs.forEach(j => { try { j.frame.contentWindow.__camWait = w; } catch (e) {} });
   if (w !== paused) { paused = w; paintJobs(); }
 }
@@ -3619,15 +3622,16 @@ $('camFull').addEventListener('click', () => openFull(byId(state.at) || CARDS[0]
 $('camBack').addEventListener('click', () => closeFull());
 
 /* the phone's back button closes what fills the page, and does not walk out in the middle of a take or of a sending */
-function guard() { if (pushed) return; try { history.pushState({k: 1}, ''); pushed = true; } catch (e) {} }
+function guard() { if (host || pushed) return; try { history.pushState({k: 1}, ''); pushed = true; } catch (e) {} }
 function unguard() {
-  if (!pushed || holding()) return;
+  if (host || !pushed || holding()) return;
   pushed = false;
   if (!history.state || history.state.k !== 1) return;
   unwinding = true;
   try { history.back(); } catch (e) { unwinding = false; }
 }
 window.addEventListener('popstate', () => {
+  if (host) return;
   if (unwinding) { unwinding = false; if (holding()) guard(); return; }
   pushed = false;
   if (full) { closeFull(); if (holding()) guard(); return; }
@@ -3635,6 +3639,21 @@ window.addEventListener('popstate', () => {
   guard();
   toast(making() ? 'وسطِ ضبطی. اول «تموم» رو بزن.' : (waiting() ? 'این ضبط هنوز نرفته. «بفرست برای ادیت» رو بزن.' : 'یه ضبط هنوز داره می‌ره. اگه از این صفحه بری، نصفه می‌مونه.'), 4600);
 });
+/* for the one app: what is going on here, what its back button does here (dry: only says whether there is anything), and a second tap on this part's own button */
+window.__appState = () => {
+  const s = full && full.phase === 'full' ? st(full) : null;
+  if (making() || (s && s.recording)) return 'rec';
+  if (jobs.length || (s && s.sending)) return 'send';
+  return waiting() || left ? 'wait' : '';
+};
+window.__appBack = dry => {
+  if (!full && !holding()) return false;
+  if (dry) return true;
+  if (full) closeFull();
+  else toast(making() ? 'وسطِ ضبطی. اول «تموم» رو بزن.' : (waiting() ? 'این ضبط هنوز نرفته. «بفرست برای ادیت» رو بزن.' : 'یه ضبط هنوز داره می‌ره. اگه الان ببندیش، نصفه می‌مونه.'), 4600);
+  return true;
+};
+window.__appHome = () => { if (!full && !making()) feed.scrollTo({top: 0, behavior: 'smooth'}); };
 window.addEventListener('beforeunload', e => {
   const s = full && full.phase === 'full' ? st(full) : null;
   if (making() || waiting() || jobs.length || (s && (s.recording || s.sending))) { e.preventDefault(); e.returnValue = ''; }

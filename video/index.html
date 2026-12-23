@@ -488,7 +488,7 @@ where();
    Every take gets its own copy of that page in a frame and this page presses its buttons, so the card and its text stay where they are:
    the frame is small beside the dock while it records, hidden while it waits or sends, and fills the page only for a look at the take
    or for the camera's own settings. Takes go to Drive one after another behind the page. */
-const CAM = '../cam/?v=20261223';
+const CAM = '../cam/?v=20261224b';
 const HOLD = 'tapagh.cam.hold';   // takes the camera page must not clear out of the browser yet, because they have not reached Drive
 const INBOX_RE = /^https:\/\/script\.google\.com\/macros\/s\/[A-Za-z0-9_-]{20,}\/exec$/;
 const hasInbox = () => { const u = store.get('tapagh.inbox', ''); return typeof u === 'string' && INBOX_RE.test(u); };
@@ -500,6 +500,9 @@ const title = c => '«' + ((c.v && c.v.name) || c.en) + '»';
 const AGAIN_MS = 12000;   // a sending that stopped is started again after this long, three times, then it waits for him or for the internet
 // what the camera page shows of itself in the small frame (k-mini: only the picture and the 3-2-1) and in a look at a take (k-look: only the player)
 const DRESS = 'html.k-mini .pr,html.k-mini .ctl,html.k-mini .gate,html.k-mini .after,html.k-mini .sheet,html.k-mini .toast{display:none!important}html.k-mini .frame{border-radius:0!important}html.k-look .after,html.k-look .toast{display:none!important}html.k-look #take{height:100%!important}';
+
+// open inside the one app (app/): that page owns the phone's back button, and says when another part of it is recording
+const host = (() => { try { return (parent !== window && parent.__app) || null; } catch (e) { return null; } })();
 
 let live = null;      // the take being made now: camera opening, 3-2-1, recording, or recorded and waiting for «بفرست»
 let jobs = [];        // takes on their way to Drive, one at a time, in the order he sent them
@@ -574,14 +577,15 @@ function until(fn, ms, u) {
     }, 100);
   });
 }
-// the small picture of himself, in the shape of what is being recorded: larger while he gets ready, smaller while he reads;
-// on a wide screen it sits in the empty margin beside the text
+// the picture of himself, upright like the reel it is recorded as: large while he gets ready, so that he can see how he sits in the frame, and
+// smaller while he reads. On a wide screen it stands in the empty margin beside the text and has room to stay large
 function size(u, big) {
-  let w = 0, h = 0;
-  try { const d = doc(u), v = d.getElementById('cam'), cv = d.getElementById('cv'); if (v.videoWidth) { w = cv.width; h = cv.height; } } catch (e) {}
-  if (!w || !h) { const tall = innerHeight > innerWidth; w = tall ? 9 : 16; h = tall ? 16 : 9; }
-  const L = big ? Math.round(Math.min(220, innerHeight * 0.28)) : (innerWidth >= 1000 ? 160 : 104);
-  const tw = w >= h ? L : Math.round(L * w / h), th = w >= h ? Math.round(L * h / w) : L;
+  let on = false;
+  try { on = doc(u).getElementById('cam').videoWidth > 0; } catch (e) {}
+  const margin = innerWidth / 2 - 336 - 24, wide = margin >= 100;   // beside the 640px column
+  let th = !on ? 220 : big ? Math.min(innerHeight * 0.5, 460) : wide ? Math.min(innerHeight * 0.42, 380) : Math.min(innerHeight * 0.2, 170);
+  th = Math.round(Math.min(th, (wide ? margin : innerWidth * 0.55) * 16 / 9));
+  const tw = Math.round(th * 9 / 16);
   if (u.tw === tw && u.th === th) return;
   u.tw = tw; u.th = th;
   u.box.style.setProperty('--tw', tw + 'px');
@@ -767,7 +771,7 @@ function enqueue(u) {
 // recording page for a moment and leave a gap in its picture, and the sound must never drift from it
 function hush() {
   const s = full && full.phase === 'full' ? st(full) : null;
-  const w = !!((live && !live.gone && ['count', 'rec', 'wrap'].indexOf(live.phase) >= 0) || (s && s.recording));
+  const w = !!((live && !live.gone && ['count', 'rec', 'wrap'].indexOf(live.phase) >= 0) || (s && s.recording) || (host && host.recording(window)));
   jobs.forEach(j => { try { j.frame.contentWindow.__camWait = w; } catch (e) {} });
   if (w !== paused) { paused = w; paintJobs(); }
 }
@@ -1082,15 +1086,16 @@ $('camFull').addEventListener('click', () => { const c = byId(state.at) || CARDS
 $('camBack').addEventListener('click', () => closeFull());
 
 /* the phone's back button closes what fills the page, and does not walk out in the middle of a take or of a sending */
-function guard() { if (pushed) return; try { history.pushState({k: 1}, ''); pushed = true; } catch (e) {} }
+function guard() { if (host || pushed) return; try { history.pushState({k: 1}, ''); pushed = true; } catch (e) {} }
 function unguard() {
-  if (!pushed || holding()) return;
+  if (host || !pushed || holding()) return;
   pushed = false;
   if (!history.state || history.state.k !== 1) return;
   unwinding = true;
   try { history.back(); } catch (e) { unwinding = false; }
 }
 window.addEventListener('popstate', () => {
+  if (host) return;
   if (unwinding) { unwinding = false; if (holding()) guard(); return; }
   pushed = false;
   if (full) { closeFull(); if (holding()) guard(); return; }
@@ -1098,6 +1103,21 @@ window.addEventListener('popstate', () => {
   guard();
   toast(making() ? 'وسطِ ضبطی. اول «تموم» رو بزن.' : (waiting() ? 'این ضبط هنوز نرفته. «بفرست برای ادیت» رو بزن.' : 'یه ضبط هنوز داره می‌ره. اگه از این صفحه بری، نصفه می‌مونه.'), 4600);
 });
+/* for the one app: what is going on here, what its back button does here (dry: only says whether there is anything), and a second tap on this part's own button */
+window.__appState = () => {
+  const s = full && full.phase === 'full' ? st(full) : null;
+  if (making() || (s && s.recording)) return 'rec';
+  if (jobs.length || (s && s.sending)) return 'send';
+  return waiting() || left ? 'wait' : '';
+};
+window.__appBack = dry => {
+  if (!full && !holding()) return false;
+  if (dry) return true;
+  if (full) closeFull();
+  else toast(making() ? 'وسطِ ضبطی. اول «تموم» رو بزن.' : (waiting() ? 'این ضبط هنوز نرفته. «بفرست برای ادیت» رو بزن.' : 'یه ضبط هنوز داره می‌ره. اگه الان ببندیش، نصفه می‌مونه.'), 4600);
+  return true;
+};
+window.__appHome = () => { if (!full && !making()) feed.scrollTo({top: 0, behavior: 'smooth'}); };
 window.addEventListener('beforeunload', e => {
   const s = full && full.phase === 'full' ? st(full) : null;
   if (making() || waiting() || jobs.length || (s && (s.recording || s.sending))) { e.preventDefault(); e.returnValue = ''; }

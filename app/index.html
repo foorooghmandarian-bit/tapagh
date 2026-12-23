@@ -1,0 +1,246 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0d0f13">
+<meta name="format-detection" content="telephone=no">
+<meta name="robots" content="noindex">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="فروغمند">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<title>فروغمند</title>
+<meta name="description" content="ویدیو، کتاب، دونفره و پادکست، همه تو یه اپ.">
+<link rel="manifest" href="app.webmanifest">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;600;800;900&display=swap">
+<style>
+/* IDEA    one app for everything he reads and records: four parts, one row of buttons at the foot, each part exactly the page he already knows
+   COLOUR  near-black frame; every part has its own colour, the same four as on the app's icon
+   LAYOUT  a part fills everything above the row; a part that was opened stays alive behind the others, so a take on its way to Drive keeps going */
+:root{color-scheme:dark;--bg:#0d0f13;--bar:60px;--sat:env(safe-area-inset-top,0px);--sab:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{height:100%;margin:0;overflow:hidden;overscroll-behavior:none;background:var(--bg)}
+body{color:#fff;font:15px/1.8 Vazirmatn,Tahoma,"Segoe UI",system-ui,sans-serif;-webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent;-webkit-text-size-adjust:100%}
+button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation;-webkit-appearance:none;appearance:none}
+.parts{position:fixed;top:var(--sat);left:env(safe-area-inset-left,0px);right:env(safe-area-inset-right,0px);bottom:calc(var(--bar) + var(--sab))}
+.parts iframe{position:absolute;inset:0;width:100%;height:100%;border:0;visibility:hidden;color-scheme:normal}
+.parts iframe.on{visibility:visible}
+.hold{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;gap:14px;padding:24px;text-align:center}
+.hold p{margin:0;max-width:22em;color:#c3c8d1}
+.hold button{min-height:46px;padding:0 22px;border-radius:99px;border:0;background:#fff;color:var(--bg);font-weight:800}
+.nav{position:fixed;inset-inline:0;bottom:0;height:calc(var(--bar) + var(--sab));padding:0 max(6px,env(safe-area-inset-right,0px)) var(--sab) max(6px,env(safe-area-inset-left,0px));background:var(--bg);border-top:1px solid #262b35;display:flex;justify-content:center;-webkit-user-select:none;user-select:none}
+.nav button{position:relative;flex:1 1 0;max-width:150px;display:grid;justify-items:center;align-content:center;gap:1px;padding:0;border:0;background:none;color:#a3aab6;font-size:12.5px;line-height:1.6;font-weight:600}
+.nav .ic{width:54px;height:28px;border-radius:99px;display:grid;place-items:center;transition:background .15s ease}
+.nav svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.nav [aria-current]{color:#fff;font-weight:800}
+.nav [aria-current] .ic{background:var(--a);color:var(--i,#fff)}
+.nav button:focus-visible{outline:3px solid #fff;outline-offset:-4px;border-radius:14px}
+.nav.busy button:not([aria-current]){opacity:.35}
+/* what is going on in a part: red = recording, a turning white ring = on its way to Drive, amber = a take that has not been sent */
+.dot{position:absolute;top:7px;left:calc(50% + 15px);width:13px;height:13px;border-radius:50%;border:2.5px solid var(--bg);background:#ffb020}
+.dot.rec{border-color:#fff;background:#ff2d35;animation:blink 1s steps(2) infinite}
+.dot.send{border-color:#fff;border-top-color:transparent;background:var(--bg);animation:turn .9s linear infinite}
+@keyframes blink{50%{opacity:.25}}
+@keyframes turn{to{transform:rotate(1turn)}}
+.toast{position:fixed;inset-inline:0;top:calc(var(--sat) + 16px);z-index:9;margin:0 auto;width:max-content;max-width:88vw;padding:8px 16px;border-radius:14px;background:var(--bg);border:1px solid rgba(255,255,255,.28);box-shadow:0 6px 22px rgba(0,0,0,.45);font-size:14px;line-height:1.7;font-weight:600;text-align:center;opacity:0;transform:translateY(-8px);transition:opacity .2s ease,transform .2s ease;pointer-events:none}
+.toast.on{opacity:1;transform:none}
+@media (max-height:430px){:root{--bar:46px}.nav button{grid-auto-flow:column;justify-content:center;align-items:center;gap:8px}.nav .ic{width:44px}.dot{top:6px;left:calc(50% + 34px)}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main class="parts" id="parts"><div class="hold"><p id="msg" role="status">دارم بازش می‌کنم…</p><button type="button" id="retry" hidden>دوباره</button></div></main>
+<nav class="nav" id="nav" aria-label="بخش‌های اپ">
+<button type="button" data-p="video" style="--a:#c8402f"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4.5" width="18" height="15" rx="4"/><path d="M10 8.8v6.4l5.2-3.2z" fill="currentColor"/></svg></span><span>ویدیو</span><i class="dot" hidden></i></button>
+<button type="button" data-p="ketab" style="--a:#2f6aa8"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6.6C9.9 5 7 4.5 3.2 4.8v13c3.8-.3 6.7.2 8.8 1.8 2.1-1.6 5-2.1 8.8-1.8v-13C17 4.5 14.1 5 12 6.6zM12 6.6v13"/></svg></span><span>کتاب</span><i class="dot" hidden></i></button>
+<button type="button" data-p="duo" style="--a:#ffd02e;--i:#1d1a24"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="7.6" cy="8" r="3.3"/><circle cx="16.4" cy="8" r="3.3"/><path d="M1.8 19c.3-3.4 2.5-5.2 5.8-5.2 1.9 0 3.4.6 4.4 1.7 1-1.1 2.5-1.7 4.4-1.7 3.3 0 5.5 1.8 5.8 5.2"/></svg></span><span>دونفره</span><i class="dot" hidden></i></button>
+<button type="button" data-p="pod" style="--a:#17887f"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="2.8" width="6" height="11.2" rx="3"/><path d="M5.2 11.2a6.8 6.8 0 0 0 13.6 0M12 18v3.2"/></svg></span><span>پادکست</span><i class="dot" hidden></i></button>
+</nav>
+<p class="toast" id="toast" role="status" aria-live="polite"></p>
+<script>
+(() => {
+'use strict';
+const $ = id => document.getElementById(id);
+const store = {
+  get(k, d) { try { const v = localStorage.getItem(k); return v === null ? d : JSON.parse(v); } catch (e) { return d; } },
+  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+};
+/* the parts are the site's own pages, each in a frame of its own, opened the first time he goes to it and kept from then on.
+   k = its name (also in the address: app/#duo), n = what it is called, src = its page, pre = how its camera takes are named */
+const PARTS = [
+  {k: 'video', n: 'ویدیو', src: '../video/', pre: 'vid-'},
+  {k: 'ketab', n: 'کتاب', src: '../ketab/', pre: 'ketab-'},
+  {k: 'duo', n: 'دونفره', src: '../duo/', pre: 'duo-'},
+  {k: 'pod', n: 'پادکست', src: '../'}
+];
+const AT = 'tapagh.app.at';
+const part = k => PARTS.find(p => p.k === k);
+PARTS.forEach(p => { p.b = document.querySelector('[data-p="' + p.k + '"]'); p.f = null; p.left = false; p.st = ''; });
+let cur = null, unwinding = 0;
+
+let tt = 0;
+function toast(msg, ms) {
+  const t = $('toast');
+  t.textContent = msg;
+  t.classList.add('on');
+  clearTimeout(tt);
+  tt = setTimeout(() => t.classList.remove('on'), ms || 3000);
+}
+
+const win = p => { try { return p.f && p.f.contentDocument ? p.f.contentWindow : null; } catch (e) { return null; } };
+/* what a part is doing now: rec (recording), send (a take is on its way), wait (a take that has not been sent), or nothing */
+function doing(p) {
+  const w = win(p);
+  try {
+    if (!w) return p.left ? 'wait' : '';
+    if (p.k === 'pod') {   // the podcast recorder says what it is doing on its own page
+      const s = w.document.body && w.document.body.dataset.state;
+      return s === 'recording' || s === 'preroll' ? 'rec' : (w.document.getElementById('btnSend') || {}).disabled ? 'send' : '';
+    }
+    return w.__appState ? w.__appState() : '';
+  } catch (e) { return ''; }
+}
+// the pages ask this before anything heavy (a part of a take to Drive), so that it never disturbs a recording in another part
+window.__app = {recording: w => PARTS.some(p => p.f && p.f.contentWindow !== w && doing(p) === 'rec')};
+
+function load(p) {
+  const f = document.createElement('iframe');
+  f.title = p.n;
+  f.setAttribute('allow', 'camera; microphone; autoplay; fullscreen; screen-wake-lock; clipboard-read; clipboard-write');
+  f.addEventListener('load', () => {
+    if (win(p)) { p.left = false; if (cur === p) { seen(p); focus(p); } paint(); return; }
+    f.remove();   // the browser could not get the page
+    p.f = null;
+    if (cur === p) { $('msg').textContent = 'این بخش باز نشد. اینترنتت رو چک کن و دوباره بزن.'; $('retry').hidden = false; }
+  });
+  f.src = p.src;
+  p.f = f;
+  $('parts').append(f);
+}
+function seen(p) { PARTS.forEach(x => { if (x.f) x.f.classList.toggle('on', x === p); }); }
+function focus(p) { try { if (document.activeElement === document.body || document.activeElement.tagName === 'IFRAME' || p.b.contains(document.activeElement)) p.f.contentWindow.focus(); } catch (e) {} }
+
+function go(p) {
+  if (cur === p && p.f) {   // a second tap on the same button: back to the top of that part, or to the episode list
+    const w = win(p);
+    try {
+      if (p.k === 'pod') { if (doing(p) !== 'rec') w.document.getElementById('btnPods').click(); }
+      else if (w.__appHome) w.__appHome();
+    } catch (e) {}
+    return;
+  }
+  if (cur && cur !== p && doing(cur) === 'rec') { toast('وسطِ ضبطی؛ اول «تموم» رو بزن، بعد برو بخشِ دیگه.'); return; }
+  cur = p;
+  store.set(AT, p.k);
+  $('msg').textContent = 'دارم بازش می‌کنم…';
+  $('retry').hidden = true;
+  if (!p.f) load(p);
+  seen(p);
+  if (win(p) && win(p).document.readyState === 'complete') focus(p);
+  paint();
+}
+
+/* the row of buttons: where he is, and a small mark on a part where something is going on */
+const WHAT = {rec: 'داره ضبط می‌کنه', send: 'یه ضبط داره می‌ره تو درایو', wait: 'یه ضبطِ نفرستاده داره'};
+function paint() {
+  PARTS.forEach(p => {
+    const s = doing(p), d = p.b.querySelector('.dot');
+    if (p === cur) p.b.setAttribute('aria-current', 'page'); else p.b.removeAttribute('aria-current');
+    if (s === p.st) return;
+    p.st = s;
+    d.hidden = !s;
+    d.className = 'dot' + (s ? ' ' + s : '');
+    if (s) p.b.setAttribute('aria-label', p.n + '، ' + WHAT[s]); else p.b.removeAttribute('aria-label');
+  });
+  $('nav').classList.toggle('busy', !!cur && cur.st === 'rec');
+  back();
+}
+$('nav').addEventListener('click', e => { const b = e.target.closest('button'); if (b) go(part(b.dataset.p)); });
+$('retry').addEventListener('click', () => { if (cur && !cur.f) { $('msg').textContent = 'دارم بازش می‌کنم…'; $('retry').hidden = true; load(cur); seen(cur); } });
+
+/* the phone's back button: it first closes what is open in the part he is in, and does not walk out while a take is being made or sent.
+   One extra step is kept in the browser's history for as long as there is something for the button to do here */
+const has = () => !!(history.state && history.state.app);
+function inside(dry) { const w = cur && win(cur); try { return !!(w && w.__appBack && w.__appBack(dry)); } catch (e) { return false; } }
+const going = () => PARTS.find(p => p !== cur && p.st);
+function back() {
+  const need = inside(true) || !!going();
+  if (need && !has()) { try { history.pushState({app: 1}, '', location.href); } catch (e) {} }
+  else if (!need && has() && !unwinding) {
+    unwinding = setTimeout(() => { unwinding = 0; }, 900);
+    history.back();
+  }
+}
+window.addEventListener('popstate', () => {
+  if (unwinding) { clearTimeout(unwinding); unwinding = 0; return; }
+  if (!inside(false)) {
+    const p = going();
+    if (p) toast(p.st === 'send' ? 'یه ضبط تو بخشِ «' + p.n + '» هنوز داره می‌ره تو درایو. اگه الان ببندی، نصفه می‌مونه.' : 'تو بخشِ «' + p.n + '» یه ضبطِ نفرستاده داری.', 4600);
+  }
+  paint();
+});
+// app/#duo opens that part (the icon's own shortcuts use it). The address is cleaned right after, so that the back button never changes the part by itself
+function fromAddress() {
+  const p = part(location.hash.slice(1));
+  if (location.hash) try { history.replaceState(history.state, '', location.pathname + location.search); } catch (e) {}
+  return p;
+}
+window.addEventListener('hashchange', () => { const p = fromAddress(); if (p && p !== cur) go(p); });
+
+/* takes left from an earlier visit: a part shows its own once it is open, so until then its button carries the mark.
+   A finished podcast take is sent by the recorder itself as soon as its page is open, so then that page is opened out of sight */
+function rows(db, box, how) {
+  return new Promise(res => {
+    let r;
+    try { r = indexedDB.open(db); } catch (e) { res(null); return; }
+    r.onupgradeneeded = () => { try { r.transaction.abort(); } catch (e) {} };   // nothing kept yet: making the box is the page's own work
+    r.onerror = e => { try { e.preventDefault(); } catch (x) {} res(null); };
+    r.onblocked = () => res(null);
+    r.onsuccess = () => {
+      const d = r.result, end = v => { d.close(); res(v); };
+      try { const q = d.transaction(box).objectStore(box)[how](); q.onsuccess = () => end(q.result); q.onerror = () => end(null); } catch (e) { end(null); }
+    };
+  });
+}
+async function leftovers() {
+  const log = store.get('tapagh.cam.sent', {}) || {};
+  (await rows('tapagh-cam', 'takes', 'getAll') || []).forEach(t => {
+    const l = log[t.id], half = !!(l && !l.done && Array.isArray(l.got) && l.got.length);
+    const p = PARTS.find(x => x.pre && String(t.name || '').indexOf(x.pre) === 0);
+    if (p && !p.f && t.done && (half || !t.saved)) p.left = true;
+  });
+  const pod = part('pod');
+  if (!pod.f && (await rows('tapagh-outbox', 'q', 'count')) > 0) load(pod);
+  paint();
+}
+
+/* left open for hours: when he comes back and nothing is going on anywhere, load the app again if it has changed since */
+let asked = 0;
+async function freshen() {
+  const idle = () => PARTS.every(p => { const w = win(p); return !doing(p) && !(p.k === 'pod' && w && w.document.body.dataset.state !== 'idle'); }) && !inside(true);
+  if (document.hidden || !idle() || Date.now() - asked < 60000) return;
+  asked = Date.now();
+  try {
+    if (Date.now() - (Number(sessionStorage.getItem('tapagh.app.fresh')) || 0) < 600000) return;
+    const r = await fetch(location.pathname, {method: 'HEAD', cache: 'no-store'});
+    const theirs = Date.parse(r.headers.get('last-modified') || ''), mine = Date.parse(document.lastModified);
+    if (!r.ok || !theirs || !mine || theirs - mine < 5000 || !idle()) return;
+    sessionStorage.setItem('tapagh.app.fresh', String(Date.now()));
+    location.reload();
+  } catch (e) {}
+}
+document.addEventListener('visibilitychange', () => { if (!document.hidden) { paint(); freshen(); } });
+
+go(fromAddress() || part(store.get(AT, '')) || PARTS[0]);
+setInterval(paint, 400);
+setTimeout(leftovers, 1500);
+})();
+</script>
+</body>
+</html>

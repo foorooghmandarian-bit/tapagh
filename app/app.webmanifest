@@ -1,7 +1,7 @@
 {
   "name": "فروغمند",
   "short_name": "فروغمند",
-  "description": "ویدیو، کتاب، دونفره، آواز، شعر و پادکست، همه تو یه اپ.",
+  "description": "لینک، ویدیو، کتاب، دونفره، آواز، شعر و پادکست، همه تو یه اپ.",
   "lang": "fa",
   "dir": "rtl",
   "id": "/tapagh/app/",
@@ -15,7 +15,9 @@
     {"src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},
     {"src": "icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
   ],
+  "share_target": {"action": "./", "method": "GET", "params": {"title": "title", "text": "text", "url": "url"}},
   "shortcuts": [
+    {"name": "لینک", "url": "./#link"},
     {"name": "ویدیو", "url": "./#video"},
     {"name": "کتاب", "url": "./#ketab"},
     {"name": "دونفره", "url": "./#duo"},

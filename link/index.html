@@ -1262,7 +1262,7 @@ async function ask4(path, body, json) {   // the sign-in service: its refusals c
 async function connect() {
   let id = store.get(APPID, '');
   if (typeof id !== 'string' || !id) {
-    const j = await ask4('register', {client_name: 'فروغمند', redirect_uris: [HERE], grant_types: ['authorization_code', 'refresh_token'], response_types: ['code'], token_endpoint_auth_method: 'none', application_type: 'web'}, true);
+    const j = await ask4('register', {client_name: 'Foorooghmand app', redirect_uris: [HERE], grant_types: ['authorization_code', 'refresh_token'], response_types: ['code'], token_endpoint_auth_method: 'none', application_type: 'web'}, true);
     id = j.client_id;
     if (!id) throw oops('refused', 'no id');
     store.set(APPID, id);

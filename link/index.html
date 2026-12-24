@@ -7,7 +7,7 @@
 <meta name="format-detection" content="telephone=no">
 <meta name="robots" content="noindex">
 <title>لینک بده، بخون</title>
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://connect.composio.dev https://login.composio.dev; img-src 'self' data: blob:; media-src 'self' blob:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; script-src 'self' 'unsafe-inline'; frame-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://connect.composio.dev https://login.composio.dev https://script.google.com https://script.googleusercontent.com; img-src 'self' data: blob:; media-src 'self' blob:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; script-src 'self' 'unsafe-inline'; frame-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="description" content="لینکِ یه ویدیو رو می‌گیره و حرفاش رو به فارسی می‌نویسه.">
 <link rel="icon" type="image/png" sizes="192x192" href="../icon-192.png">
 <link rel="apple-touch-icon" href="../apple-touch-icon.png">
@@ -147,6 +147,17 @@ body.docked .feed{padding-bottom:calc(var(--dock,0px) + 8px)}
 #jobs small{display:block;font-size:13px;line-height:1.6;font-weight:400;opacity:.85;direction:ltr;text-align:right;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #jobs .pb{height:7px;border-radius:9px;background:rgba(255,255,255,.22);overflow:hidden;margin-top:10px}
 #jobs .pb i{display:block;height:100%;width:3%;border-radius:9px;background:#ffd02e;transition:width .6s ease}
+#kept{margin:26px 0 0}
+#kept h2{margin:0 0 10px;font-size:18px;line-height:1.7;font-weight:900}
+#pages{list-style:none;margin:0 0 12px;padding:0;display:grid;gap:8px}
+#pages li{display:flex;align-items:center;gap:10px;padding:10px 14px;border-radius:18px;background:#362591}
+#pages a{flex:1;color:inherit;text-decoration:none}
+#pages a:focus-visible{outline:3px solid #fff;outline-offset:4px;border-radius:8px}
+#pages b{display:block;unicode-bidi:plaintext;text-align:right;font-size:16.5px;line-height:1.6;font-weight:800;overflow-wrap:anywhere}
+#pages small{display:block;font-size:13.5px;line-height:1.75;font-weight:400;opacity:.88}
+#con{margin:26px 0 0;padding:16px 0 0;border-top:1.5px solid rgba(255,255,255,.22)}
+#con .tip{margin:0 0 12px}
+.chip .new{padding:0 10px;border-radius:99px;background:#fff;color:var(--c);font-weight:900;opacity:1}
 .keyway{margin-top:16px}
 .keyway summary{cursor:pointer;font-size:14.5px;font-weight:700;padding:8px 0}
 .keyway ol{margin:0 0 12px;padding-inline-start:22px;font-size:15px;line-height:1.95}
@@ -189,7 +200,7 @@ body.docked .feed{padding-bottom:calc(var(--dock,0px) + 8px)}
 <div class="undo" id="undo" hidden><span role="status" aria-live="polite">کارت پاک شد.</span><button type="button" id="undoBtn">برگردون</button></div>
 
 <!-- what runs in his workbench, locked: it opens only in his own browsers, with the same key as the podcast texts (see README) -->
-<script type="text/plain" id="locked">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</script>
+<script type="text/plain" id="locked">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</script>
 <script>
 (async () => {
 'use strict';
@@ -239,7 +250,7 @@ async function openLock() {
 const LOCK = await openLock();
 window.addEventListener('storage', e => { if (e.key === 'tapagh.inbox' && locked) location.reload(); });
 /* one card = one link he gave, kept on this phone (state.links, the newest first): id; url; v = the link again (name, by, url); en, by = the line over it; c, k = colour and ink;
-   hooks = the point of it in one sentence; body = what is said in it, in Persian; org = the original words with their times; at = when it was read */
+   hooks = the point of it in one sentence; body = what is said in it, in Persian; org = the original words with their times; at = when it was read; pg = whose page it is from; nw = found by the daily look and not seen yet */
 const CARDS = [];
 const INKS = ['#1d5560', '#7a2f4f', '#2f5a3a', '#8a4314', '#28477a', '#5a3a2a', '#57346f', '#3f4a58'];
 const SITES = [[/instagram\.com/, 'اینستاگرام'], [/youtu\.?be/, 'یوتیوب'], [/tiktok\.com/, 'تیک‌تاک'], [/facebook\.com|fb\.watch/, 'فیس‌بوک'], [/(^|\.)(x|twitter)\.com/, 'ایکس'], [/t\.me|telegram/, 'تلگرام']];
@@ -247,10 +258,28 @@ function siteOf(u) { let h = ''; try { h = new URL(u).hostname.replace(/^www\./,
 function mmss(s) { s = Math.max(0, Math.round(s || 0)); return fa(Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0')); }
 function dayOf(t) { try { return new Date(t).toLocaleDateString('fa-IR', {day: 'numeric', month: 'long'}); } catch (e) { return ''; } }
 const plain = t => String(t || '').replace(/[\u{1F000}-\u{1FAFF}\u2600-\u27BF\uFE0F\u200D]/gu, '').replace(/[ \t]+/g, ' ').trim();
+const at = n => (/\s/.test(n) ? '' : '@') + n;   // a name with a space in it is a title, not a handle
 const paras = t => plain(t).split(/\n+/).map(x => x.trim()).filter(Boolean);
+/* a link to somebody's page and not to one video: {u: its address, n: its name, s: ig, tt or yt}; anything else: null */
+function pageOf(url) {
+  let x;
+  try { x = new URL(url); } catch (e) { return null; }
+  const h = x.hostname.replace(/^(www|m|mobile)\./, ''), p = x.pathname.split('/').filter(Boolean), nice = t => { try { return decodeURIComponent(t); } catch (e) { return t; } };
+  if (h === 'instagram.com' && /^[\w.]{1,30}$/.test(p[0] || '') && !/^(p|reel|reels|tv|stories|share|explore|accounts|direct|about|legal|developer)$/.test(p[0]) && (p.length === 1 || (p.length === 2 && /^(reels|tagged)$/.test(p[1])))) return {u: 'https://www.instagram.com/' + p[0].toLowerCase() + '/', n: '@' + p[0].toLowerCase(), s: 'ig'};
+  if (h === 'tiktok.com' && /^@[\w.]+$/.test(p[0] || '') && p.length === 1) return {u: 'https://www.tiktok.com/' + p[0], n: p[0], s: 'tt'};
+  if (h === 'youtube.com' && /^@./.test(nice(p[0] || ''))) return {u: 'https://www.youtube.com/' + p[0], n: nice(p[0]), s: 'yt'};
+  if (h === 'youtube.com' && /^(channel|c|user)$/.test(p[0] || '') && p[1]) return {u: 'https://www.youtube.com/' + p[0] + '/' + p[1], n: p[0] === 'channel' ? 'یه کانالِ یوتیوب' : nice(p[1]), s: 'yt'};
+  if (h === 'youtube.com' && p[0] === 'playlist' && x.searchParams.get('list')) return {u: 'https://www.youtube.com/playlist?list=' + x.searchParams.get('list'), n: 'یه لیستِ یوتیوب', s: 'yt'};
+  return null;
+}
+/* whose page a video is from */
+function pageFrom(url, m) {
+  const own = pageOf(String(url).replace(/(tiktok\.com\/@[\w.]+)\/.*$/, '$1')) || pageOf(m.uploader_url || '') || pageOf(m.channel_url || '');
+  return own || (/instagram\.com/.test(url) ? pageOf('https://www.instagram.com/' + String(m.channel || '').replace(/^@/, '') + '/') : null);
+}
 /* what came back for a link, made into a card */
 function cardFrom(j, r) {
-  const m = r.meta || {}, who = plain(m.channel || m.uploader), page = r.kind === 'page', d = Number(r.dur) || Number(m.duration) || 0, on = paras(r.pics), under = paras(r.under);
+  const m = r.meta || {}, who = plain(/tiktok\.com/.test(j.url) ? m.uploader || m.channel : m.channel || m.uploader).replace(/^@/, ''), page = r.kind === 'page', d = Number(r.dur) || Number(m.duration) || 0, on = paras(r.pics), under = paras(r.under);
   let name = plain(r.gist), body = paras(r.fa), tail = '';
   const written = [...(on.length ? ['روی تصویر نوشته:', ...on] : []), ...(under.length ? ['زیرش نوشته:', ...under] : [])];
   if (r.what === 'silent' || r.what === 'nothing' || (!body.length && !page)) {
@@ -259,9 +288,9 @@ function cardFrom(j, r) {
     tail = 'اگه می‌خوای براش متن داشته باشی، لینکش رو تو چت بفرست. از کتابات می‌نویسم و می‌ذارمش تو بخشِ «ویدیو».';
   } else if (r.what === 'song') { body = [...body, ...written]; tail = 'اگه می‌خوای براش متن داشته باشی، لینکش رو تو چت بفرست. از کتابات می‌نویسم و می‌ذارمش تو بخشِ «ویدیو».'; }
   if (r.cut) tail = page ? 'صفحه‌ی خیلی بلندی بود؛ آخراش این‌جا نیومده.' : 'خیلی طولانیه؛ این فقط ده دقیقه‌ی اولشه.';
-  return {id: j.id, url: j.url, at: Date.now(), v: {name: page ? 'خودِ صفحه' : 'خودِ ویدیو', by: page ? '' : who.replace(/^@/, ''), url: j.url}, en: page ? (plain(m.title) || who || siteOf(j.url)) : (who ? '@' + who.replace(/^@/, '') : siteOf(j.url)),
+  return {id: j.id, url: j.url, at: Date.now(), v: {name: page ? 'خودِ صفحه' : 'خودِ ویدیو', by: page ? '' : who, url: j.url}, en: page ? (plain(m.title) || who || siteOf(j.url)) : (who ? at(who) : siteOf(j.url)),
     by: [siteOf(j.url), d ? mmss(d) : ''].filter(Boolean).join(' · '), src: tail, c: INKS[[...j.id].reduce((a, x) => a * 31 + x.charCodeAt(0) >>> 0, 7) % INKS.length], k: '#ffffff',
-    hooks: [name || body[0].slice(0, 90)], body, org: (r.segs || []).map(s => [Math.round(Number(s[0]) || 0), String(s[s.length - 1])]).slice(0, 1500), song: r.what === 'song' ? 1 : 0};
+    hooks: [name || body[0].slice(0, 90)], body, org: (r.segs || []).map(s => [Math.round(Number(s[0]) || 0), String(s[s.length - 1])]).slice(0, 1500), song: r.what === 'song' ? 1 : 0, pg: page ? null : pageFrom(j.url, m)};
 }
 
 
@@ -274,6 +303,10 @@ if (!state.done || typeof state.done !== 'object') state.done = {};
 if (!state.gone || typeof state.gone !== 'object') state.gone = {};
 if (!Array.isArray(state.wait)) state.wait = [];     // links that are still being read
 if (!Array.isArray(state.links)) state.links = [];
+if (!Array.isArray(state.pages)) state.pages = [];   // the pages that are looked at every day
+if (!state.got || typeof state.got !== 'object') state.got = {};   // cards of the daily look this phone has taken in
+if (!state.seeded && !locked) { state.seeded = 1; state.pages = (LOCK.seed || []).map(pageOf).filter(p => p && !state.pages.some(x => x.u === p.u)).concat(state.pages); }
+state.links.forEach(c => { if (c && c.sw) { delete c.nw; delete c.sw; } });
 state.links = state.links.filter(c => c && c.id && !(state.gone[c.id] && Date.now() - state.gone[c.id] > 6048e5));   // a week after its ×, a card is really gone
 CARDS.push(...state.links);
 if (!state.mine || typeof state.mine !== 'object') state.mine = {};   // the texts he changed in his own words: id → {b: paragraphs, h: first sentence}
@@ -357,6 +390,7 @@ function build(c, i) {
   const en = el('bdi', 'en', c.en);
   en.dir = 'auto';
   chip.append(en, el('span', '', c.by));
+  if (c.nw) chip.append(el('span', 'new', 'تازه'));
   const x = btn('x', 'del', '×');
   x.setAttribute('aria-label', 'این کارت رو پاک کن');
   x.title = 'پاک کن';
@@ -367,7 +401,7 @@ function build(c, i) {
   const v = c.v || {}, vid = el(v.url ? 'a' : 'div', 'vid');
   if (v.url) { vid.href = v.url; vid.target = '_blank'; vid.rel = 'noopener noreferrer'; }
   const vn = el('span', '', v.name || '');
-  if (v.by) { const w = el('small'), h = el('bdi', '', '@' + v.by); h.dir = 'ltr'; w.append(h); vn.append(w); }
+  if (v.by) { const w = el('small'), h = el('bdi', '', at(v.by)); h.dir = 'auto'; w.append(h); vn.append(w); }
   vid.append(el('i'), vn);
   if (v.url) vid.append(el('b', '', 'ببینش'));
   const txt = el('div', 'txt');
@@ -379,9 +413,10 @@ function build(c, i) {
   const done = el('span', 'done');
   done.hidden = true;
   meta.append(el('span', '', dayOf(c.at)), el('span', 'len'), done);
-  const ob = btn('btn', 'cap', 'متنِ اصلیش');
+  const ob = btn('btn', 'cap', 'متنِ اصلیش'), fb = btn('btn', 'keep', 'پیجش رو نگه دار');
+  fb.hidden = !c.pg || state.pages.some(p => p.u === c.pg.u);
   ob.hidden = !(c.org || []).length || !!c.song;
-  acts.append(btn('btn', 'hook', ''), btn('btn', 'edit', 'عوضش کن'), ob, btn('btn', 'copy', 'کپی'), x, meta);   // × at the bottom («ضربدر رو بذار پایین»)
+  acts.append(btn('btn', 'hook', ''), btn('btn', 'edit', 'عوضش کن'), ob, btn('btn', 'copy', 'کپی'), fb, x, meta);   // × at the bottom («ضربدر رو بذار پایین»)
   const dmq = el('div', 'dmq');   // the follower's message the reel opens with
   dmq.hidden = !c.dm;
   if (c.dm) dmq.append(el('b', '', 'دایرکتی که ریل باهاش شروع می‌شه'), ...c.dm.t.split('|').map(x => el('p', '', x.trim())));
@@ -401,20 +436,25 @@ const give = el('section', 'give');
 give.id = 'give';
 give.innerHTML = `<div class="gin">
 <h1>لینک بده، بخون</h1>
-<p id="lead">لینکِ ریل، یوتیوب، تیک‌تاک یا هر صفحه‌ای رو بذار این‌جا. حرفاش رو فارسی می‌نویسم و می‌شه یه کارت که از رو همون هم می‌تونی ضبط کنی.</p>
+<p id="lead">لینکِ یه ریل، یوتیوب یا تیک‌تاک رو بذار این‌جا تا حرفاش رو فارسی برات بنویسم. لینکِ پیجِ یکی رو هم می‌تونی بدی. اون‌وقت نگهش می‌دارم، هر روز بهش سر می‌زنم و متنِ ویدیوهای تازه‌ش رو میارم همین‌جا.</p>
 <div id="open" hidden>
-<form id="gf" novalidate><input id="gu" type="url" inputmode="url" enterkeyhint="go" autocomplete="off" autocapitalize="off" spellcheck="false" dir="ltr" placeholder="https://" aria-label="لینک"><button type="submit" class="gbtn" id="gb">بخونش</button></form>
-<p class="tip">اگه لینک رو کپی کردی، فقط «بخونش» رو بزن. خودش می‌چسبونه.</p>
+<form id="gf" novalidate><input id="gu" type="url" inputmode="url" enterkeyhint="go" autocomplete="off" autocapitalize="off" spellcheck="false" dir="ltr" placeholder="https://" aria-label="لینک"><button type="submit" class="gbtn" id="gb">بذارش</button></form>
+<p class="tip">اگه لینک رو کپی کردی، فقط «بذارش» رو بزن. خودش می‌چسبونه.</p>
 </div>
+<ul id="jobs" aria-live="polite"></ul>
+<section id="kept" hidden>
+<h2>پیج‌هایی که هر روز بهشون سر می‌زنم</h2>
+<ul id="pages"></ul>
+<button type="button" class="gsm" id="more" hidden></button>
+</section>
 <div id="con" hidden>
 <p class="no" id="conNo" role="alert" hidden></p>
-<p>اینو فقط یه بار لازم داره. حرفای ویدیو رو با حسابِ Composio خودت درمیاره، همونی که از قبل داری. «وصلش کن» رو بزن، وارد شو و اجازه بده؛ خودش برمی‌گرده همین‌جا. این اجازه فقط تو همین گوشی می‌مونه.</p>
-<button type="button" class="gbtn" id="conGo">وصلش کن</button>
+<p class="tip">لینکِ ویدیوها رو عصرها می‌خونم. اگه می‌خوای همون لحظه بخونمشون، یه بار حسابِ Composio خودت رو به این گوشی وصل کن، همونی که از قبل داری. اجازه‌ش فقط تو همین گوشی می‌مونه.</p>
+<button type="button" class="gsm" id="conGo">وصلش کن</button>
 <details class="keyway" id="keyway" hidden><summary>اگه وصل نشد، با کلید وصلش کن</summary>
 <ol><li>برو <a href="https://dashboard.composio.dev" target="_blank" rel="noopener noreferrer" style="color:inherit" dir="ltr">dashboard.composio.dev</a> و از کنارِ صفحه AI Clients رو باز کن.</li><li>کلیدت رو کپی کن. با ck_ شروع می‌شه.</li><li>این‌جا بچسبونش.</li></ol>
 <form id="kf" autocomplete="off"><input id="ku" type="password" dir="ltr" autocomplete="off" placeholder="ck_…" aria-label="کلید"><button type="submit" class="gbtn">وصل کن</button></form></details>
 </div>
-<ul id="jobs" aria-live="polite"></ul>
 <p class="off" id="off" hidden><button type="button" class="gsm" id="cut">اتصالِ این گوشی رو قطع کن</button></p>
 </div>`;
 feed.prepend(give);
@@ -515,6 +555,8 @@ feed.addEventListener('click', async e => {
     b.textContent = on ? 'فارسیش' : 'متنِ اصلیش';
   } else if (a === 'copy') {
     toast(await copy([hookOf(c), ...textOf(c)].join('\n\n')) ? 'کپی شد.' : 'کپی نشد؛ متن رو با انگشت انتخاب کن.');
+  } else if (a === 'keep') {
+    keepPage(c.pg);
   } else if (a === 'rec') {
     if (editing) edit(null);
     recPressed(c);
@@ -531,6 +573,7 @@ function where() {
   let at = 0;
   vis.forEach((c, i) => { if (node(c).offsetTop <= mid) at = i; });
   $('count').textContent = fa(at + 1) + ' از ' + fa(vis.length);
+  if (vis[at].nw && !vis[at].sw && feed.scrollTop > 60) { vis[at].sw = 1; save(); }   // seen: no longer «تازه» the next time
   if (state.at !== vis[at].id) { state.at = vis[at].id; save(); }
 }
 feed.addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(where); } }, {passive: true});
@@ -1344,26 +1387,124 @@ function why(e) {
   return 'نشد که بخونمش. دوباره بزن؛ اگه بازم نشد، همین لینک رو تو چت بفرست.';
 }
 
+/* ---------- the pages he keeps (state.pages). Once a day somebody looks at them (link-daily.py in his Drive): the list goes to his Drive through the same inbox as the takes, whenever it
+   changes, and what was found comes back in daily.json next to this page, locked with a number that only his own browsers can work out ---------- */
+const nightly = () => state.wait.filter(j => !held() || j.err);   // links this phone cannot read by itself are read along with the pages
+const evening = () => new Date().getHours() >= 19 ? 'فردا عصر' : 'امروز عصر';
+const listSig = () => JSON.stringify([state.pages.map(p => p.u), nightly().map(j => j.id)]);
+let listT = 0, listBusy = false, listTries = 0;
+function listSoon() { if (locked || listSig() === (state.sig || '[[],[]]')) return; clearTimeout(listT); listT = setTimeout(sendList, 2500); }
+async function sendList() {
+  clearTimeout(listT); listT = 0;
+  const sig = listSig();
+  if (locked || listBusy || !hasInbox() || sig === (state.sig || '[[],[]]')) return;
+  listBusy = true;
+  if (!/^[a-z0-9]{6}$/.test(state.dev || '')) { state.dev = (Math.random().toString(36) + '000000').slice(2, 8); save(); }
+  const t = Date.now(), data = b64(JSON.stringify({v: 1, dev: state.dev, at: new Date(t).toISOString(), pages: state.pages.map(p => ({u: p.u, n: p.n, s: p.s})), wait: nightly().map(j => ({id: j.id, u: j.url}))}));
+  try {
+    const r = await fetch(store.get('tapagh.inbox', ''), {method: 'POST', keepalive: data.length < 50000, body: JSON.stringify({app: 'tapagh', kind: 'video', id: 'l' + t.toString(36), part: 1, parts: 1, size: Math.floor(data.length * 3 / 4), name: 'links-' + state.dev + '-' + t + '.json', mime: 'application/json', data, meta: {v: 1, app: 'tapagh-link', note: 'لیستِ لینک‌هاییه که تو بخشِ «لینک» نگه داشته. ضبط نیست و ادیت نداره.'}})}), j = await r.json();
+    if (!j || !j.ok) throw oops('http', j && j.error);
+    state.sig = sig; listTries = 0; save();
+  } catch (e) { console.warn('list', e && e.message); if (++listTries < 4) listT = setTimeout(sendList, 20000 * listTries); }
+  listBusy = false;
+  if (listTries === 0) listSoon();
+}
+const u8 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+async function openDaily(j) {
+  const sha = async a => new Uint8Array(await crypto.subtle.digest('SHA-256', a)), te = new TextEncoder(), join = (...a) => { const o = new Uint8Array(a.reduce((n, x) => n + x.length, 0)); let i = 0; a.forEach(x => { o.set(x, i); i += x.length; }); return o; };
+  const curve = {name: 'ECDH', namedCurve: 'P-256'}, pub = u8(LOCK.pub), theirs = u8(j.k), jw = a => urlsafe(bin(a)), box = u8(j.d);
+  const mineKey = await crypto.subtle.importKey('jwk', {kty: 'EC', crv: 'P-256', ext: true, d: jw(await sha(te.encode('tapagh-daily-key-v1|' + store.get('tapagh.inbox', '')))), x: jw(pub.slice(1, 33)), y: jw(pub.slice(33))}, curve, false, ['deriveBits']);
+  const both = new Uint8Array(await crypto.subtle.deriveBits({name: 'ECDH', public: await crypto.subtle.importKey('raw', theirs, curve, false, [])}, mineKey, 256));
+  const key = await crypto.subtle.importKey('raw', await sha(join(te.encode('tapagh-daily-v1|'), both, theirs)), 'AES-GCM', false, ['decrypt']);
+  const p = await crypto.subtle.decrypt({name: 'AES-GCM', iv: box.slice(0, 12), additionalData: te.encode('tapagh-daily')}, key, box.slice(12));
+  return JSON.parse(await new Response(new Blob([p]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).text());
+}
+let dayAsked = 0;
+async function daily() {
+  if (locked || Date.now() - dayAsked < 180000) return;
+  dayAsked = Date.now();
+  try {
+    const r = await fetch('daily.json?x=' + dayAsked, {cache: 'no-store'});
+    if (!r.ok) return;
+    const j = await r.json();
+    if (!j || !j.d || (state.news && state.news.at === j.at && state.news.of === state.pages.length)) return;
+    const p = await openDaily(j), cards = p.cards || [];
+    let n = 0;
+    state.news = {at: j.at, of: state.pages.length, pages: p.pages || {}};
+    cards.slice().reverse().forEach(c => {
+      if (state.got[c.id] || (c.pg && !state.pages.some(x => x.u === c.pg))) return;   // had it before, or it is from a page he has let go of
+      const asked = state.wait.find(x => x.id === c.id);
+      state.got[c.id] = 1;
+      if (asked) state.wait = state.wait.filter(x => x !== asked);
+      if (CARDS.some(x => x.id === c.id || same(x.url, c.u))) return;
+      const k = cardFrom({id: c.id, url: c.u}, c.r);
+      k.at = Date.parse(c.at) || Date.now(); k.nw = 1;
+      if (c.pg) k.pg = pageOf(c.pg) || k.pg;   // the page he keeps, also when the video was found at the same person's TikTok
+      putCard(k); n++;
+    });
+    Object.keys(state.got).forEach(id => { if (!cards.some(c => c.id === id)) delete state.got[id]; });
+    Object.entries(p.fails || {}).forEach(([id, x]) => { const w = state.wait.find(y => y.id === id); if (w && (!w.err || !held())) w.err = x.n < 3 ? 'این یکی باز نشد. ' + evening() + ' دوباره امتحانش می‌کنم' : 'این لینک باز نشد. یا خصوصیه، یا پاک شده.'; });
+    save(); paintRestore(); paintGive(); where();
+    if (n) toast(fa(n) + ' تا ویدیوی تازه اومد. کارت‌هاش همین پایینه.', 4600);
+  } catch (e) { console.warn('daily', e && e.message); }
+}
+function whenOf(t) {
+  const d = x => new Date(x).toDateString(), a = Date.parse(t);
+  return d(a) === d(Date.now()) ? 'امروز' : d(a) === d(Date.now() - 864e5) ? 'دیروز' : dayOf(a);
+}
+function sayPage(p) {
+  const site = {ig: 'اینستاگرام', tt: 'تیک‌تاک', yt: 'یوتیوب'}, i = ((state.news || {}).pages || {})[p.u];
+  if (!i) return site[p.s] + ' · ' + evening() + ' بهش سر می‌زنم';
+  if (i.err === 'ig') return site.ig + ' · اینو هنوز نمی‌تونم باز کنم. اگه تیک‌تاک یا یوتیوب داره، لینکِ اونو بده';
+  if (i.err) return site[p.s] + ' · ' + whenOf(i.at) + ' باز نشد، فردا دوباره امتحانش می‌کنم';
+  return (i.via ? 'از ' + site[i.via] + 'ش' : site[p.s]) + ' · ' + whenOf(i.at) + ' سر زدم، ' + (i.n ? fa(i.n) + ' تا ویدیوی تازه داشت' : 'چیزِ تازه‌ای نذاشته بود');
+}
+let keptAll = false;
+function paintKept() {
+  const L = state.pages, few = keptAll || L.length <= 5 ? L : L.slice(0, 4);
+  $('kept').hidden = !!locked || !L.length;
+  $('pages').replaceChildren(...few.map(p => {
+    const li = el('li'), a = el('a'), x = el('button', 'gsm x2', '×');
+    a.href = p.u; a.target = '_blank'; a.rel = 'noopener noreferrer';
+    a.append(el('b', '', p.n), el('small', '', sayPage(p)));
+    x.type = 'button'; x.setAttribute('aria-label', 'دیگه به ' + p.n + ' سر نزن');
+    x.onclick = async () => { if (!(await ask('دیگه به ' + p.n + ' سر نزنم؟ کارت‌هایی که ازش اومده می‌مونن.'))) return; state.pages = state.pages.filter(y => y.u !== p.u); save(); paintGive(); paintFollow(); };
+    li.append(a, x);
+    return li;
+  }));
+  $('more').hidden = few.length === L.length;
+  $('more').textContent = 'همه‌ی ' + fa(L.length) + ' تا رو نشون بده';
+}
+function paintFollow() { CARDS.forEach(c => { const b = node(c) && node(c).querySelector('[data-a="keep"]'); if (b) b.hidden = !c.pg || state.pages.some(p => p.u === c.pg.u); }); }
+function keepPage(p) {
+  if (state.pages.some(x => x.u === p.u)) { toast('اینو از قبل نگه داشتم.'); return; }
+  state.pages.unshift({u: p.u, n: p.n, s: p.s, at: Date.now()});
+  save(); paintGive(); paintFollow();
+  toast('نگهش داشتم. هر روز عصر بهش سر می‌زنم.', 3800);
+}
+
 /* the links on their way: kept on the phone too, so that one is picked up again where it was if he closes the page */
 const saying = {};
 let reading = false;
 function tellJob(j, text, pct) { saying[j.id] = {text, pct}; const li = document.getElementById('j-' + j.id); if (li) { setText(li.querySelector('b'), text); li.querySelector('.pb i').style.width = pct + '%'; } }
 function paintGive() {
   const on = !!held();
-  $('open').hidden = !!locked || !on;
+  $('open').hidden = !!locked;
   $('con').hidden = !!locked || on;
   $('off').hidden = !on || !!locked;
   if (locked) $('lead').textContent = locked;
   give.classList.toggle('alone', !shownCards().length);
   $('jobs').replaceChildren(...state.wait.map(j => {
-    const li = el('li'), r = el('div', 'r1'), b = el('b', '', j.err || (on ? (saying[j.id] || {}).text || 'تو صفه' : 'منتظرِ وصل شدنه')), s = el('small', '', j.url.replace(/^https?:\/\/(www\.)?/, '').replace(/\?.*$/, '')), x = el('button', 'gsm x2', '×');
+    const li = el('li'), r = el('div', 'r1'), b = el('b', '', j.err || (on ? (saying[j.id] || {}).text || 'تو صفه' : 'نگهش داشتم. ' + evening() + ' می‌خونمش')), s = el('small', '', j.url.replace(/^https?:\/\/(www\.)?/, '').replace(/\?.*$/, '')), x = el('button', 'gsm x2', '×');
     li.id = 'j-' + j.id;
     x.type = 'button'; x.setAttribute('aria-label', 'ولش کن'); x.onclick = () => { state.wait = state.wait.filter(y => y !== j); save(); paintGive(); };
-    if (j.err) { const a = el('button', 'gsm', 'دوباره'); a.type = 'button'; a.onclick = () => { delete j.err; j.st = ''; save(); paintGive(); work(); }; r.append(b, a, x); } else r.append(b, x);
+    if (j.err && on) { const a = el('button', 'gsm', 'دوباره'); a.type = 'button'; a.onclick = () => { delete j.err; j.st = ''; save(); paintGive(); work(); }; r.append(b, a, x); } else r.append(b, x);
     li.append(r, s);
-    if (!j.err) { const p = el('div', 'pb'), i = el('i'); i.style.width = ((saying[j.id] || {}).pct || 2) + '%'; p.append(i); li.append(p); }
+    if (!j.err && on) { const p = el('div', 'pb'), i = el('i'); i.style.width = ((saying[j.id] || {}).pct || 2) + '%'; p.append(i); li.append(p); }
     return li;
   }));
+  paintKept();
+  listSoon();
 }
 async function readOne(j) {
   const mineStill = () => state.wait.indexOf(j) >= 0;
@@ -1374,7 +1515,7 @@ async function readOne(j) {
     if (!mineStill()) return;
     if (s.t == null) { if (++none0 > 2) { j.st = ''; save(); if (j.twice) throw oops('late'); j.twice = 1; return readOne(j); } continue; }
     t = s.t;
-    if (s.step === 'done') break;
+    if (s.step === 'done') { if (s.kind === 'profile' && pageOf(s.page)) { state.wait = state.wait.filter(x => x !== j); keepPage(pageOf(s.page)); return; } break; }
     if (s.step === 'error') throw oops('link', s.err);
     if (Date.now() - j.from > 15 * 60000) throw oops('late');
     const p = s.dur && s.at ? Math.min(1, s.at / s.dur) : 0;
@@ -1405,26 +1546,32 @@ async function work() {
     }
   } finally { reading = false; paintGive(); }
 }
-function addCard(c) {
+function putCard(c) {
   CARDS.unshift(c);
-  state.links = CARDS.slice(0, 80);
+  state.links = CARDS.slice(0, 150).map((x, i) => i < 60 || !(x.org || []).length ? x : Object.assign({}, x, {org: []}));   // of the older ones only the Persian stays
   delete state.gone[c.id];
-  save();
   give.after(build(c, 0));
   paintText(c); paintHook(c); paintDone(c); paintGo(c);
+}
+function addCard(c) {
+  putCard(c);
+  save();
   paintRestore();
   paintGive();
   where();
   if (!making() && !full && !editing && feed.scrollTop < feed.clientHeight * 0.6) node(c).scrollIntoView({behavior: 'smooth'});
   else toast('یه لینک خونده شد. کارتش اون بالاست.', 4200);
 }
+const vid = u => { const m = String(u).match(/(?:youtu\.be\/|[?&]v=|\/shorts\/)([\w-]{6,})/); return m ? 'yt/' + m[1] : String(u).replace(/[?#].*$/, '').replace(/\/$/, '').replace(/^https?:\/\/(www\.|m\.)?/, ''); };
+const same = (a, b) => vid(a) === vid(b);
 function take(text) {
   const m = String(text || '').match(/https?:\/\/[^\s<>"']+/);
   if (!m) return false;
-  const bare = u => u.replace(/[?#].*$/, '').replace(/\/$/, ''), same = u => /youtu|watch|[?&]v=/.test(m[0]) ? u === m[0] : bare(u) === bare(m[0]);
-  const old = CARDS.find(c => same(c.url) && !state.gone[c.id]);
+  const p = pageOf(m[0]);
+  if (p) { keepPage(p); return true; }
+  const old = CARDS.find(c => same(c.url, m[0]) && !state.gone[c.id]);
   if (old) { toast('اینو قبلاً خونده بودم.'); node(old).scrollIntoView({behavior: 'smooth'}); return true; }
-  if (state.wait.some(j => same(j.url))) { toast('همین الان دارم می‌خونمش.'); return true; }
+  if (state.wait.some(j => same(j.url, m[0]))) { toast(held() ? 'همین الان دارم می‌خونمش.' : 'اینو از قبل نگه داشتم.'); return true; }
   state.wait.push({id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6), url: m[0], at: Date.now()});
   save();
   paintGive();
@@ -1458,12 +1605,15 @@ $('kf').addEventListener('submit', e => {
 $('cut').addEventListener('click', async () => { if (!(await ask('اتصالِ این گوشی قطع بشه؟'))) return; store.set(KEYS, null); store.set(APPID, ''); sid = ''; hello = null; paintGive(); toast('قطع شد. کارت‌هات سرِ جاشونن.', 3600); });
 {
   const said = store.get(SAID, '');
-  if (said) { store.set(SAID, ''); if (said === 'ok') toast('وصل شد ✓ حالا یه لینک بده.', 4200); else { $('conNo').hidden = false; $('conNo').textContent = said; $('keyway').hidden = false; } }
+  if (said) { store.set(SAID, ''); if (said === 'ok') toast(state.wait.length ? 'وصل شد ✓ الان می‌خونمشون.' : 'وصل شد ✓ حالا یه لینک بده.', 4200); else { $('conNo').hidden = false; $('conNo').textContent = said; $('keyway').hidden = false; } }
   paintGive();
+  daily();
   const given = host && host.take ? host.take() : '';
   if (given) take(given); else work();
 }
-window.addEventListener('online', () => { state.wait.forEach(j => { if (/اینترنت/.test(j.err || '')) delete j.err; }); work(); });
+document.addEventListener('visibilitychange', () => { if (document.hidden) { if (listT) sendList(); } else daily(); });
+$('more').addEventListener('click', () => { keptAll = true; paintKept(); });
+window.addEventListener('online', () => { listTries = 0; listSoon(); state.wait.forEach(j => { if (/اینترنت/.test(j.err || '')) delete j.err; }); work(); });
 window.addEventListener('storage', e => { if (e.key === KEYS) { paintGive(); work(); } });
 
 refreshLeft();

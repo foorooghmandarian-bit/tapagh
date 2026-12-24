@@ -1027,7 +1027,9 @@ async function refreshLeft() {
       const l = log[t.id], half = !!(l && !l.done && Array.isArray(l.got) && l.got.length);
       if (mine.indexOf(t.id) >= 0 || !t.done || !(half || !t.saved)) continue;
       const c = cardOf(t.name);
-      if (c) { found = {take: t, card: c}; break; }
+      if (!c || (found && !half)) continue;
+      found = {take: t, card: c};
+      if (half) break;   // one that stopped halfway comes before one that was never sent
     }
   }
   left = found;
@@ -1067,6 +1069,22 @@ async function resume() {
   if (jobs[0] === u) pump();
   paint();
 }
+/* one that he had sent and that stopped halfway goes on by itself as soon as this page is open and nothing else is going on;
+   one that was never sent stays his own choice */
+let went = '';
+async function goOn() {
+  const t = left && left.take, l = t && sentLog()[t.id];
+  if (!l || went === t.id) return;
+  if (l.done) { went = t.id; refreshLeft(); return; }   // another window has finished it
+  if (!Array.isArray(l.got) || !l.got.length || !hasInbox() || navigator.onLine === false) return;
+  const calm = () => !!left && left.take.id === t.id && !full && !busy && !asking && !holding() && !(host && host.recording(window));
+  if (!calm()) return;
+  try { if ((await navigator.locks.query()).held.some(x => x.name === 'tapagh-take-' + t.id)) return; } catch (e) {}   // it is on its way from another window
+  if (!calm()) return;
+  went = t.id;
+  resume();
+}
+setInterval(goOn, 4000);
 async function forget() {
   const l = left;
   if (!l || asking || !(await ask(GOES)) || !left || left.take.id !== l.take.id) return;

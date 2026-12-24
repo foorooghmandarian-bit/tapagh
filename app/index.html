@@ -208,7 +208,8 @@ function fromAddress() {
 window.addEventListener('hashchange', () => { const p = fromAddress(); if (p && p !== cur) go(p); });
 
 /* takes left from an earlier visit: a part shows its own once it is open, so until then its button carries the mark.
-   A finished podcast take is sent by the recorder itself as soon as its page is open, so then that page is opened out of sight */
+   A finished podcast take is sent by the recorder itself as soon as its page is open, so then that page is opened out of sight;
+   the same goes for a camera take that had been sent and stopped halfway */
 function rows(db, box, how) {
   return new Promise(res => {
     let r;
@@ -227,7 +228,9 @@ async function leftovers() {
   (await rows('tapagh-cam', 'takes', 'getAll') || []).forEach(t => {
     const l = log[t.id], half = !!(l && !l.done && Array.isArray(l.got) && l.got.length);
     const p = PARTS.find(x => x.pre && String(t.name || '').indexOf(x.pre) === 0);
-    if (p && !p.f && t.done && (half || !t.saved)) p.left = true;
+    if (!p || p.f || !t.done || !(half || !t.saved)) return;
+    p.left = true;
+    if (half) load(p);
   });
   const pod = part('pod');
   if (!pod.f && (await rows('tapagh-outbox', 'q', 'count')) > 0) load(pod);

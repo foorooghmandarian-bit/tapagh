@@ -704,6 +704,13 @@ async function post(url, body) {
   if (!res.ok || !j || !j.ok) throw new Error((j && j.error) || ('http ' + res.status));
   return j;
 }
+/* one window at a time sends a take: the lock lasts as long as the sending and goes by itself when its window is closed */
+function claim(id) {
+  return new Promise(res => {
+    if (!navigator.locks) { res(() => {}); return; }
+    navigator.locks.request('tapagh-take-' + id, {ifAvailable: true}, l => l ? new Promise(free => res(free)) : res(null)).catch(() => res(() => {}));
+  });
+}
 async function sendTake() {
   if (sending || !take) return;
   const url = inbox();
@@ -712,9 +719,12 @@ async function sendTake() {
     return;
   }
   const t = take;
+  sending = true;
+  const free = await claim(t.id);
+  if (!free) { sending = false; say('همین ضبط الان داره از یه پنجره‌ی دیگه می‌ره.'); return; }
   let st = sentLog()[t.id] || null;
   if (st && st.done) {
-    if (Date.now() - sendArmed > 5000) { sendArmed = Date.now(); say('اینو قبلاً فرستادی. اگه می‌خوای یه نسخه‌ی دیگه هم بفرستی، یه بار دیگه بزن.'); return; }
+    if (Date.now() - sendArmed > 5000) { sendArmed = Date.now(); sending = false; free(); say('اینو قبلاً فرستادی. اگه می‌خوای یه نسخه‌ی دیگه هم بفرستی، یه بار دیگه بزن.'); return; }
     st = null;
   }
   sendArmed = 0;
@@ -777,6 +787,7 @@ async function sendTake() {
     say('نرفت. اینترنت رو چک کن و دوباره بزن؛ از همون‌جا که مونده ادامه می‌ده و ضبطت سر جاشه.' + (m && m !== 'Failed to fetch' && m !== 'Load failed' ? ' (' + m.slice(0, 80) + ')' : ''));
   } finally {
     sending = false;
+    free();
     b.removeAttribute('aria-busy');
     if (!body.classList.contains('recording')) letWake();
     if (take === t) paintSend(false);

@@ -1479,12 +1479,12 @@ async function daily() {
     const r = await fetch('daily.json?x=' + dayAsked, {cache: 'no-store'});
     if (!r.ok) return;
     const j = await r.json();
-    if (!j || !j.d || (state.news && state.news.at === j.at && state.news.of === state.pages.length)) return;
+    if (!j || !j.d || (state.news && state.news.at === j.at && state.news.of === state.pages.length && state.news.v === 2)) return;   // v: read by this version of the page, not by an older one that was still open
     const p = await openDaily(j), cards = p.cards || [];
     let n = 0;
     takeIn();
     samePages(p);
-    state.news = {at: j.at, of: state.pages.length, pages: p.pages || {}};
+    state.news = {at: j.at, of: state.pages.length, v: 2, pages: p.pages || {}};
     cards.slice().reverse().forEach(c => {
       try {
         const had = CARDS.find(x => x.id === c.id || same(x.url, c.u)), asked = state.wait.find(x => x.id === c.id || same(x.url, c.u));

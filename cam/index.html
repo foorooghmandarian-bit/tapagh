@@ -262,7 +262,8 @@ function normalize(o) {
   const out = {t: str(o.t, 300), p: str(o.p, 120), k: str(o.k, 60), f, b};
   if (['me', 'book', 'full', 'short'].indexOf(o.ver) >= 0) out.ver = o.ver;   // which of a card's texts this is: «تیکه‌های کتاب» me/book, «دونفره» full/short
   if (o.ed === 1) out.ed = 1;   // «دونفره»: he changed this text himself
-  if (o.hold === 1) out.hold = 1;   // «ویدیو و کتاب» and «دونفره»: this take waits in Drive until he says «done»
+  if (o.hold === 1) out.hold = 1;   // «دونفره», «آواز», «شعر», «لینک», «خلاقیت»: this take waits in Drive until he says «done»
+  if (/^https:\/\/[^\s"'<>]+$/.test(str(o.reel, 300))) out.reel = str(o.reel, 300);   // «ویدیو»: the reel this take belongs to; it comes into the edit too
   return out;
 }
 function fromB64(b64) {
@@ -736,10 +737,11 @@ async function sendTake() {
   if (script && script.ver) meta.ver = script.ver;   // «تیکه‌های کتاب»: which text he read ('me' = the card's own text, 'book' = «فقط کتاب»)
   if (script && script.ed) meta.ed = 1;
   // the words he changed himself, and the words and chords he typed in for a song, stand nowhere else: they go along with the take
-  if (script && (script.ed || /^avaz-/.test(script.f || ''))) meta.text = script.b.map(r => r.x).filter(Boolean).join('\n\n').slice(0, 2400);
-  // «ویدیو و کتاب» and «دونفره»: he has these edited when he says «done», not by the hourly edit. That one takes a take only when all its parts are there and
+  if (script && script.reel) meta.reel = script.reel;
+  if (script && (script.ed || script.reel || /^avaz-/.test(script.f || ''))) meta.text = script.b.map(r => r.x).filter(Boolean).join('\n\n').slice(0, 2400);
+  // «دونفره» and the others with hold: he has these edited when he says «done», not by the hourly edit («ویدیو» takes go by themselves since 24 Dec 2026). That one takes a take only when all its parts are there and
   // add up to its size, so a waiting take is announced with one more part than it has; real = what is really there
-  const hold = !!(script && script.hold) || /^(vid|duo|khal)-/.test(t.name);
+  const hold = !!(script && script.hold) || /^(duo|khal)-/.test(t.name);
   if (hold) { meta.hold = 'done'; meta.real = {parts, size: total}; meta.note = 'این ضبط فقط وقتی ادیت می‌شه که خودش بگه done؛ ادیتِ خودکارِ ساعتی بهش دست نزنه.'; }
   const b = $('sendBtn');
   sending = true;

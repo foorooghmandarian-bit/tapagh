@@ -503,7 +503,7 @@ function paintHook(c) {
 function paintDone(c) {
   const d = node(c).querySelector('.done'), v = state.done[c.id];
   d.hidden = !v;
-  d.textContent = v === 'sent' ? 'ضبط و فرستاده شد ✓ حالا تو چت بگو done' : 'ضبط شد ✓';
+  d.textContent = v === 'sent' ? 'ضبط و فرستاده شد ✓ خودش ادیت می‌شه' : 'ضبط شد ✓';
 }
 function paintText(c) {
   const s = node(c), txt = s.querySelector('.txt'), b = s.querySelector('[data-a="edit"]'), hk = s.querySelector('h2.hook');
@@ -750,8 +750,8 @@ function b64url(str) {
   for (let i = 0; i < bytes.length; i += 0x8000) bin += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000));
   return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
 }
-// hold: these takes wait in Drive until he says «done» in the chat, so the camera page sends them marked that way
-const scriptOf = c => ({t: hookOf(c), p: APP, k: 'vid-' + c.id, f: 'vid-' + c.id, hold: 1, ed: changed(c) ? 1 : 0, b: textOf(c).map(x => ({x, k: '', h: 0, a: 0}))});
+// reel: the video this text was written for; the take is edited by itself, like those of «کتاب», and this reel comes into the edit too
+const scriptOf = c => ({t: hookOf(c), p: APP, k: 'vid-' + c.id, f: 'vid-' + c.id, reel: (c.v && c.v.url) || '', ed: changed(c) ? 1 : 0, b: textOf(c).map(x => ({x, k: '', h: 0, a: 0}))});
 const cardOf = name => { const m = /^vid-(.+)-\d{4}-\d{4}\.[a-z0-9]+$/i.exec(String(name || '')); return (m && byId(m[1])) || null; };
 const doc = u => { try { return u.frame.contentWindow.document; } catch (e) { return null; } };
 const st = u => { try { return u.frame.contentWindow.__cam.state; } catch (e) { return null; } };
@@ -1075,7 +1075,7 @@ function watch() {
     holdTake(u.take.id, false);
     state.done[u.card.id] = 'sent';
     save();
-    toast(title(u.card) + ' رسید ✓ رفت تو درایوت. حالا تو چت بگو done.', 7000);
+    toast(title(u.card) + ' رسید ✓ رفت تو درایوت. خودش ادیت می‌شه، با خودِ همون ریل.', 7000);
     pump();
     paint();
     refreshLeft();

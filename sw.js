@@ -14,6 +14,7 @@ self.addEventListener('fetch', e => {
   if (req.method !== 'GET') return;
   // the episode file always comes from the network (the page keeps its own copy for offline use)
   if (new URL(req.url).pathname.endsWith('/pod.enc')) return;
+  if (new URL(req.url).pathname.includes('/khalaghiat/v/')) return;   // the videos: played in parts, never kept
   if (req.mode === 'navigate') {
     // only the recorder's own page is kept for offline use; other pages here (cam/) always come from the network
     const root = new URL(req.url).pathname === new URL('./', self.registration.scope).pathname;

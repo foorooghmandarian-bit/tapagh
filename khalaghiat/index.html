@@ -1,0 +1,1491 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#16181d">
+<meta name="format-detection" content="telephone=no">
+<meta name="robots" content="noindex">
+<title>خلاقیت</title>
+<meta name="description" content="هر ویدیو با نوشته‌های فارسی، و زیرش چند تا متن از کتاب‌ها درباره‌ی همون موضوع.">
+<link rel="icon" type="image/png" sizes="192x192" href="../icon-192.png">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;600;800;900&display=swap">
+<style>
+/* IDEA    a video whose writing has been made Persian, and under it several texts on the same subject, each from another book; he records the ones he wants
+   COLOUR  near-black round the video, like the video itself; one flat dark colour per text, white ink
+   TYPE    Vazirmatn 900 for the first sentence, 400 for the reading text
+   LAYOUT  a video first, then the list of its texts, then one card per text; one column up to 640px; recording happens on the card itself, with a dock at the foot of the page */
+:root{color-scheme:dark;--ink:#16181d;--rec:#e5383b;--font:Vazirmatn,Tahoma,"Segoe UI",system-ui,sans-serif}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{height:100%;margin:0}
+body{background:var(--ink);color:#fff;font:16px/1.8 var(--font);overflow:hidden;-webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent;-webkit-text-size-adjust:100%}
+button{font:inherit;color:inherit;cursor:pointer}
+bdi.en{font-weight:800}
+.nb{white-space:nowrap}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+.top{position:fixed;top:0;inset-inline:0;z-index:5;display:flex;justify-content:space-between;align-items:center;padding:12px 14px;pointer-events:none}
+.pill{padding:5px 14px;border-radius:99px;background:rgba(10,10,12,.6);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);color:#fff;font-size:14px;line-height:1.6;font-weight:800;white-space:nowrap}
+.pill.n{font-weight:600}
+
+.feed{position:fixed;inset:0;overflow-y:auto;scroll-snap-type:y proximity;overscroll-behavior-y:contain;scrollbar-width:none}
+.feed::-webkit-scrollbar{display:none}
+.card{min-height:100%;scroll-snap-align:start;background:var(--c);color:var(--k);display:flex}
+.col{width:100%;max-width:640px;margin:0 auto;padding:68px max(20px,5vw) 30px;display:flex;flex-direction:column}
+.chip{display:flex;flex-wrap:wrap;gap:2px 10px;align-items:baseline;margin:0 0 14px;font-size:13.5px;line-height:1.7;font-weight:600;opacity:.88}
+.hook{margin:0 0 18px;font-weight:900;font-size:clamp(25px,6.6vw,36px);line-height:1.5;text-wrap:balance}
+.txt p{margin:0 0 .85em;font-size:clamp(17px,4.5vw,19.5px);line-height:2.05}
+.own{display:block;width:100%;margin:0 0 14px;padding:12px 14px;border:2px solid color-mix(in srgb,currentColor 45%,transparent);border-radius:16px;background:color-mix(in srgb,currentColor 8%,transparent);color:inherit;font:inherit;font-size:clamp(17px,4.5vw,19.5px);line-height:2.05;resize:none;overflow:hidden;unicode-bidi:plaintext;-webkit-user-select:text;user-select:text}
+.own.h{font-weight:900;font-size:clamp(21px,5.6vw,28px);line-height:1.5}
+.own:focus{outline:none;border-color:currentColor}
+.ownn{margin:0 0 14px;font-size:14px;line-height:1.9;font-weight:700;display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center}
+.ownn button{border:0;background:none;color:inherit;font:inherit;text-decoration:underline;text-underline-offset:4px;padding:8px 0;min-height:44px}
+.dmq{margin:0 0 16px;padding:9px 14px 10px;border:1.5px solid currentColor;border-radius:18px 18px 18px 5px;font-size:15.5px;line-height:1.85}
+.dmq b{display:block;font-size:12.5px;font-weight:700;opacity:.75;margin:0 0 3px}
+.dmq p{margin:0}
+.src{margin:4px 0 0;font-size:13.5px;line-height:1.7;opacity:.8}
+.cap{display:none}
+.cap p{margin:0 0 .8em;font-size:clamp(17px,4.5vw,19.5px);line-height:2}
+.cap .tags{font-size:15px;line-height:1.9;opacity:.9}
+.card[data-view="cap"] .txt,.card[data-view="cap"] .src{display:none}
+.card[data-view="cap"] .cap{display:block}
+.acts{margin-top:auto;padding-top:22px;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.btn{min-height:46px;padding:0 16px;border-radius:99px;border:1.5px solid currentColor;background:none;font-size:14.5px;line-height:1.5;font-weight:800;white-space:nowrap;display:inline-flex;align-items:center;gap:8px;touch-action:manipulation;-webkit-appearance:none;appearance:none}
+.btn.go{background:var(--k);color:var(--c);border-color:var(--k)}
+.btn.go i{width:12px;height:12px;border-radius:50%;background:var(--rec);flex:none}
+.btn:focus-visible,.bar button:focus-visible{outline:3px solid currentColor;outline-offset:2px}
+.meta{flex-basis:100%;display:flex;flex-wrap:wrap;gap:4px 12px;margin:6px 0 0;font-size:13px;line-height:1.7;opacity:.85}
+.done{font-weight:800}
+/* a card's top row: the book on one side, «ضبط کن» on the other; × (delete the card on this phone) with the buttons at the end */
+.head{display:flex;align-items:flex-start;gap:10px;margin:0 0 14px}
+.head .chip{flex:1;margin:0}
+.head .btn.go{flex:none;margin-top:-8px}
+.x{flex:none;width:46px;height:46px;border-radius:50%;border:1.5px solid currentColor;background:none;font-size:24px;line-height:1;font-weight:600;display:inline-flex;align-items:center;justify-content:center;opacity:.8;touch-action:manipulation;-webkit-appearance:none;appearance:none}
+.x:focus-visible{outline:3px solid currentColor;outline-offset:2px}
+.vid{display:flex;align-items:center;gap:12px;margin:0 0 16px;padding-block:9px;padding-inline:10px 14px;border-radius:14px;background:color-mix(in srgb,var(--k) 13%,transparent);color:inherit;text-decoration:none;font-size:14.5px;line-height:1.7;font-weight:700;touch-action:manipulation}
+.vid i{flex:none;width:34px;height:34px;border-radius:50%;background:var(--k);display:grid;place-items:center}
+.vid i::before{content:"";margin-left:3px;border-style:solid;border-width:7px 0 7px 11px;border-color:transparent transparent transparent var(--c)}
+.vid span{flex:1}
+.vid small{display:block;font-size:12.5px;line-height:1.6;font-weight:600;opacity:.82}
+.vid b{flex:none;font-size:13px;font-weight:800;text-decoration:underline;text-underline-offset:4px}
+.vid:focus-visible{outline:3px solid currentColor;outline-offset:2px}
+.none{min-height:100%;display:grid;place-content:center;gap:8px;padding:80px 28px;text-align:center}
+.none h2{margin:0;font-size:24px;line-height:1.6;font-weight:900}
+.none p{margin:0;font-size:16px;line-height:1.95;opacity:.85}
+.cap .capt{white-space:pre-line}
+.restore{scroll-snap-align:end;padding:34px 20px 70px;text-align:center;font-size:14.5px;line-height:1.8;color:#fff}
+.restore p{margin:0 0 12px}
+.restore button{min-height:44px;padding:0 18px;border-radius:99px;border:1.5px solid rgba(255,255,255,.6);background:none;color:#fff;font-size:14.5px;font-weight:800;touch-action:manipulation}
+.undo{position:fixed;inset-inline:0;top:58px;z-index:61;margin:0 auto;width:max-content;max-width:92vw;display:flex;align-items:center;gap:12px;padding:6px 8px 6px 16px;border-radius:14px;background:#0d0f13;border:1px solid rgba(255,255,255,.28);box-shadow:0 6px 22px rgba(0,0,0,.45);color:#fff;font-size:14px;line-height:1.7;font-weight:600}
+.undo button{min-height:38px;padding:0 15px;border-radius:99px;border:1.5px solid #fff;background:#fff;color:#0d0f13;font-size:14px;font-weight:800;touch-action:manipulation}
+
+/* every take has its own copy of the site's camera page in a frame: small beside the dock while it records, out of sight while it sends, and filling the page only for a look at the take or for the camera's own settings */
+.fr{position:fixed;overflow:hidden;background:#000}
+.fr iframe{position:absolute;inset:0;width:100%;height:100%;border:0;background:#000}
+.fr.mini{z-index:41;left:max(12px,calc(50vw - 336px - var(--tw,90px)));bottom:calc(var(--dock,76px) + 10px);width:var(--tw,90px);height:var(--th,160px);border-radius:14px;box-shadow:0 0 0 2px #fff,0 8px 26px rgba(0,0,0,.55);pointer-events:none;transition:width .25s ease,height .25s ease}
+.fr.bg{display:none}
+.fr.full{z-index:50;inset:0 0 calc(54px + env(safe-area-inset-bottom,0px)) 0}
+.bar{position:fixed;inset-inline:0;bottom:0;z-index:51;height:calc(54px + env(safe-area-inset-bottom,0px));display:flex;align-items:center;gap:12px;padding:0 12px env(safe-area-inset-bottom,0px);background:#0d0f13;border-top:1px solid rgba(255,255,255,.14)}
+.bar button{min-height:40px;padding:0 14px;border-radius:99px;border:1.5px solid rgba(255,255,255,.5);background:none;color:#fff;font-size:14px;font-weight:800;white-space:nowrap;touch-action:manipulation}
+.bar span{font-size:13px;line-height:1.6;color:#ffd166;font-weight:600}
+
+/* the dock: what the recording is doing and its buttons, at the foot of the page; the card and its text stay where they are */
+.dock{position:fixed;inset-inline:0;bottom:0;z-index:40;padding:0 10px max(10px,env(safe-area-inset-bottom,0px));pointer-events:none}
+.dock-in{max-width:640px;margin:0 auto;border-radius:18px;background:#0d0f13;border:1px solid rgba(255,255,255,.18);box-shadow:0 8px 30px rgba(0,0,0,.5);color:#fff;overflow:hidden;pointer-events:auto}
+.drow{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;padding:10px 12px}
+.drow + .drow{border-top:1px solid rgba(255,255,255,.13)}
+.drow .dot{width:11px;height:11px;border-radius:50%;background:var(--rec);flex:none;animation:blink 1s steps(2) infinite}
+@keyframes blink{50%{opacity:.2}}
+.drow .t{font-size:18px;line-height:1.4;font-weight:900;font-variant-numeric:tabular-nums}
+.drow .say{flex:1 1 170px;margin:0;font-size:14px;line-height:1.75;font-weight:600}
+.drow.small .say{font-size:13px;opacity:.92}
+.dbtns{display:flex;flex-wrap:wrap;gap:8px}
+.dbtn{min-height:42px;padding:0 15px;border-radius:99px;border:1.5px solid rgba(255,255,255,.5);background:none;color:#fff;font-size:14px;line-height:1.5;font-weight:800;white-space:nowrap;touch-action:manipulation;-webkit-appearance:none;appearance:none}
+.dbtn.stop{background:var(--rec);border-color:var(--rec)}
+.dbtn.ok{background:#fff;color:#0d0f13;border-color:#fff}
+.dbtn:focus-visible{outline:3px solid #fff;outline-offset:2px}
+/* one question before a new take takes the place of an old one */
+.ask{position:fixed;inset:0;z-index:70;display:grid;place-items:center;padding:20px;background:rgba(0,0,0,.6)}
+.ask[hidden]{display:none}
+.ask-in{width:100%;max-width:340px;padding:20px 20px 16px;border-radius:20px;background:#0d0f13;border:1px solid rgba(255,255,255,.28);box-shadow:0 10px 40px rgba(0,0,0,.6);color:#fff;text-align:center}
+.ask-in p{margin:0 0 16px;font-size:18px;line-height:1.8;font-weight:800}
+.ask-in div{display:flex;gap:10px}
+.ask-in .dbtn{flex:1;min-height:50px;font-size:16px}
+body.docked .feed{padding-bottom:calc(var(--dock,0px) + 8px)}
+.feed.reading{scroll-snap-type:none}
+.feed:focus{outline:none}
+.btn.go.on i{border-radius:3px}
+
+.toast{position:fixed;inset-inline:0;top:58px;z-index:60;margin:0 auto;width:max-content;max-width:88vw;padding:8px 16px;border-radius:14px;background:#0d0f13;border:1px solid rgba(255,255,255,.28);box-shadow:0 6px 22px rgba(0,0,0,.45);color:#fff;font-size:14px;line-height:1.7;font-weight:600;text-align:center;opacity:0;transform:translateY(-8px);transition:opacity .2s ease,transform .2s ease;pointer-events:none}
+.toast.on{opacity:1;transform:none}
+.pills{display:flex;gap:8px;align-items:center}
+.pill.tap{pointer-events:auto;border:0;-webkit-appearance:none;appearance:none;touch-action:manipulation}
+.pill.tap:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.film{min-height:100%;scroll-snap-align:start;background:#0b0d11;color:#fff;display:flex}
+.film .col{padding-top:64px}
+.film h2{margin:0;font-weight:900;font-size:clamp(25px,6.6vw,34px);line-height:1.5;text-align:center}
+.film .who{margin:0 0 14px;font-size:14px;line-height:1.7;text-align:center;opacity:.8}
+.film video{display:block;align-self:center;width:min(100%,calc(58vh * 9 / 16));height:auto;aspect-ratio:9/16;border-radius:18px;background:#000;box-shadow:0 0 0 1px rgba(255,255,255,.16)}
+.film .btn{text-decoration:none;color:inherit}
+.film .btn.save{background:#fff;color:#0b0d11;border-color:#fff}
+.fbtns{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:16px 0 30px}
+.film h3{margin:0 0 4px;font-size:19px;line-height:1.7;font-weight:900}
+.film .how{margin:0 0 14px;font-size:14.5px;line-height:1.9;opacity:.85}
+.toc{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.toc button{width:100%;min-height:60px;display:flex;align-items:center;gap:12px;padding:10px 12px;border:0;border-radius:16px;background:var(--c);color:var(--k);text-align:start;touch-action:manipulation;-webkit-appearance:none;appearance:none}
+.toc b{display:block;font-size:15.5px;line-height:1.75;font-weight:800}
+.toc small{display:block;font-size:13px;line-height:1.7;opacity:.84}
+.toc .n{flex:none;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:rgba(255,255,255,.16);font-size:14px;line-height:1;font-weight:800}
+.toc .did{color:#c9f7d6;font-weight:800;opacity:1}
+.toc button:focus-visible,.film .btn:focus-visible{outline:3px solid #fff;outline-offset:2px}
+button.vid{width:100%;border:0;text-align:start;-webkit-appearance:none;appearance:none}
+</style>
+</head>
+<body>
+<header class="top">
+<span class="pill">خلاقیت</span>
+<span class="pills"><button type="button" class="pill tap" id="camFull" aria-label="صفحه‌ی خودِ دوربین، برای عوض کردنِ دوربین و کادر">تنظیمِ دوربین</button><span class="pill n" id="count"></span></span>
+</header>
+<main class="feed" id="feed" tabindex="-1" aria-label="خلاقیت"></main>
+
+<div class="dock" id="dock" hidden>
+<div class="dock-in">
+<div class="drow" id="dLive" hidden>
+<i class="dot" id="dDot" hidden></i><b class="t" id="dTime" hidden></b>
+<p class="say" id="dSay" role="status" aria-live="polite"></p>
+<span class="dbtns" id="dBtns"></span>
+</div>
+<div class="drow" id="dLeft" hidden>
+<p class="say" id="lSay"></p>
+<span class="dbtns"><button type="button" class="dbtn ok" id="lGo" data-d="resume">ادامه‌ی فرستادن</button><button type="button" class="dbtn" id="lDel" data-d="forget">پاکش کن</button></span>
+</div>
+<div class="drow small" id="dJobs" hidden>
+<p class="say" id="jSay" role="status" aria-live="polite"></p>
+<span class="dbtns"><button type="button" class="dbtn ok" id="jGo" data-d="retryjob" hidden>دوباره بفرست</button></span>
+</div>
+</div>
+</div>
+
+<div class="bar" id="bar" hidden><button type="button" id="camBack">برگشت به متن‌ها</button><span id="camNote" role="status" aria-live="polite"></span></div>
+<p class="toast" id="toast" role="status" aria-live="polite"></p>
+<div class="undo" id="undo" hidden><span role="status" aria-live="polite">کارت پاک شد.</span><button type="button" id="undoBtn">برگردون</button></div>
+
+<script type="application/json" id="cards">
+[
+ {
+  "id": "dobaba",
+  "name": "دو تا بابا",
+  "by": "__genesis.ai__",
+  "url": "https://www.instagram.com/reel/Dg8O-pUT6nj/",
+  "mp4": "v/dobaba.mp4",
+  "jpg": "v/dobaba.jpg",
+  "file": "دو تا بابا - فارسی.mp4",
+  "alt": "دو تا بابا و دو تا پسر، تو ۵ و ۱۲ و ۱۸ سالگی: یکی سنگا رو از جلوی پای پسرش برمی‌داره، یکی کنارش راه می‌ره و می‌ذاره بیفته و بلند شه",
+  "texts": [
+   {
+    "id": "bad",
+    "en": "The Anxious Generation",
+    "by": "نسلِ مضطرب · جاناتان هایت",
+    "c": "#1d4a38",
+    "src": "قصه‌ی درختا از فصلِ ۳ِ کتابه، راه‌حلش از فصلِ ۱۱: کاری که بچه تا حالا تنهایی انجام نداده",
+    "dm": {
+     "g": "f",
+     "t": "پسرم یازده سالشه و هنوز روش نمی‌شه خودش از سوپری یه چیزی بخره | همیشه من به جاش حرف زدم | حالا می‌ترسم اگه یه روز من نباشم چی می‌شه"
+    },
+    "hooks": [
+     "بچه‌ای که هیچ‌وقت نذاشتی زمین بخوره، اولین زمین خوردنش رو کجا تجربه می‌کنه؟",
+     "آخرین باری که بچه‌ت یه کاری رو تنهایی انجام داد، کِی بود؟",
+     "چجوری بچه‌ای بزرگ کنی که با اولین سختی نشکنه؟",
+     "داری از بچه‌ت مراقبت می‌کنی یا نمی‌ذاری قوی بشه؟"
+    ],
+    "body": [
+     "مشکلِ الانت اینه که هر چی جلوی راهِ بچه‌ت باشه، زودتر از خودش برش می‌داری. کیفش رو تو می‌بندی و با معلمش تو حرف می‌زنی. با دوستش هم که قهر می‌کنه، تو زنگ می‌زنی به مامانِ دوستش. همه‌ش هم از سرِ دوست داشتنه، چون طاقتِ دیدنِ ناراحتیش رو نداری.",
+     "چرا باید عوضش کنی؟ چون بچه از این کارِ تو یه چیزِ دیگه می‌فهمه. با خودش می‌گه «حتماً خودم نمی‌تونم که همیشه بابام انجامش می‌ده». برای همین الان برای سفارش دادنِ یه بستنی هم برمی‌گرده و به تو نگاه می‌کنه. هر سال هم چیزایی که ازشون می‌ترسه بیشتر می‌شن، چون هیچ‌کدومشون رو یه بار هم تنهایی امتحان نکرده.",
+     "جاناتان هایت تو کتابِ «نسلِ مضطرب» قصه‌ی یه گلخونه‌ی خیلی بزرگ رو می‌گه که وسطِ بیابون ساخته بودن. درختای توش تند قد کشیدن، ولی قبل از اینکه کامل بزرگ بشن، افتادن. چون اون تو باد نمیومد. درخت رو باد تکون می‌ده و اونم برای اینکه نیفته، ریشه‌هاش رو محکم‌تر می‌کنه. بچه‌ی تو هم تا یه چیزی تکونش نده، نمی‌فهمه چقدر محکم می‌تونه وایسه.",
+     "حالا چی کار کنی؟ هایت می‌گه بذار بچه‌ت یه کاری رو انجام بده که تا حالا هیچ‌وقت تنهایی انجامش نداده. با هم بشینین و انتخابش کنین. مثلاً خودش بره نون بخره، یا ساندویچِ شام رو اون درست کنه، یا خودش به معلمش بگه کجای درس رو نفهمیده. فقط یه کاری باشه که اگه خراب شد، کسی آسیب نبینه.",
+     "وقتی هم داره انجامش می‌ده، نرو بالای سرش. ممکنه نونِ اشتباهی بخره و بقیه‌ی پول رو هم جا بذاره. ولی وقتی برمی‌گرده خونه، یه کاری رو بلده که صبح بلد نبود. هم تو می‌بینی که می‌تونه، هم خودش."
+    ],
+    "cap": "یه لیست بنویس از کارایی که بچه‌ت خودش بلده، ولی هنوز تو براش انجامشون می‌دی. خودت هم از طولانی بودنش تعجب می‌کنی.\n\nاولین کاری که از این لیست خط می‌زنی و می‌سپری به خودش، چیه؟\n\nویدیو از @__genesis.ai__",
+    "tags": "#فروغمند #روانشناسی #فرزندپروری #پدر_و_پسر #تربیت_کودک",
+    "k": "#ffffff"
+   },
+   {
+    "id": "bahash",
+    "en": "The Let Them Theory",
+    "by": "تئوریِ «بذار» · مل رابینز",
+    "c": "#33404d",
+    "src": "از فصلِ ۱۶ِ کتاب: هر چی بیشتر نجاتش بدی، بیشتر گیر می‌کنه",
+    "dm": {
+     "g": "f",
+     "t": "دخترم هشت سالشه و هر شب میاد وسطِ ما می‌خوابه | می‌گم برو اتاقت، گریه می‌کنه و دلم نمیاد | دارم لوسش می‌کنم؟"
+    },
+    "hooks": [
+     "وقتی بچه‌ت می‌ترسه، فراریش می‌دی یا باهاش می‌ری جلو؟",
+     "چرا هر چی بیشتر نجاتش می‌دی، بیشتر می‌ترسه؟",
+     "چجوری کنارِ بچه‌ت باشی، بدونِ اینکه به جاش انجامش بدی؟",
+     "هر بار که از ترسش نجاتش می‌دی، داری بهش می‌گی «تو نمی‌تونی»."
+    ],
+    "body": [
+     "مشکلِ الانت اینه که تا بچه‌ت از یه چیزی می‌ترسه، زود از دستِ اون چیز نجاتش می‌دی. می‌گه «نمی‌خوام برم تولد»، می‌گی «باشه، نرو». می‌گه «تو اتاقم می‌ترسم»، می‌گی «بیا پیشِ خودمون بخواب». همون لحظه آروم می‌شه و تو هم خیالت راحت می‌شه.",
+     "چرا نباید همین‌جوری پیش بری؟ چون فرداش از چیزای بیشتری می‌ترسه. مل رابینز تو کتابِ «تئوریِ بذار» می‌گه این بلا رو سرِ دخترِ خودش آورده. دخترش نصفه‌شبا با ترس بیدار می‌شد و میومد پایین، اونم کفِ اتاقِ خودشون براش جا انداخت. شیش ماه هر شب همون‌جا خوابید. بعد کم‌کم از مدرسه هم ترسید، از تنها نشستن تو ماشین هم ترسید. رابینز می‌گه با اون جای خواب، هر شب داشته به دخترش می‌گفته «تو زورت به این نمی‌رسه».",
+     "حالا چی کار کنی؟ رابینز می‌گه اول بغلش کن و بگو «می‌دونم ترسیدی». نگو «ترس نداره که»، چون اون واقعاً ترسیده. بعد بهش بگو «ولی مطمئنم از پسش برمیای، منم کنارتم». بعد دستش رو بگیر و تا دمِ همون کاری که ازش می‌ترسه باهاش برو، ولی خودِ کار رو بذار اون انجام بده.",
+     "خودش هم آخرش با کمکِ یه روان‌شناس همین کار رو کرد. هر شب پا شد، دخترش رو برگردوند تو تختِ خودش و پشتِ در وایساد تا خوابش ببره. می‌گه شبای اول که دخترش التماس می‌کرد، حس می‌کرده یه هیولاست. ولی حدودِ پنج شب بیشتر طول نکشید.",
+     "پس تولدِ بعدی که گفت «نمی‌خوام برم»، تا دمِ در باهاش برو و بگو «یه ربع بمون، من همین‌جا تو ماشینم». اون یه ربع رو که موند، دفعه‌ی بعد لازم نیست تو بهش بگی «می‌تونی»، چون خودش یه بار دیده که تونسته."
+    ],
+    "cap": "بعضی وقتا سخت‌ترین جای مامان یا بابا بودن، پشتِ در وایسادنه. صدای گریه‌ش رو می‌شنوی و باید یادِ خودت بندازی که داری کمکش می‌کنی.\n\nآخرین بار از چی نجاتش دادی که خودش از پسش برمیومد؟\n\nاگه هم ترسش چند هفته‌ست کم نشده، تنهایی باهاش نجنگ و با یه روان‌شناسِ کودک حرف بزن.\n\nویدیو از @__genesis.ai__",
+    "tags": "#فروغمند #روانشناسی #ترس_کودک #فرزندپروری #اضطراب",
+    "k": "#ffffff"
+   },
+   {
+    "id": "bandekafsh",
+    "en": "Raising an Emotionally Intelligent Child",
+    "by": "پرورشِ هوشِ هیجانیِ بچه‌ها · جان گاتمن",
+    "c": "#5c3524",
+    "src": "راه‌حلش از فصلِ ۴ِ کتابه: قدم‌به‌قدم یاد دادن. حرفِ باباها هم از فصلِ ۶",
+    "dm": {
+     "g": "m",
+     "t": "پسرم هر کاری بهش می‌گم، می‌گه بابا تو انجام بده من بلد نیستم | هنوز دستش هم بهش نخورده‌ها | این رو از کجا یاد گرفته؟"
+    },
+    "hooks": [
+     "تو هم به بچه‌ت می‌گی «بده خودم، تو بلد نیستی»؟",
+     "چرا بچه‌ت قبل از اینکه امتحان کنه، می‌گه «من بلد نیستم»؟",
+     "چجوری یه کاری رو یادِ بچه‌ت بدی، بدونِ اینکه از دستش بگیری؟",
+     "وقتی بچه‌ت داره یه کاری رو خراب می‌کنه، چند ثانیه طاقت میاری؟"
+    ],
+    "body": [
+     "همه‌مون یه بار این کار رو کردیم. بچه داره بندِ کفشش رو می‌بنده، گره‌ش باز می‌شه، دیرمون هم شده، و می‌گیم «بده خودم». مشکلِ الانت همینه: تا کارش خراب می‌شه، از دستش می‌گیری.",
+     "چرا باید عوضش کنی؟ چون تو فقط یه کفش بستی، ولی اون یه چیزی درباره‌ی خودش یاد گرفت. جان گاتمن تو کتابِ «پرورشِ هوشِ هیجانیِ بچه‌ها» می‌گه وقتی بابا وسطِ کار از دستِ بچه می‌گیره، برای بچه می‌شه مدرکِ اینکه «من عرضه‌ش رو ندارم». برای همین دفعه‌ی بعد، قبل از اینکه دست به بندِ کفشش بزنه، پاش رو دراز می‌کنه جلوت و می‌گه «تو ببند، من بلد نیستم».",
+     "حالا چی کار کنی؟ گاتمن سه تا قدم می‌گه. اول، آروم و کوتاه بهش بگو چی کار کنه، همون‌قدر که بتونه شروع کنه. دوم، صبر کن تا یه جاش رو درست انجام بده. تو این مدت دستات رو بذار تو جیبت که وسوسه نشی. سوم، دقیق بهش بگو کجاش رو درست رفته. مثلاً بگو «آفرین، گره‌ی اول رو خودت سفت کردی».",
+     "بعد یه ذره‌ی دیگه یادش بده و دوباره صبر کن. نگو «عالی بود»، چون نمی‌فهمه کدوم کارش عالی بوده. ولی وقتی می‌شنوه «گره‌ی اولش درسته»، می‌دونه از کجا باید ادامه بده.",
+     "فردا صبح ده دقیقه زودتر بیدارش کن، فقط برای همین بندِ کفش. گره‌ش کج می‌شه و تا سرِ کوچه باز می‌شه. ولی به جای اینکه صدات کنه، خم می‌شه و خودش دوباره می‌بندتش، چون صبح کسی از دستش نگرفته بود."
+    ],
+    "cap": "یه بار از خودت فیلم بگیر، وقتی داری یه چیزی یادِ بچه‌ت می‌دی. بعد بشمار چند ثانیه طول کشید تا دستت رفت جلو. خیلیا فکر می‌کنن صبورن، تا وقتی می‌بینن پنج ثانیه هم نشده.\n\nتو چند ثانیه طاقت میاری؟\n\nویدیو از @__genesis.ai__",
+    "tags": "#فروغمند #روانشناسی #پدر_و_پسر #فرزندپروری #اعتماد_به_نفس",
+    "k": "#ffffff"
+   },
+   {
+    "id": "mashgh",
+    "en": "The Courage to Be Disliked",
+    "by": "شجاعتِ منفور بودن · کیشیمی و کوگا",
+    "c": "#24324a",
+    "src": "از شبِ سومِ کتاب: این کارِ کیه؟",
+    "dm": {
+     "g": "m",
+     "t": "هر شب سرِ مشقِ پسرم تو خونه‌مون دعواست | اگه بالا سرش نباشم هیچی نمی‌نویسه | یعنی ولش کنم؟"
+    },
+    "hooks": [
+     "شبِ امتحانِ بچه‌ت، چرا تویی که خوابت نمی‌بره؟",
+     "این مشقِ بچه‌ته یا مشقِ تو؟",
+     "چجوری کاری کنی که بچه‌ت خودش بره سراغِ درسش؟",
+     "هر شب سرِ درس با بچه‌ت دعوات می‌شه؟"
+    ],
+    "body": [
+     "مشکلِ الانت اینه که کارِ بچه‌ت شده کارِ تو. شبِ امتحانش تو بیشتر از اون دلشوره داری. ده بار می‌پرسی «خوندی؟» و آخرش دعواتون می‌شه. اونم با خیالِ راحت می‌ره می‌خوابه، چون می‌دونه یکی هست که به جاش نگران باشه.",
+     "چرا نباید این‌جوری ادامه بدی؟ چون الان هر شب سرِ یه دفترِ مشق با کسی می‌جنگی که از همه بیشتر دوستش داری. اونم دیگه برای خودش درس نمی‌خونه، فقط می‌خونه که تو دست از سرش برداری. یه روز که بالای سرش نباشی، کتاب رو هم باز نمی‌کنه.",
+     "حالا چی کار کنی؟ کیشیمی و کوگا تو کتابِ «شجاعتِ منفور بودن» می‌گن برای اینکه بفهمی یه کاری مالِ کیه، فقط یه سؤال بپرس: آخرش نتیجه‌ش به کی می‌رسه؟ اگه مشقش رو ننویسه، فردا سرِ کلاس اونه که باید جواب بده. پس درس خوندن کارِ اونه، و هر بار که با داد و بیداد واردش بشی، دعواتون می‌شه.",
+     "ولی نمی‌گن به حالِ خودش ولش کن. می‌گن حواست بهش باشه و یه بار بهش بگو «درس خوندن کارِ خودته، ولی هر وقت کمک خواستی، من هستم». بعد واقعاً برو یه اتاقِ دیگه و تا صدات نکرده، نیا. یه مَثَل هم میارن که می‌گه می‌تونی اسب رو تا لبِ آب ببری، ولی نمی‌تونی به زور آب بهش بدی.",
+     "هفته‌ی اول بهت سخت می‌گذره. ممکنه یه نمره‌ی بد هم بیاره خونه. ولی یه شب میاد دمِ اتاقت و می‌گه «بابا، این رو بلد نیستم، کمکم می‌کنی؟». از اون شب به بعد، داره برای خودش درس می‌خونه."
+    ],
+    "cap": "این سؤال فقط مالِ مشق نیست. دفعه‌ی بعد که سرِ یه چیزی حرص خوردی، از خودت بپرس «نتیجه‌ش به کی می‌رسه؟». لباسی که شوهرت می‌پوشه، رشته‌ای که خواهرت انتخاب کرده، کاری که رفیقت ازش بیرون نمیاد.\n\nکدومش رو این همه سال اشتباهی گذاشته بودی رو دوشِ خودت؟\n\nویدیو از @__genesis.ai__",
+    "tags": "#فروغمند #روانشناسی #شجاعت_منفور_بودن #مشق_شب #فرزندپروری",
+    "k": "#ffffff"
+   },
+   {
+    "id": "takht",
+    "en": "The Montessori Toddler",
+    "by": "نوپای مونته‌سوری · سیمون دیویس",
+    "c": "#5b5a2b",
+    "src": "از فصلِ ۵ِ کتاب: کمکم کن که خودم انجامش بدم",
+    "dm": {
+     "g": "f",
+     "t": "دخترم قبلاً خودش سفره رو می‌نداخت | الان هر چی صداش می‌کنم می‌گه به من چه | چی شد یهو؟"
+    },
+    "hooks": [
+     "بچه‌ت تختش رو مرتب می‌کنه و تو می‌ری دوباره مرتبش می‌کنی؟",
+     "چرا بچه‌ت دیگه تو کارای خونه کمکت نمی‌کنه؟",
+     "چجوری کاری کنی که بچه‌ت خودش بخواد کاراش رو انجام بده؟",
+     "یه کارِ کوچیک هست که ذوقِ بچه‌ت رو کور می‌کنه، و هر روز داری انجامش می‌دی."
+    ],
+    "body": [
+     "بچه‌ت با ذوق میاد و می‌گه «مامان، ببین، تختم رو خودم مرتب کردم!». تو هم می‌گی «آفرین»، ولی تا می‌ره بیرون، ملافه رو صاف می‌کنی. مشکلِ الانت همینه: می‌ذاری کار رو انجام بده، ولی پشتِ سرش خودت یه بارِ دیگه انجامش می‌دی.",
+     "چرا باید این کار رو بذاری کنار؟ چون برمی‌گرده تو اتاق و می‌بینه ملافه صافه. چیزی هم بهت نمی‌گه. فقط فردا دیگه تختش رو مرتب نمی‌کنه، و تو فکر می‌کنی تنبل شده. سیمون دیویس تو کتابِ «نوپای مونته‌سوری» یه جمله آورده که می‌گه هیچی به اندازه‌ی این، زود ذوقِ بچه رو کور نمی‌کنه که کارش رو از اول خودت انجام بدی.",
+     "حالا چی کار کنی؟ دیویس می‌گه کار رو به تیکه‌های کوچیک بشکن. امروز فقط بالش رو بذاره سرِ جاش. یه بار آروم جلوش انجامش بده و اون موقع حرف نزن، چون بچه وقتی فقط نگاه می‌کنه، زودتر یاد می‌گیره. بعد نوبتِ اونه. تو یه چایی برای خودت بریز و همون‌جا کفِ اتاق بشین.",
+     "تا گیر نکرده، کمکش نکن. اگه گیر کرد، فقط همون‌قدر کمکش کن که دوباره راه بیفته، بعد برگرد سرِ چاییت. اگه هم دیرت شده و داری کلافه می‌شی، راستش رو بهش بگو: «امروز من کمکت می‌کنم، فردا دوباره خودت».",
+     "آخرش بالش کج وایساده و ملافه هم چروکه. بهش دست نزن و بذار تا شب همون‌جوری بمونه. چون هر بار که از کنارِ اون تختِ کج رد می‌شه، یادش میاد که خودش مرتبش کرده، و فردا صبح دوباره می‌ره سراغش."
+    ],
+    "cap": "امشب بذار سفره رو بچه‌ت بچینه. قاشق و چنگالا رو برعکس می‌ذاره و لیوانِ تو رو هم یادش می‌ره. تو فقط بشین و غذات رو با همون چنگالِ برعکس بخور.\n\nآخرین کاری که بچه‌ت انجام داد و تو یواشکی درستش کردی، چی بود؟\n\nویدیو از @__genesis.ai__",
+    "tags": "#فروغمند #روانشناسی #مونته_سوری #مادر_و_کودک #فرزندپروری",
+    "k": "#ffffff"
+   },
+   {
+    "id": "lebas",
+    "en": "How to Raise an Adult",
+    "by": "چجوری یه آدم‌بزرگ بار بیاریم · جولی لیتکات‌هیمز",
+    "c": "#4b2f4f",
+    "src": "تو کتابخونه‌ت فقط خلاصه‌ی این کتاب هست. راه‌حلش هم از همونه: کارِ خونه",
+    "dm": {
+     "g": "f",
+     "t": "پسرم امسال رفت دانشگاهِ یه شهرِ دیگه | روزی پنج بار زنگ می‌زنه، امروز پرسید مامان برنج رو چقدر آب بریزم | اول خنده‌م گرفت، بعد گریه‌م گرفت"
+    },
+    "hooks": [
+     "تو هم به بچه‌ت می‌گی «تو فقط درست رو بخون، بقیه‌ش با من»؟",
+     "بچه‌ت هجده سالشه و هنوز بلد نیست لباسش رو بشوره؟",
+     "چجوری بچه‌ای بار بیاری که وقتی از خونه‌ت رفت، گیر نکنه؟",
+     "نمره‌هاش بیسته، ولی بلده یه نیمرو درست کنه؟"
+    ],
+    "body": [
+     "مشکلِ الانت یه جمله‌ست که هر روز به بچه‌ت می‌گی: «تو فقط درست رو بخون، بقیه‌ش با من». ظرفش رو تو می‌شوری، لباسش رو تو اتو می‌کنی، غذاش رو هم می‌بری سرِ میزش. خودت هم خسته‌ای، ولی می‌گی عیب نداره، عوضش اون به یه جایی می‌رسه.",
+     "چرا باید عوضش کنی؟ چون یه روز دانشگاهِ یه شهرِ دیگه قبول می‌شه، و هفته‌ی اول جلوی ماشینِ لباسشویی گریه‌ش می‌گیره. جولی لیتکات‌هیمز سال‌ها تو دانشگاهِ استنفورد مسئولِ همین بچه‌ها بوده. می‌گه نمره‌هاشون عالی بود، ولی بلد نبودن از خودشون مراقبت کنن، و مامان‌باباشون هنوز میومدن و کاراشون رو به جاشون انجام می‌دادن.",
+     "حالا چی کار کنی؟ لیتکات‌هیمز تو کتابِ «چجوری یه آدم‌بزرگ بار بیاریم» می‌گه از کارِ خونه شروع کن، اونم از یه چیزِ ساده. همین هفته شستنِ لباسای خودش رو کامل بسپر بهش. بارِ اول کنارش وایسا و نشونش بده کدوم دکمه رو بزنه. بارِ دوم بذار خودش بزنه و تو فقط نگاه کن. از بارِ سوم به بعد دیگه نرو.",
+     "هر چی هم زودتر شروع کنی، راحت‌تره. بچه‌ی چهارساله خودش دنبالت میاد که «منم کمک کنم؟»، ولی با نوجوون باید کلی چونه بزنی. یه روز هم پیرهنِ سفیدش رو با جورابِ قرمز می‌ندازه تو ماشین و صورتی درش میاره. نه دعواش کن، نه براش یکی دیگه بخر.",
+     "یه هفته که با همون پیرهنِ صورتی بره بیرون، دیگه هیچ‌وقت سفید و رنگی رو با هم نمی‌ریزه. روزی هم که از خونه‌ت می‌ره، می‌دونه که وقتی یه چیزی رو خراب کرد، خودش می‌تونه یه فکری براش بکنه."
+    ],
+    "cap": "هیچ‌وقت به بچه‌ت نگفتی «تو بلد نیستی». گفتی «تو درست رو بخون». ولی آخرش هر دوتاش می‌رسه به یکی که جلوی ماشینِ لباسشویی وایساده و نمی‌دونه کدوم دکمه رو بزنه.\n\nبچه‌ی تو کدوم کارِ خونه رو بلده؟ اگه جوابت «هیچی»ئه، امشب از ظرفا شروع کنین.\n\nویدیو از @__genesis.ai__",
+    "tags": "#فروغمند #روانشناسی #نوجوان #مادر_و_پسر #فرزندپروری",
+    "k": "#ffffff"
+   },
+   {
+    "id": "posht",
+    "en": "Attached",
+    "by": "دل‌بسته · امیر لوین و ریچل هلر",
+    "c": "#17505c",
+    "src": "از فصلِ ۲ و ۷ِ کتاب: کسی که مطمئنه یکی پشتشه، و سه تا کاری که پشتِ یکی بودن لازم داره",
+    "dm": {
+     "g": "f",
+     "t": "بعدِ دو سال تازه فهمیدم شوهرم وام گرفته که کارِ خودش رو راه بندازه | می‌گه بهت نگفتم چون می‌دونستم می‌گی نه | ناراحتم، ولی راست می‌گه، می‌گفتم نه"
+    },
+    "hooks": [
+     "کسی که می‌دونه یکی پشتشه، خیلی دورتر می‌ره.",
+     "وقتی با ذوق می‌گه «می‌خوام یه کارِ تازه شروع کنم»، اولین جمله‌ت چیه؟",
+     "چجوری پشتِ کسی باشی، بدونِ اینکه جلوش رو بگیری؟",
+     "چرا دیگه فکرای تازه‌ش رو اول به تو نمی‌گه؟"
+    ],
+    "body": [
+     "یه شب میاد خونه و با ذوق می‌گه «می‌خوام از کارم بیام بیرون و مغازه‌ی خودم رو بزنم». تو هم زود می‌گی «پس قسطا چی می‌شه؟»، یا می‌گی «وایسا، خودم با داییم حرف می‌زنم برات جورش کنه». مشکلِ الانت اینه که از ترست، یا جلوش رو می‌گیری یا کار رو از دستش درمیاری.",
+     "چرا باید عوضش کنی؟ چون دفعه‌ی بعد دیگه ذوقش رو نمیاره خونه. یا بی‌خبر از تو می‌ره دنبالش و وقتی گیر کرد هم بهت نمی‌گه، یا کلاً ولش می‌کنه و چند سال بعد، وسطِ یه دعوا بهت می‌گه «تو نذاشتی». تو می‌خواستی مراقبش باشی، ولی کم‌کم شدی کسی که باید حرفاش رو ازش قایم کنه.",
+     "حالا چی کار کنی؟ امیر لوین و ریچل هلر تو کتابِ «دل‌بسته» یه چیزی می‌گن که اولش عجیبه: آدم وقتی مطمئنه یکی پشتشه، راحت‌تر تنهایی راه میفته. برای اینکه تو همون آدم باشی، می‌گن سه تا کار لازمه.",
+     "اول، در دسترس باش. یعنی وقتی گیر کرد و زنگ زد، جواب بده و نگو «دیدی گفتم؟». دوم، دخالت نکن. کمکت رو از پشتِ صحنه بهش برسون و تصمیم رو بذار خودش بگیره. سوم، دلگرمش کن. بهش بگو «نمی‌دونم چی می‌شه، ولی می‌دونم از پسش برمیای».",
+     "حسابِ قسطا رو هم بذار برای فردا صبح و دوتایی بشینین پاش، ولی امشب اول ذوقش رو بشنو. ممکنه مغازه‌ش نگیره و یه شب با سرِ پایین برگرده خونه. اگه بدونه اون شب هم بغلش می‌کنی، فرداش دوباره بلند می‌شه و می‌ره دنبالِ یه راهِ دیگه."
+    ],
+    "cap": "به آدمی فکر کن که وقتی بهش زنگ می‌زنی و می‌گی «خراب کردم»، اول می‌پرسه «خودت خوبی؟». خیلی از کارایی که جرئتشون رو داشتی، به خاطرِ همون آدم بوده.\n\nاگه یکی اومد تو ذهنت، همین الان براش بفرستش.\n\nویدیو از @__genesis.ai__",
+    "tags": "#فروغمند #روانشناسی #دلبستگی #زن_و_شوهر #رابطه_عاطفی",
+    "k": "#ffffff"
+   },
+   {
+    "id": "seshanbe",
+    "en": "Mattering",
+    "by": "مهم بودن · جنیفر والاس",
+    "c": "#6a3030",
+    "src": "از فصلِ ۲ِ کتاب: بارِ خوب",
+    "dm": {
+     "g": "f",
+     "t": "برادرم شیش ماهه بیکاره و از اتاقش بیرون نمیاد | مامانم غذاش رو می‌بره می‌ذاره دمِ در | هر چی می‌گیم پاشو یه کاری بکن، بدتر می‌شه"
+    },
+    "hooks": [
+     "پسرت تا ظهر می‌خوابه و فکر می‌کنی تنبله؟",
+     "یه جمله هست که از «پاشو یه کاری بکن» خیلی بهتر جواب می‌ده.",
+     "چجوری کسی رو که ماه‌هاست از اتاقش بیرون نمیاد، برگردونی به زندگی؟",
+     "چرا هر چی کمتر ازش بخوای، بی‌حوصله‌تر می‌شه؟"
+    ],
+    "body": [
+     "یکی تو خونه‌ته که چند ماهه کار پیدا نکرده. هر روز از دیروز دیرتر بیدار می‌شه و درِ اتاقش همیشه بسته‌ست. تو هم دلت می‌سوزه و همه‌ی کاراش رو انجام می‌دی، پول هم می‌ذاری تو کارتش و می‌گی «تو نگرانِ هیچی نباش». مشکلِ الانت همینه: دیگه هیچ‌کس تو این خونه هیچی ازش نمی‌خواد.",
+     "چرا باید عوضش کنی؟ چون وقتی همه‌چی بدونِ اون هم می‌چرخه، کم‌کم باورش می‌شه که بود و نبودش فرقی نداره. تو خیال می‌کنی داری یه بار رو از رو دوشش برمی‌داری، ولی آدم وقتی هیچ باری رو دوشش نیست، دلیلی هم نداره صبح پا شه.",
+     "جنیفر والاس تو کتابِ «مهم بودن» قصه‌ی پسری رو می‌گه به اسمِ ایتن. درسش تموم شده بود، کار پیدا نمی‌کرد و هر روز دیرتر از تخت درمیومد. یه روز زنِ همسایه در زد. شیمی‌درمانی می‌کرد و یکی رو می‌خواست که هفته‌ای دو بار ببردش بیمارستان. ایتن اولش برای پولش رفت. ولی چند هفته بعد دیگه پول نمی‌گرفت، و خودش رفته بود براش چاییِ زنجبیل خریده بود که حالت تهوعش کم بشه. باباش می‌گه حالِ بدِ ایتن فقط از بی‌کاری نبود، از این بود که کسی بهش احتیاج نداشت.",
+     "حالا چی کار کنی؟ والاس می‌گه ازش کمک بخواه. یه کارِ واقعی باشه که اگه انجامش نده، تو لنگ بمونی. مثلاً بگو «من سه‌شنبه‌ها نمی‌رسم مامان‌بزرگ رو ببرم دکتر، می‌شه تو ببریش؟». کارِ الکی بهش نده، چون زود می‌فهمه که داری سرش رو گرم می‌کنی.",
+     "بارِ اول با غرغر می‌ره. ولی از هفته‌ی بعد، سه‌شنبه‌ها ساعتِ نُه یکی کفشاش رو پوشیده و منتظرشه، و اون دیگه نمی‌تونه تا ظهر بخوابه."
+    ],
+    "cap": "بعضیا با «پاشو» از تخت بیرون نمیان، ولی با «بهت احتیاج دارم» میان.\n\nفقط اگه چند هفته‌ست از هیچی خوشحال نمی‌شه، خواب و خوراکش به هم ریخته یا از نبودن حرف می‌زنه، اول ببرش پیشِ روان‌شناس یا روان‌پزشک.\n\nاین هفته از کی می‌خوای کمک بخوای؟\n\nویدیو از @__genesis.ai__",
+    "tags": "#فروغمند #روانشناسی #بیکاری #خانواده #مهم_بودن",
+    "k": "#ffffff"
+   },
+   {
+    "id": "chikar",
+    "en": "The Explosive Child",
+    "by": "بچه‌ی انفجاری · راس گرین",
+    "c": "#2f3f63",
+    "src": "راه‌حلش همونیه که گرین بهش می‌گه «نقشه‌ی ب»: با هم حل کردن، تو سه تا قدم",
+    "dm": {
+     "g": "m",
+     "t": "پسرم چهارده سالشه، هر چی می‌پرسم می‌گه هیچی | دیروز از معلمش شنیدم یه ماهه زنگِ تفریحا تنها می‌شینه | چرا به خودم نگفت؟"
+    },
+    "hooks": [
+     "وقتی بچه‌ت می‌گه «حالا چیکار کنم؟»، چی بهش می‌گی؟",
+     "بچه‌ت گیر کرده؛ خودت درستش می‌کنی یا می‌گی «به من چه»؟",
+     "چجوری مشکلِ بچه‌ت حل بشه، بدونِ اینکه تو به جاش حلش کنی؟",
+     "چرا بچه‌ت دیگه بهت نمی‌گه چی شده؟"
+    ],
+    "body": [
+     "بچه‌ت گیر کرده و می‌گه «حالا چیکار کنم؟». مشکلِ الانت اینه که فقط دو تا جواب بلدی. یا می‌گی «ولش کن، خودم درستش می‌کنم»، یا کلافه می‌شی و می‌گی «به من چه، خودت باید بدونی». یعنی یا همه‌ی کار رو تو انجام می‌دی، یا تنهاش می‌ذاری.",
+     "چرا هیچ‌کدومشون به درد نمی‌خوره؟ چون با اولی یاد می‌گیره بشینه تا تو برسی. با دومی هم یاد می‌گیره دفعه‌ی بعد بهت نگه که گیر کرده، و تو یه روز از زبونِ معلمش می‌شنوی که یه ماهه با هیچ‌کس حرف نمی‌زنه.",
+     "حالا چی کار کنی؟ راس گرین تو کتابِ «بچه‌ی انفجاری» یه راهِ دیگه می‌گه: با هم حلش کنین، تو سه تا قدم. اول فقط بپرس. بگو «می‌بینم این روزا مدرسه رفتن برات سخت شده. چی شده؟» و بعد ساکت شو و گوش بده. نپر وسطِ حرفش که نصیحت کنی، چون چیزی که تو فکر می‌کنی معمولاً با چیزی که اذیتش می‌کنه فرق داره.",
+     "دوم، نگرانیِ خودت رو بگو. مثلاً بگو «منم نگرانم که از درسات عقب بمونی». سوم، بپرس «به نظرت چی کار کنیم که هم تو این‌قدر اذیت نشی، هم از درس عقب نمونی؟» و بذار اول اون بگه. اگه یه چیزِ به‌دردنخور هم گفت، نخند. بگو «خب، این یکی. دیگه چی؟».",
+     "راهی رو که خودش پیدا کنه، خودش هم پاش وایمیسه. چند بار که این کار رو با هم کردین، یه روز می‌بینی گیر کرده، ولی قبل از اینکه صدات کنه، داره با خودش می‌گه «خب، چی کار می‌تونم بکنم؟»."
+    ],
+    "cap": "امشب سرِ شام یه چیزی رو که خودت هم واقعاً نمی‌دونی، از بچه‌ت بپرس. مثلاً بگو «به نظرت من چی کار کنم که صبحا دیر نرسم؟». وقتی ببینه تو هم از اون راه‌حل می‌خوای، راحت‌تر میاد سراغِ تو.\n\nبچه‌ت وقتی گیر می‌کنه، اول به کی می‌گه؟\n\nویدیو از @__genesis.ai__",
+    "tags": "#فروغمند #روانشناسی #نوجوان #حل_مسئله #فرزندپروری",
+    "k": "#ffffff"
+   },
+   {
+    "id": "avali",
+    "en": "Do Hard Things",
+    "by": "کارهای سخت رو انجام بده · استیو مگنس",
+    "c": "#3a3a3f",
+    "src": "از فصلِ ۵ِ کتاب: امیدی که باید تمرینش کرد",
+    "dm": {
+     "g": "m",
+     "t": "بیست‌ونه سالمه و هنوز قبضم رو هم مامانم پرداخت می‌کنه | یه مصاحبه رد شدم و سه ماهه دیگه هیچ‌جا نرفتم | از خودم خجالت می‌کشم"
+    },
+    "hooks": [
+     "کسی که هیچ‌وقت بلند شدن رو یادش ندادن، الان باید چی کار کنه؟",
+     "تو هم بچه‌ای بودی که همیشه یکی راه رو براش صاف می‌کرد؟",
+     "چرا با اولین «نه»، دو ماه از همه‌چی دست می‌کشی؟",
+     "چجوری از پسِ خودت بربیای، وقتی همیشه یکی دیگه به جات از پسش براومده؟"
+    ],
+    "body": [
+     "اگه بچگیات همیشه یکی زودتر از تو می‌رسید و درستش می‌کرد، مشکلِ الانت اینه که با اولین زمین خوردن، همون‌جا می‌شینی. یه جا برای کار ردت می‌کنن و تا دو ماه رزومه نمی‌فرستی. ماشینت وسطِ راه خاموش می‌شه و هنوز پیاده نشده، زنگ زدی به بابات.",
+     "چرا باید همین الان عوضش کنی؟ چون هر بار که یکی دیگه به جات درستش می‌کنه، یه کم بیشتر باورت می‌شه که خودت بلد نیستی. بابات هم همیشه نیست. یه روز زنگ می‌زنی و دیگه کسی گوشی رو برنمی‌داره، و اون روز از همه‌ی روزا سخت‌تره که تازه بخوای شروع کنی به یاد گرفتن.",
+     "حالا چی کار کنی؟ استیو مگنس تو کتابِ «کارهای سخت رو انجام بده» می‌گه آدم وقتی حس کنه کاری از دستش برنمیاد، خودبه‌خود جا می‌زنه. یعنی تو ضعیف نیستی، فقط تا حالا کم پیش اومده ببینی یه کاری از دستِ خودت برمیاد. مگنس می‌گه امید هم مثلِ یه عضله‌ست، و با کارای خیلی کوچیکی قوی می‌شه که انتخابشون با خودته.",
+     "پس از چیزی شروع کن که نتیجه‌ش دستِ خودته. نگو «این ماه کار پیدا می‌کنم»، چون تصمیمش با یکی دیگه‌ست. بگو «فردا قبل از ناهار یه رزومه می‌فرستم». دفعه‌ی بعد هم که یه چیزی خراب شد، قبل از زنگ زدن ده دقیقه خودت باهاش ور برو. اگه نشد، زنگ بزن، ولی نگو «بیا درستش کن». بگو «بهم بگو چی کار کنم که خودم درستش کنم».",
+     "این کارا اون‌قدر کوچیکن که خنده‌ت می‌گیره. ولی با هر کدومشون یه بار می‌بینی که یه کاری از دستت براومد، و دفعه‌ی بعد که خوردی زمین، یادت میاد که قبلاً هم بلند شدی."
+    ],
+    "cap": "خیلی از مامان‌باباها راه رو صاف کردن، چون راهِ خودشون پر از سنگ بود. می‌شه هم دوستشون داشت، هم از امروز خودت سنگات رو برداری.\n\nاولین سنگی که این هفته خودت برش می‌داری، چیه؟\n\nویدیو از @__genesis.ai__",
+    "tags": "#فروغمند #روانشناسی #اعتماد_به_نفس #رشد_فردی #زمین_خوردن",
+    "k": "#ffffff"
+   }
+  ]
+ }
+]
+</script>
+<script>
+(() => {
+'use strict';
+const $ = id => document.getElementById(id);
+const fa = n => String(n).replace(/[0-9]/g, d => '۰۱۲۳۴۵۶۷۸۹'[d]);
+const store = {
+  get(k, d) { try { const v = localStorage.getItem(k); return v === null ? d : JSON.parse(v); } catch (e) { return d; } },
+  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+};
+const APP = 'خلاقیت';
+const KEY = 'tapagh.khal.v1';
+/* the videos are the JSON block above, the newest first. One video: id; name; by, url = whose it is and where; mp4, jpg = the Persian version and its picture;
+   file = its name when he downloads it; texts = the texts under it. One text: id; en, by, src = the book; c, k = the card's colour and its ink; dm = the
+   follower's message the reel opens with (g = who writes, t = the words, «|» = a new bubble); hooks = the first sentences to choose from;
+   body = the text's paragraphs; cap, tags = the caption. A text's own key is «video-text», e.g. dobaba-bad */
+const FILMS = JSON.parse($('cards').textContent);
+const CARDS = FILMS.flatMap(f => f.texts.map((t, i) => Object.assign({}, t, {id: f.id + '-' + t.id, v: f, i})));
+
+/* ---------- what this phone remembers: the chosen first sentence, which cards are recorded, where he was,
+   which cards he deleted (×) ---------- */
+let state = store.get(KEY, {});
+if (!state || typeof state !== 'object') state = {};
+if (!state.hook || typeof state.hook !== 'object') state.hook = {};
+if (!state.done || typeof state.done !== 'object') state.done = {};
+if (!state.gone || typeof state.gone !== 'object') state.gone = {};
+if (!state.mine || typeof state.mine !== 'object') state.mine = {};   // the texts he changed in his own words: id → {b: paragraphs, h: first sentence}
+const save = () => store.set(KEY, state);
+const byId = id => CARDS.find(c => c.id === id);
+const node = c => $('k-' + c.id);   // a card's own element; the prefix keeps book ids apart from the page's other ids
+const mine = c => { const m = state.mine[c.id]; return m && typeof m === 'object' ? m : {}; };
+const hooksOf = c => typeof mine(c).h === 'string' ? c.hooks.concat([mine(c).h]) : c.hooks;   // his own first sentence is one more to choose from
+const hookIdx = c => { const i = Number(state.hook[c.id]) || 0; return i >= 0 && i < hooksOf(c).length ? i : 0; };
+const hookOf = c => hooksOf(c)[hookIdx(c)];
+const textOf = c => { const b = mine(c).b; return Array.isArray(b) && b.length ? b : c.body; };   // the text on the card, and the text the camera gets
+const changed = c => !!(textOf(c) !== c.body || (typeof mine(c).h === 'string' && hookOf(c) === mine(c).h));
+const shownCards = () => CARDS.filter(c => !state.gone[c.id]);
+
+const setText = (e, t) => { if (e.textContent !== t) e.textContent = t; };
+function el(tag, cls, text) {
+  const e = document.createElement(tag);
+  if (cls) e.className = cls;
+  if (text != null) e.textContent = text;
+  return e;
+}
+function btn(cls, a, text) { const b = el('button', cls, text); b.type = 'button'; b.dataset.a = a; return b; }
+function secs(c) {
+  const n = (hookOf(c) + ' ' + textOf(c).join(' ')).split(/\s+/).filter(Boolean).length;
+  return Math.max(10, Math.round(n / 2.6 / 5) * 5);
+}
+function paintHook(c) {
+  const s = node(c);
+  s.querySelector('.hook').textContent = hookOf(c);
+  s.querySelector('[data-a="hook"]').textContent = 'جمله‌ی اول: ' + fa(hookIdx(c) + 1) + ' از ' + fa(hooksOf(c).length);
+  s.querySelector('.len').textContent = 'حدودِ ' + fa(secs(c)) + ' ثانیه';
+  setText($('t-' + c.id).querySelector('b'), hookOf(c));
+}
+function paintDone(c) {
+  const d = node(c).querySelector('.done'), v = state.done[c.id];
+  d.hidden = !v;
+  d.textContent = v === 'sent' ? 'ضبط و فرستاده شد ✓ حالا تو چت بگو done' : 'ضبط شد ✓';
+  const m = $('t-' + c.id).querySelector('.did');
+  m.hidden = !v;
+  setText(m, v === 'sent' ? ' · فرستاده شد ✓' : ' · ضبط شد ✓');
+}
+function paintText(c) {
+  const s = node(c), txt = s.querySelector('.txt'), b = s.querySelector('[data-a="edit"]'), hk = s.querySelector('h2.hook');
+  txt.replaceChildren();
+  hk.hidden = editing === c;
+  b.textContent = editing === c ? 'همینو نگه دار' : 'عوضش کن';
+  if (editing === c) {   // what he types is kept at once, letter by letter
+    const h = el('textarea', 'own h'), t = el('textarea', 'own');
+    h.value = hookOf(c); h.rows = 1; h.setAttribute('aria-label', 'جمله‌ی اول');
+    t.value = textOf(c).join('\n\n'); t.setAttribute('aria-label', 'متن');
+    const grow = e => { e.style.height = 'auto'; e.style.height = (e.scrollHeight + 4) + 'px'; };
+    const keep = () => {
+      const m = Object.assign({}, mine(c)), b2 = t.value.split(/\n+/).map(x => x.trim()).filter(Boolean), h2 = h.value.replace(/\s+/g, ' ').trim();
+      if (!b2.length || b2.join('\n') === c.body.join('\n')) delete m.b; else m.b = b2;
+      if (h2 && c.hooks.indexOf(h2) < 0) { m.h = h2; state.hook[c.id] = c.hooks.length; }
+      else if (h2) { state.hook[c.id] = c.hooks.indexOf(h2); }
+      if (Object.keys(m).length) state.mine[c.id] = m; else delete state.mine[c.id];
+      save();
+    };
+    [h, t].forEach(e => e.addEventListener('input', () => { grow(e); keep(); }));
+    txt.append(h, t);
+    requestAnimationFrame(() => { grow(h); grow(t); });
+    return;
+  }
+  textOf(c).forEach(p => {   // an English term in brackets is kept on one line, so it reads at a glance
+    const e = el('p');
+    p.split(/(\([A-Za-z][^()]*\))/).forEach(x => e.append(/^\([A-Za-z]/.test(x) ? el('span', 'nb', x) : x));
+    txt.append(e);
+  });
+  if (changed(c)) { const n = el('p', 'ownn', 'این متن رو خودت عوض کردی.'); n.append(btn('', 'first', 'متنِ اولش رو برگردون')); txt.append(n); }
+}
+let editing = null;
+function edit(c) {   // null = close the box
+  const was = editing;
+  editing = c;
+  [was, c].forEach(x => { if (x) { paintText(x); paintHook(x); } });
+}
+function build(c) {
+  const s = el('section', 'card');
+  s.id = 'k-' + c.id;
+  s.style.setProperty('--c', c.c);
+  s.style.setProperty('--k', c.k);
+  const col = el('div', 'col');
+  const chip = el('p', 'chip');
+  const en = el('bdi', 'en', c.en);
+  en.dir = 'ltr';
+  chip.append(en, el('span', '', c.by));
+  const x = btn('x', 'del', '×');
+  x.setAttribute('aria-label', 'این کارت رو پاک کن');
+  x.title = 'پاک کن';
+  const go = btn('btn go', 'rec', '');   // at the top of the card (his note, 20 Dec 2026: «دکمه‌ی رکورد رو بذار بالا»)
+  go.append(el('i'), el('span', '', 'ضبط کن'));
+  const head = el('div', 'head');
+  head.append(chip, go);
+  const vid = btn('vid', 'film', ''), vn = el('span', '', 'برای ویدیوی «' + c.v.name + '»');   // back up to the video these words go with
+  vid.append(el('i'), vn, el('b', '', 'ببینش'));
+  const txt = el('div', 'txt');
+  const cap = el('div', 'cap');
+  const capP = el('p', 'capt');   // an @name is kept in one piece inside the right-to-left lines
+  c.cap.split(/(@[A-Za-z0-9._]+)/).forEach(x => { if (/^@[A-Za-z0-9._]+$/.test(x)) { const h = el('bdi', '', x); h.dir = 'ltr'; capP.append(h); } else capP.append(x); });
+  cap.append(capP, el('p', 'tags', c.tags), btn('btn', 'copy', 'کپیِ کپشن و هشتگ‌ها'));
+  const acts = el('div', 'acts');
+  const meta = el('p', 'meta');
+  const done = el('span', 'done');
+  done.hidden = true;
+  meta.append(el('span', '', fa(c.i + 1) + ' از ' + fa(c.v.texts.length)), el('span', 'len'), done);
+  acts.append(btn('btn', 'hook', ''), btn('btn', 'edit', 'عوضش کن'), btn('btn', 'cap', 'کپشن'), x, meta);   // × at the bottom («ضربدر رو بذار پایین»)
+  const dmq = el('div', 'dmq');   // the follower's message the reel opens with
+  dmq.hidden = !c.dm;
+  if (c.dm) dmq.append(el('b', '', 'دایرکتی که ریل باهاش شروع می‌شه'), ...c.dm.t.split('|').map(x => el('p', '', x.trim())));
+  col.append(head, vid, dmq, el('h2', 'hook'), txt, el('p', 'src', c.src), cap, acts);
+  s.append(col);
+  if (state.gone[c.id]) s.hidden = true;
+  return s;
+}
+
+/* a video with its buttons, and the list of the texts under it: he looks at the first sentences and goes to the ones he wants to say */
+function buildFilm(f) {
+  const s = el('section', 'film'), col = el('div', 'col'), who = el('p', 'who', 'از '), at = el('bdi', '', '@' + f.by);
+  s.id = 'f-' + f.id;
+  at.dir = 'ltr';
+  who.append(at);
+  const v = el('video');
+  v.controls = true; v.playsInline = true; v.preload = 'metadata'; v.poster = f.jpg; v.src = f.mp4;
+  v.setAttribute('aria-label', f.alt);
+  v.addEventListener('play', () => document.querySelectorAll('.film video').forEach(x => { if (x !== v) x.pause(); }));
+  const save = el('a', 'btn save', 'دانلودِ ویدیو'), orig = el('a', 'btn out', 'ریلِ اصلی');
+  save.href = f.mp4; save.download = f.file;
+  orig.href = f.url; orig.target = '_blank'; orig.rel = 'noopener noreferrer';
+  const bs = el('div', 'fbtns'), list = el('ol', 'toc');
+  bs.append(save, orig);
+  CARDS.filter(c => c.v === f).forEach(c => {
+    const li = el('li'), b = btn('', 'toc', ''), t = el('span'), sm = el('small', '', c.by);
+    li.id = 't-' + c.id;
+    b.dataset.id = c.id;
+    b.style.setProperty('--c', c.c); b.style.setProperty('--k', c.k);
+    const did = el('span', 'did'); did.hidden = true; sm.append(did);
+    t.append(el('b'), sm);
+    b.append(el('span', 'n', fa(c.i + 1)), t);
+    li.append(b);
+    list.append(li);
+  });
+  col.append(el('h2', '', f.name), who, v, bs, el('h3', '', fa(f.texts.length) + ' تا متن از ' + fa(new Set(f.texts.map(t => t.en)).size) + ' تا کتاب، برای همین ویدیو'), el('p', 'how', 'رو هر کدوم بزنی، متنش باز می‌شه. هر کدوم رو خواستی همون‌جا ضبط کن.'), list);
+  s.append(col);
+  return s;
+}
+const quiet = () => document.querySelectorAll('.film video').forEach(v => { if (!v.paused) v.pause(); });
+
+const feed = $('feed');
+FILMS.forEach(f => feed.append(buildFilm(f), ...CARDS.filter(c => c.v === f).map(build)));
+CARDS.forEach(c => { paintText(c); paintHook(c); paintDone(c); });
+const rest = el('section', 'restore');   // at the end of the feed: the cards he deleted on this phone, to bring back
+rest.id = 'restore';
+feed.append(rest);
+function paintToc() { CARDS.forEach(c => { $('t-' + c.id).hidden = !!state.gone[c.id]; }); }   // a deleted text leaves the list too
+const none = el('section', 'none');
+none.append(el('h2', '', 'هنوز ویدیویی این‌جا نیست.'), el('p', '', 'لینکِ یه ویدیو رو تو چت بفرست تا فارسیش با متنای کتابا بیاد این‌جا.'));
+feed.prepend(none);
+function paintRestore() {
+  none.hidden = FILMS.length > 0;
+  paintToc();
+  const n = CARDS.filter(c => state.gone[c.id]).length;
+  rest.hidden = !n;
+  if (n) rest.replaceChildren(el('p', '', fa(n) + ' تا کارت رو پاک کردی.'), btn('', 'restore-all', 'همه رو برگردون'));
+}
+paintRestore();
+
+let tt = 0;
+function toast(msg, ms) {
+  const t = $('toast');
+  t.textContent = msg;
+  t.classList.add('on');
+  clearTimeout(tt);
+  tt = setTimeout(() => t.classList.remove('on'), ms || 2400);
+}
+async function copy(text) {
+  try { await navigator.clipboard.writeText(text); return true; } catch (e) {}
+  try {
+    const ta = el('textarea');
+    ta.value = text;
+    ta.setAttribute('readonly', '');
+    ta.style.cssText = 'position:fixed;top:0;opacity:0';
+    document.body.append(ta);
+    ta.select();
+    const ok = document.execCommand('copy');
+    ta.remove();
+    return ok;
+  } catch (e) { return false; }
+}
+
+/* × deletes a card on this phone (with «برگردون» for a few seconds, and «همه رو برگردون» at the end of the feed) */
+const busyWith = c => !!((live && !live.gone && live.card === c) || (full && !full.gone && full.card === c));
+let undoT = 0, lastGone = null;
+function del(c) {
+  if (busyWith(c)) { toast('این کارت داره ضبط می‌شه؛ اول ضبطش رو تموم کن.', 3600); return; }
+  state.gone[c.id] = Date.now();
+  save();
+  node(c).hidden = true;
+  lastGone = c;
+  paintRestore();
+  where();
+  $('undo').hidden = false;
+  clearTimeout(undoT);
+  undoT = setTimeout(() => { $('undo').hidden = true; lastGone = null; }, 6000);
+}
+function bringBack(list) {
+  list.forEach(c => { delete state.gone[c.id]; node(c).hidden = false; });
+  save();
+  paintRestore();
+  where();
+}
+$('undoBtn').addEventListener('click', () => {
+  const c = lastGone;
+  $('undo').hidden = true;
+  clearTimeout(undoT);
+  lastGone = null;
+  if (c) { bringBack([c]); feed.scrollTop = node(c).offsetTop; where(); }
+});
+
+feed.addEventListener('click', async e => {
+  if (e.target.closest('a.out') && holding()) {   // opening the video leaves the page, and that would end the take or stop the sending
+    e.preventDefault();
+    toast(making() ? 'وسطِ ضبطی؛ اول «تموم» رو بزن، بعد ریل رو ببین.' : 'یه ضبط هنوز نرفته تو درایو؛ وقتی رفت، ریل رو ببین.', 4200);
+    return;
+  }
+  const b = e.target.closest('button[data-a]');
+  if (!b) return;
+  if (b.dataset.a === 'restore-all') { bringBack(CARDS.filter(c => state.gone[c.id])); toast('همه‌ی کارت‌ها برگشتن.'); return; }
+  if (b.dataset.a === 'toc') { go(node(byId(b.dataset.id))); return; }
+  const s = b.closest('.card'), c = s && byId(s.id.slice(2)), a = b.dataset.a;
+  if (c && a === 'film') {
+    if (making()) { toast('وسطِ ضبطی؛ اول «تموم» رو بزن، بعد ویدیو رو ببین.', 3600); return; }
+    const f = $('f-' + c.v.id);
+    feed.scrollTop = f.offsetTop;   // at once: on a slow scroll the video would still be out of sight when it starts
+    const p = f.querySelector('video').play();
+    if (p) p.catch(() => {});
+    return;
+  }
+  if (!c) return;
+  if (a === 'del') {
+    del(c);
+  } else if (a === 'hook') {
+    state.hook[c.id] = (hookIdx(c) + 1) % hooksOf(c).length;
+    save();
+    if (editing === c) edit(null);
+    paintText(c);
+    paintHook(c);
+  } else if (a === 'edit') {
+    if (busyWith(c)) { toast('این کارت داره ضبط می‌شه؛ اول ضبطش رو تموم کن.', 3600); return; }
+    if (s.dataset.view) { delete s.dataset.view; s.querySelector('[data-a="cap"]').textContent = 'کپشن'; }
+    const on = editing !== c;
+    edit(on ? c : null);
+    if (on) toast('هر چی خواستی عوض کن؛ خودش نگه داشته می‌شه و همون میاد جلوی دوربین.', 4200);
+  } else if (a === 'first') {
+    delete state.mine[c.id];
+    if (hookIdx(c) !== (Number(state.hook[c.id]) || 0)) state.hook[c.id] = 0;
+    save();
+    paintText(c); paintHook(c);
+    toast('متنِ اول برگشت.');
+  } else if (a === 'cap') {
+    const on = s.dataset.view !== 'cap';
+    if (on) s.dataset.view = 'cap'; else delete s.dataset.view;
+    b.textContent = on ? 'متن' : 'کپشن';
+  } else if (a === 'copy') {
+    toast(await copy(c.cap + '\n\n' + c.tags) ? 'کپی شد.' : 'کپی نشد؛ متن رو با انگشت انتخاب کن.');
+  } else if (a === 'rec') {
+    if (editing) edit(null);
+    recPressed(c);
+  }
+});
+
+/* ---------- which card is on screen ---------- */
+let ticking = false;
+const go = e => feed.scrollTo({top: e.offsetTop, behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth'});
+function where() {
+  ticking = false;
+  document.querySelectorAll('.film video').forEach(v => { if (!v.paused) { const r = v.getBoundingClientRect(); if (r.bottom < 40 || r.top > innerHeight - 40) v.pause(); } });   // a video out of sight goes quiet
+  const all = FILMS.map(f => $('f-' + f.id)).concat(shownCards().map(node)).sort((a, b) => a.offsetTop - b.offsetTop);
+  const mid = feed.scrollTop + feed.clientHeight * 0.4;
+  let on = all[0];
+  all.forEach(e => { if (e.offsetTop <= mid) on = e; });
+  const c = on && on.classList.contains('card') ? byId(on.id.slice(2)) : null;
+  setText($('count'), c ? fa(c.i + 1) + ' از ' + fa(c.v.texts.length) : '');
+  $('count').hidden = !c;
+  const at = c ? c.id : '';
+  if (state.at !== at) { state.at = at; save(); }
+}
+feed.addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(where); } }, {passive: true});
+const start = byId(state.at);
+// a video he has not seen yet is shown first; otherwise he comes back to the text he was on
+const fresh = FILMS[0] && (state.seen || []).indexOf(CARDS[0].id) < 0;
+if (!fresh && start && !state.gone[start.id]) feed.scrollTop = node(start).offsetTop;
+state.seen = CARDS.map(c => c.id);
+save();
+where();
+
+/* ---------- recording right on the card ----------
+   The site's camera page (cam/) still does the camera, the 3-2-1, the recording, the safe copy in the browser and the sending to Drive.
+   Every take gets its own copy of that page in a frame and this page presses its buttons, so the card and its text stay where they are:
+   the frame is small beside the dock while it records, hidden while it waits or sends, and fills the page only for a look at the take
+   or for the camera's own settings. Takes go to Drive one after another behind the page. */
+const CAM = '../cam/?v=20261224e';
+const HOLD = 'tapagh.cam.hold';   // takes the camera page must not clear out of the browser yet, because they have not reached Drive
+const INBOX_RE = /^https:\/\/script\.google\.com\/macros\/s\/[A-Za-z0-9_-]{20,}\/exec$/;
+const hasInbox = () => { const u = store.get('tapagh.inbox', ''); return typeof u === 'string' && INBOX_RE.test(u); };
+const sentLog = () => { const o = store.get('tapagh.cam.sent', {}); return o && typeof o === 'object' ? o : {}; };
+const clock = s => { s = Math.max(0, Math.floor(s || 0)); return fa(Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0')); };
+const mb = n => fa((n / 1048576).toFixed(n < 10485760 ? 1 : 0)).replace('.', '٫') + ' مگ';
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+const title = c => '«' + c.by.split(' · ')[0] + '»';
+const AGAIN_MS = 12000;   // a sending that stopped is started again after this long, three times, then it waits for him or for the internet
+// what the camera page shows of itself in the small frame (k-mini: only the picture and the 3-2-1) and in a look at a take (k-look: only the player)
+const DRESS = 'html.k-mini .pr,html.k-mini .ctl,html.k-mini .gate,html.k-mini .after,html.k-mini .sheet,html.k-mini .toast{display:none!important}html.k-mini .frame{border-radius:0!important}html.k-look .after,html.k-look .toast{display:none!important}html.k-look #take{height:100%!important}html.k-full .back{display:none!important}';
+
+// open inside the one app (app/): that page owns the phone's back button, and says when another part of it is recording
+const host = (() => { try { return (parent !== window && parent.__app) || null; } catch (e) { return null; } })();
+
+let live = null;      // the take being made now: camera opening, 3-2-1, recording, or recorded and waiting for «بفرست»
+let jobs = [];        // takes on their way to Drive, one at a time, in the order he sent them
+let full = null;      // the frame that fills the page now: a look at a take, or the camera's own page
+let left = null;      // a take of this app from an earlier visit that never fully went: {take, card}
+let busy = false, armed = 0, pushed = false, unwinding = false, timer = 0, liveKey = '', jobKey = '', paused = false;
+
+function b64url(str) {
+  const bytes = new TextEncoder().encode(str);
+  let bin = '';
+  for (let i = 0; i < bytes.length; i += 0x8000) bin += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000));
+  return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+}
+// hold: these takes wait in Drive until he says «done» in the chat, so the camera page sends them marked that way
+const scriptOf = c => ({t: hookOf(c), p: APP, k: 'khal-' + c.id, f: 'khal-' + c.id, hold: 1, ed: changed(c) ? 1 : 0, b: textOf(c).map(x => ({x, k: '', h: 0, a: 0}))});
+const cardOf = name => { const m = /^khal-(.+)-\d{4}-\d{4}\.[a-z0-9]+$/i.exec(String(name || '')); return (m && byId(m[1])) || null; };
+const doc = u => { try { return u.frame.contentWindow.document; } catch (e) { return null; } };
+const st = u => { try { return u.frame.contentWindow.__cam.state; } catch (e) { return null; } };
+const q = (u, sel) => { const d = doc(u); return d ? d.querySelector(sel) : null; };
+const press = (u, sel) => { const b = q(u, sel); if (b) b.click(); return !!b; };
+const shown = (u, id) => { const e = q(u, '#' + id); return !!e && !e.hidden; };
+const making = () => !!(live && !live.gone && ['open', 'count', 'rec', 'wrap'].indexOf(live.phase) >= 0);
+const waiting = () => !!(live && !live.gone && live.phase === 'ready');
+const holding = () => !!(full || making() || waiting() || jobs.length);
+function note(msg) { $('camNote').textContent = msg || ''; }
+function bar(on, text) { $('bar').hidden = !on; if (text) $('camBack').textContent = text; note(''); }
+// the camera page's own words, where they name one of its own buttons
+const ours = t => String(t || '').replace('دوباره «دوربین رو باز کن» رو بزن', 'دوباره «ضبط کن» رو بزن').replace('صفحه رو یه بار ببند و دوباره باز کن', 'دوباره «ضبط کن» رو بزن').replace('صفحه رو ببند و دوباره باز کن', 'دوباره «ضبط کن» رو بزن');
+function holdTake(id, on) {
+  let h = store.get(HOLD, []);
+  if (!Array.isArray(h)) h = [];
+  h = h.filter(x => x !== id);
+  if (on) h.push(id);
+  store.set(HOLD, h.slice(-40));
+}
+
+/* one frame = one copy of the camera page = one take */
+function makeUnit(c, m, cls) {
+  const box = el('div', 'fr ' + m), f = el('iframe');
+  const u = {card: c, box, frame: f, cls: cls || '', phase: '', take: null, tries: 0, kick: 0, gone: false};
+  f.title = 'دوربین';
+  f.setAttribute('allow', 'camera; microphone; autoplay; fullscreen; screen-wake-lock');
+  f.setAttribute('allowfullscreen', '');
+  f.addEventListener('load', () => dress(u));
+  f.src = CAM + '#j=' + b64url(JSON.stringify(scriptOf(c)));
+  box.append(f);
+  document.body.append(box);
+  return u;
+}
+function dress(u, cls) {
+  if (cls !== undefined) u.cls = cls;
+  const d = doc(u);
+  if (!d || !d.head) return;
+  if (!d.getElementById('k-dress')) { const s = d.createElement('style'); s.id = 'k-dress'; s.textContent = DRESS; d.head.appendChild(s); }
+  d.documentElement.className = u.cls;
+}
+const mode = (u, m) => { u.box.className = 'fr ' + m; };
+function drop(u) {
+  if (!u || u.gone) return;
+  u.gone = true;
+  try { const v = q(u, '#cam'); if (v && v.srcObject) v.srcObject.getTracks().forEach(t => t.stop()); } catch (e) {}
+  if (u.box) u.box.remove();
+}
+function until(fn, ms, u) {
+  return new Promise(res => {
+    const t0 = Date.now();
+    const id = setInterval(() => {
+      let v = null;
+      try { v = fn(); } catch (e) {}
+      if (v || (u && u.gone) || Date.now() - t0 > ms) { clearInterval(id); res(u && u.gone ? null : (v || null)); }
+    }, 100);
+  });
+}
+// the picture of himself, upright like the reel it is recorded as: large while he gets ready, so that he can see how he sits in the frame, and
+// smaller while he reads. On a wide screen it stands in the empty margin beside the text and has room to stay large
+function size(u, big) {
+  let on = false;
+  try { on = doc(u).getElementById('cam').videoWidth > 0; } catch (e) {}
+  const margin = innerWidth / 2 - 336 - 24, wide = margin >= 100;   // beside the 640px column
+  let th = !on ? 220 : big ? Math.min(innerHeight * 0.5, 460) : wide ? Math.min(innerHeight * 0.42, 380) : Math.min(innerHeight * 0.2, 170);
+  th = Math.round(Math.min(th, (wide ? margin : innerWidth * 0.55) * 16 / 9));
+  const tw = Math.round(th * 9 / 16);
+  if (u.tw === tw && u.th === th) return;
+  u.tw = tw; u.th = th;
+  u.box.style.setProperty('--tw', tw + 'px');
+  u.box.style.setProperty('--th', th + 'px');
+}
+
+/* the takes the camera page keeps in this browser until they are sent or saved; this page reads that list and can remove one take from it */
+function camDb() {
+  return new Promise(res => {
+    let r;
+    try { r = indexedDB.open('tapagh-cam'); } catch (e) { res(null); return; }
+    r.onupgradeneeded = () => { try { r.transaction.abort(); } catch (e) {} };   // nothing kept yet: leave making the store to the camera page
+    r.onsuccess = () => res(r.result);
+    r.onerror = e => { try { e.preventDefault(); } catch (x) {} res(null); };
+    r.onblocked = () => res(null);
+  });
+}
+async function takesInDb() {
+  const d = await camDb();
+  if (!d) return [];
+  try {
+    const all = await new Promise((res, rej) => { const g = d.transaction('takes').objectStore('takes').getAll(); g.onsuccess = () => res(g.result || []); g.onerror = () => rej(g.error); });
+    return all.sort((a, b) => b.started - a.started);
+  } catch (e) { return []; } finally { d.close(); }
+}
+async function dropTake(id) {
+  holdTake(id, false);
+  const d = await camDb();
+  if (!d) return;
+  try {
+    const tx = d.transaction(['takes', 'chunks'], 'readwrite');
+    tx.objectStore('takes').delete(id);
+    tx.objectStore('chunks').delete(IDBKeyRange.bound([id, 0], [id, Infinity]));
+    await new Promise(r => { tx.oncomplete = r; tx.onerror = r; tx.onabort = r; });
+  } catch (e) {} finally { d.close(); }
+}
+
+/* one question with one tap: what is about to go. True only for «باشه» */
+const askBox = document.createElement('div');
+askBox.className = 'ask';
+askBox.hidden = true;
+askBox.innerHTML = '<div class="ask-in" role="alertdialog" aria-modal="true" aria-labelledby="askText"><p id="askText"></p><div><button type="button" class="dbtn ok" id="askOk">باشه</button><button type="button" class="dbtn" id="askNo">نه</button></div></div>';
+document.body.append(askBox);
+let asking = null;
+function ask(text) {
+  if (asking) asking(false);
+  $('askText').textContent = text;
+  askBox.hidden = false;
+  $('askOk').focus({preventScroll: true});
+  return new Promise(done => { asking = v => { asking = null; askBox.hidden = true; done(v); }; });
+}
+askBox.addEventListener('click', e => {
+  if (!asking) return;
+  if (e.target.id === 'askOk') asking(true);
+  else if (e.target.id === 'askNo' || e.target === askBox) asking(false);
+});
+document.addEventListener('keydown', e => {
+  if (!asking) return;
+  if (e.key === 'Escape') { e.preventDefault(); asking(false); }
+  e.stopPropagation();   // the page's own keys rest while the question is open
+}, true);
+const GOES = 'ضبطِ قبلی پاک می‌شه.';
+
+/* «ضبط کن» on a card: camera on, 3-2-1, recording; the card stays where it is */
+function recPressed(c) {
+  const u = live;
+  if (u && !u.gone && u.card === c) {
+    if (u.phase === 'rec') { stop(); return; }
+    if (u.phase === 'open' || u.phase === 'count') { cancel(); return; }
+    if (u.phase === 'ready') { again(); return; }   // over the take before it
+  }
+  record(c);
+}
+// takes of this card that are still only in this browser: not sent, not saved, and not on their way
+async function unsentOf(c) {
+  const log = sentLog(), busyOnes = jobs.concat(live ? [live] : []).filter(u => u && u.take).map(u => u.take.id);
+  return (await takesInDb()).filter(t => t.done && !t.saved && !(log[t.id] && log[t.id].done) && busyOnes.indexOf(t.id) < 0 && cardOf(t.name) === c);
+}
+async function throwAway(c, takes) {
+  for (const t of takes) await dropTake(t.id);
+  if (state.done[c.id] === 'rec') { delete state.done[c.id]; save(); }
+}
+// a take that waited for «بفرست» makes room for a new one; what he saved to the phone stays there
+async function letGo(u) {
+  live = null;
+  drop(u);
+  if (u.kept) holdTake(u.take.id, false); else await throwAway(u.card, [u.take]);
+  paint();
+}
+// sure: he has just said «باشه» to the take before it going
+async function record(c, sure) {
+  if (busy || full) return;
+  quiet();   // the video must not be heard in the take
+  if (live && live.phase === 'err') live = null;
+  busy = true;
+  try {
+    if (waiting()) {   // moving on to another card sends the take before it; where nothing can be sent, that one makes room
+      const u = live;
+      if (hasInbox()) { send(); toast('ضبطِ قبلی رفت تو صفِ فرستادن.', 3000); }
+      else {
+        if (!u.kept && !(await ask(GOES))) return;
+        if (live !== u || !waiting()) return;
+        await letGo(u);
+      }
+    }
+    if (!live) {   // a take of this card from an earlier visit
+      const old = await unsentOf(c);
+      if (old.length) {
+        if (!sure && !(await ask(GOES))) return;
+        await throwAway(c, old);
+      }
+    }
+  } finally { busy = false; }
+  if (live) { toast('یه ضبط در جریانه.'); return; }
+  const u = live = makeUnit(c, 'mini', 'k-mini');
+  u.phase = 'open';
+  left = null;
+  size(u, true);
+  feed.classList.add('reading');
+  const s0 = node(c), h0 = s0.querySelector('.hook');
+  if (s0.dataset.view) { delete s0.dataset.view; s0.querySelector('[data-a="cap"]').textContent = 'کپشن'; }   // what he reads is the text, not the caption
+  feed.scrollTo({top: Math.max(0, feed.scrollTop + h0.getBoundingClientRect().top - feed.getBoundingClientRect().top - 58), behavior: 'smooth'});   // the first sentence goes right under the page's top line, close to the lens
+  paint();
+  tickOn();
+  const there = await until(() => { const s = st(u); return s && s.script; }, 20000, u);
+  if (u.gone || live !== u) return;
+  if (!there) { fail(u, 'دوربین باز نشد. اینترنت رو چک کن و دوباره بزن.'); return; }
+  dress(u);
+  press(u, 'button[data-a="open"]');
+  const opened = await until(() => shown(u, 'ctl') ? 'ok' : (shown(u, 'gateErr') ? 'err' : ''), 180000, u);
+  if (u.gone || live !== u) return;
+  if (opened !== 'ok') { fail(u, opened === 'err' ? ours(q(u, '#gateErr').textContent) : 'دوربین باز نشد. دوباره بزن.'); return; }
+  press(u, '#recBtn');
+  u.phase = 'count';
+  paint();
+  const going = await until(() => { const s = st(u); return s && s.recording ? 'ok' : (shown(u, 'gateErr') ? 'err' : ''); }, 15000, u);
+  if (u.gone || live !== u || u.phase !== 'count') return;
+  if (going !== 'ok') { fail(u, going === 'err' ? ours(q(u, '#gateErr').textContent) : 'ضبط شروع نشد. دوباره بزن.'); return; }
+  u.phase = 'rec';
+  try { feed.focus({preventScroll: true}); } catch (e) {}   // so that the keyboard scrolls the text and never presses a button
+  paint();
+}
+function fail(u, msg) {
+  drop(u);
+  if (live === u) live = {card: u.card, phase: 'err', err: msg, gone: true};
+  feed.classList.remove('reading');
+  paint();
+  refreshLeft();
+}
+function took(u, t) {
+  u.take = t;
+  u.phase = 'ready';
+  holdTake(t.id, true);
+  mode(u, 'bg');
+  feed.classList.remove('reading');
+  if (state.done[u.card.id] !== 'sent') { state.done[u.card.id] = 'rec'; save(); }
+  paint();
+  refreshLeft();
+}
+function stop() { const u = live; if (u && !u.gone && u.phase === 'rec') press(u, '#recBtn'); }
+function cancel() {
+  const u = live;
+  if (!u) return;
+  const s = st(u);
+  if (s && s.recording) { u.phase = 'rec'; press(u, '#recBtn'); return; }   // it had just started: keep what there is
+  closeLive();
+}
+function closeLive() {
+  const u = live;
+  live = null;
+  drop(u);
+  feed.classList.remove('reading');
+  paint();
+  refreshLeft();
+}
+async function send() {
+  const u = live;
+  if (!waiting()) return;
+  if (!hasInbox()) {
+    press(u, '#sendBtn');   // the camera page says in its own words what is missing
+    await sleep(80);
+    const say = q(u, '#say');
+    u.note = say && !say.hidden && say.textContent ? say.textContent : 'این دستگاه هنوز به درایوت وصل نیست. «ذخیره تو گوشی» رو بزن.';
+    u.noInbox = true;
+    paint();
+    return;
+  }
+  live = null;
+  enqueue(u);
+}
+function keep() {
+  const u = live;
+  if (!waiting()) return;
+  press(u, 'button[data-a="save"]');
+  u.kept = true;
+  u.note = 'تو گوشی ذخیره شد، تو پوشه‌ی دانلودها.';
+  paint();
+}
+function lookAt() {
+  const u = live;
+  if (!waiting() || full) return;
+  full = u;
+  mode(u, 'full');
+  dress(u, 'k-look');
+  bar(true, 'برگشت');
+  paint();
+}
+async function again() {
+  const u = live;
+  if (!waiting() || asking || busy) return;
+  if (!u.kept && !(await ask(GOES))) return;
+  if (live !== u || !waiting()) return;
+  const c = u.card;
+  await letGo(u);
+  record(c, true);
+}
+
+/* on the way to Drive: one take at a time, behind the page; a stop in the middle is picked up where it stopped */
+function enqueue(u) {
+  u.phase = 'queue';
+  u.tries = 0;
+  mode(u, 'bg');
+  dress(u, 'k-mini');
+  jobs.push(u);
+  pump();
+  paint();
+  tickOn();
+}
+// while a take is being recorded, the takes on their way start no new part: the work of preparing a part could hold up the
+// recording page for a moment and leave a gap in its picture, and the sound must never drift from it
+function hush() {
+  const s = full && full.phase === 'full' ? st(full) : null;
+  const w = !!((live && !live.gone && ['count', 'rec', 'wrap'].indexOf(live.phase) >= 0) || (s && s.recording) || (host && host.recording(window)));
+  jobs.forEach(j => { try { j.frame.contentWindow.__camWait = w; } catch (e) {} });
+  if (w !== paused) { paused = w; paintJobs(); }
+}
+function pump() {
+  hush();
+  const u = jobs[0];
+  if (!u || u.phase === 'send') return;
+  u.phase = 'send';
+  u.tries++;
+  u.kick = Date.now();
+  press(u, '#sendBtn');
+  paintJobs();
+}
+function watch() {
+  const u = jobs[0];
+  if (!u || u.phase === 'load') return;
+  const log = sentLog()[u.take.id], s = st(u);
+  if (log && log.done) {
+    jobs.shift();
+    drop(u);
+    holdTake(u.take.id, false);
+    state.done[u.card.id] = 'sent';
+    save();
+    toast(title(u.card) + ' رسید ✓ رفت تو درایوت. حالا تو چت بگو done.', 7000);
+    pump();
+    paint();
+    refreshLeft();
+    return;
+  }
+  if (s && s.sending) { u.kick = Date.now(); paintJobs(); return; }
+  const idle = Date.now() - u.kick;
+  if (u.phase === 'send' && idle > 3000) {   // it stopped before the end
+    u.phase = s && u.tries < 4 ? 'wait' : 'stuck';
+    u.kick = Date.now();
+    paintJobs();
+  } else if (u.phase === 'wait' && idle > AGAIN_MS) pump();
+  else if (u.phase === 'stuck' && idle > 60000) pump();   // and after that, once a minute, for as long as the page is open
+}
+function retryJob() { const u = jobs[0]; if (u && u.phase === 'stuck') { u.tries = 0; u.phase = 'wait'; pump(); tickOn(); } }
+window.addEventListener('online', retryJob);
+
+/* a take from an earlier visit that never fully went (the page was closed, the internet dropped): offered again at the foot of the page */
+async function refreshLeft() {
+  const all = await takesInDb();
+  const log = sentLog();
+  const ids = all.filter(t => !t.saved || (log[t.id] && !log[t.id].done)).map(t => t.id);
+  const h = store.get(HOLD, []);
+  if (Array.isArray(h)) store.set(HOLD, h.filter(id => ids.indexOf(id) >= 0));
+  let found = null;
+  if (!making() && !full) {
+    const mine = jobs.concat(live ? [live] : []).filter(u => u && u.take).map(u => u.take.id);
+    for (const t of all) {
+      const l = log[t.id], half = !!(l && !l.done && Array.isArray(l.got) && l.got.length);
+      if (mine.indexOf(t.id) >= 0 || !t.done || !(half || !t.saved)) continue;
+      const c = cardOf(t.name);
+      if (c) { found = {take: t, card: c}; break; }
+    }
+  }
+  left = found;
+  paint();
+}
+async function resume() {
+  if (!left || full || busy) return;
+  if (!hasInbox()) { toast('این دستگاه هنوز به درایوت وصل نیست. از «دوربین» بالای صفحه بازش کن و «ذخیره تو گوشی» رو بزن.', 6000); return; }
+  const t = left.take, c = left.card;
+  const u = makeUnit(c, 'bg', 'k-mini');
+  u.phase = 'load';
+  u.take = {id: t.id, name: t.name, secs: t.secs || 0, size: 0};
+  left = null;
+  jobs.push(u);
+  holdTake(t.id, true);
+  paint();
+  tickOn();
+  const there = await until(() => { const s = st(u); return s && s.script; }, 20000, u);
+  let tk = null;
+  if (there) {
+    if (window.__videoPart) try { u.frame.contentWindow.__cam.setPart(window.__videoPart); } catch (e) {}   // tests only: smaller parts for a short take
+    try { u.frame.contentWindow.__cam.show(t.id); } catch (e) { if (shown(u, 'restore')) press(u, 'button[data-a="restore"]'); }
+    tk = await until(() => { const s = st(u); return s && s.take && s.take.id === t.id ? s.take : null; }, 60000, u);
+  }
+  if (u.gone) return;
+  if (!tk) {
+    jobs.splice(jobs.indexOf(u), 1);
+    drop(u);
+    toast('اون ضبط باز نشد. از «دوربین» بالای صفحه بازش کن.', 5200);
+    pump();
+    paint();
+    refreshLeft();
+    return;
+  }
+  u.take = tk;
+  u.phase = 'queue';
+  if (jobs[0] === u) pump();
+  paint();
+}
+async function forget() {
+  const l = left;
+  if (!l || asking || !(await ask(GOES)) || !left || left.take.id !== l.take.id) return;
+  left = null;
+  paint();
+  await throwAway(l.card, [l.take]);
+  refreshLeft();
+}
+
+/* the camera's own page, full size: for choosing the camera and the frame */
+function openFull(c) {
+  if (full || busy) return;
+  quiet();
+  if (making()) { toast('یه ضبط در جریانه.'); return; }
+  if (!waiting()) live = null;   // a take that waits for «بفرست» goes on waiting while he looks at the camera
+  const u = full = makeUnit(c, 'full', 'k-full');
+  u.phase = 'full';
+  left = null;
+  bar(true, 'برگشت به متن‌ها');
+  paint();
+  // open its camera for him
+  until(() => { const s = st(u); return s && s.script; }, 8000, u).then(ok => {
+    if (!ok) return;
+    setTimeout(() => { if (!u.gone && shown(u, 'gate')) press(u, 'button[data-a="open"]'); }, 350);
+  });
+}
+function closeFull() {
+  const u = full;
+  if (!u) return true;
+  if (u.phase !== 'full') {   // it was a look at a recorded take
+    try { q(u, '#take').pause(); } catch (e) {}
+    full = null;
+    mode(u, 'bg');
+    dress(u, 'k-mini');
+    bar(false);
+    paint();
+    return true;
+  }
+  const s = st(u);
+  if (s && s.recording && Date.now() - armed > 4000) {
+    armed = Date.now();
+    note('وسطِ ضبطی. برای بستن یه بار دیگه بزن.');
+    return false;
+  }
+  full = null;
+  bar(false);
+  const t = s && s.take;
+  if (t && !s.recording) {
+    const c = cardOf(t.name) || u.card, log = sentLog()[t.id];
+    u.card = c;
+    u.take = t;
+    if (log && log.done) { state.done[c.id] = 'sent'; save(); drop(u); }
+    else {
+      if (state.done[c.id] !== 'sent') { state.done[c.id] = 'rec'; save(); }
+      holdTake(t.id, true);
+      try { q(u, '#take').pause(); } catch (e) {}
+      mode(u, 'bg');
+      dress(u, 'k-mini');
+      if (s.sending) { u.phase = 'send'; u.tries = 1; u.kick = Date.now(); jobs.push(u); tickOn(); }   // it goes on sending behind the page
+      else {   // recorded there and not sent yet: it waits at the foot of the page; one that waited before it stays in the browser and is offered again later
+        if (waiting()) { const o = live; live = null; drop(o); }
+        u.phase = 'ready';
+        live = u;
+      }
+    }
+  } else drop(u);
+  paint();
+  refreshLeft();
+  return true;
+}
+
+/* what is on the page: the dock's three rows, and each card's own line and button */
+function paintLive() {
+  const u = live, row = $('dLive');
+  if (!u || full === u) { row.hidden = true; liveKey = ''; return; }
+  row.hidden = false;
+  const key = [u.phase, u.noInbox ? 1 : 0, u.kept ? 1 : 0].join();
+  if (key !== liveKey) {
+    liveKey = key;
+    const box = $('dBtns');
+    box.textContent = '';
+    const add = (cls, d, text) => { const b = el('button', 'dbtn' + (cls ? ' ' + cls : ''), text); b.type = 'button'; b.dataset.d = d; box.append(b); };
+    if (u.phase === 'open' || u.phase === 'count') add('', 'cancel', 'لغو');
+    else if (u.phase === 'rec') add('stop', 'stop', 'تموم');
+    else if (u.phase === 'ready') {
+      if (u.kept) add('ok', 'close', 'باشه');
+      else if (u.noInbox) add('ok', 'save', 'ذخیره تو گوشی');
+      else add('ok', 'send', 'بفرست برای ادیت');
+      add('', 'look', 'ببینمش');
+      add('', 'again', 'دوباره');
+    } else if (u.phase === 'err') {
+      add('ok', 'retry', 'دوباره');
+      add('', 'fullcam', 'صفحه‌ی دوربین');
+      add('', 'close', 'بستن');
+    }
+  }
+  $('dDot').hidden = u.phase !== 'rec';
+  const t = u.phase === 'rec' ? (u.clock || fa('0:00')) : (u.phase === 'count' ? (u.n || '') : '');
+  $('dTime').hidden = !t;
+  setText($('dTime'), t);
+  let say = '';
+  if (u.phase === 'open') say = 'دوربین داره باز می‌شه… اگه مرورگر اجازه خواست، قبول کن.';
+  else if (u.phase === 'count') say = 'آماده باش؛ الان ضبط شروع می‌شه.';
+  else if (u.phase === 'rec') say = 'داره ضبط می‌کنه. متن رو از رو همین کارت بخون.';
+  else if (u.phase === 'wrap') say = 'یه لحظه…';
+  else if (u.phase === 'ready') say = u.note || ('ضبط شد · ' + clock(u.take.secs) + ' · ' + mb(u.take.size) + (u.hid ? '. وقتی از این صفحه رفتی، ضبط خودش تموم شد که صدا و تصویرش از هم جدا نشن.' : ''));
+  else if (u.phase === 'err') say = u.err;
+  setText($('dSay'), say);
+}
+function paintLeft() {
+  const row = $('dLeft');
+  if (!left || full) { row.hidden = true; return; }
+  row.hidden = false;
+  const t = left.take, log = sentLog()[t.id], n = log && Array.isArray(log.got) ? log.got.length : 0;
+  setText($('lSay'), 'ضبطِ قبلیِ ' + title(left.card) + (t.secs ? ' (' + clock(t.secs) + ')' : '') + (n ? ' نصفه رفته: ' + fa(n) + ' از ' + fa(log.parts) + ' تیکه رسیده.' : ' هنوز فرستاده نشده.'));
+  setText($('lGo'), n ? 'ادامه‌ی فرستادن' : 'بفرستش');
+}
+function paintJobs() {
+  const row = $('dJobs');
+  row.hidden = !jobs.length;
+  if (!jobs.length) { jobKey = ''; return; }
+  const u = jobs[0], log = sentLog()[u.take.id], n = log && Array.isArray(log.got) ? log.got.length : 0;
+  let how = 'تو راهه';
+  if (u.phase === 'load') how = 'دارم بازش می‌کنم';
+  else if (u.phase === 'wait') how = 'وایساد؛ چند ثانیه‌ی دیگه خودش دوباره امتحان می‌کنه';
+  else if (u.phase === 'stuck') how = 'نرفت. اینترنت رو چک کن؛ هر یه دقیقه خودش دوباره امتحان می‌کنه، یا «دوباره بفرست» رو بزن';
+  else if (paused) how = (log && log.parts > 1 ? fa(n) + ' از ' + fa(log.parts) + ' تیکه رسیده؛ ' : '') + 'تا ضبط تموم نشه صبر می‌کنه که صدا و تصویرِ ضبط سینک بمونه';
+  else if (log && log.parts > 1) how = fa(n) + ' از ' + fa(log.parts) + ' تیکه رسیده';
+  const more = jobs.length > 1 ? fa(jobs.length) + ' تا ضبط تو راهِ درایوتن. اول ' + title(u.card) + ' می‌ره: ' : title(u.card) + ' داره می‌ره تو درایوت: ';
+  setText($('jSay'), more + how + (u.phase === 'stuck' ? '.' : '. تا کامل نرسیده این صفحه رو نبند.'));
+  $('jGo').hidden = u.phase !== 'stuck';
+  const key = jobs.map(j => j.card.id + j.phase).join();
+  if (key !== jobKey) { jobKey = key; CARDS.forEach(mark); fitDock(); }
+}
+function mark(c) {
+  paintDone(c);
+  if (jobs.some(j => j.card === c)) { const d = node(c).querySelector('.done'); d.hidden = false; setText(d, 'ضبط شد · داره می‌ره تو درایوت'); }
+}
+function paintGo(c) {
+  const b = node(c).querySelector('[data-a="rec"]'), u = live && !live.gone && live.card === c ? live : null;
+  const on = !!(u && u.phase === 'rec');
+  setText(b.querySelector('span'), on ? 'تموم' : (u && (u.phase === 'open' || u.phase === 'count') ? 'لغو' : 'ضبط کن'));
+  b.classList.toggle('on', on);
+}
+function paint() {
+  paintLive();
+  paintLeft();
+  jobKey = '';
+  paintJobs();
+  CARDS.forEach(c => { mark(c); paintGo(c); });
+  fitDock();
+  if (holding()) guard(); else unguard();
+}
+function fitDock() {
+  const on = !$('dLive').hidden || !$('dLeft').hidden || !$('dJobs').hidden;
+  $('dock').hidden = !on;
+  document.body.classList.toggle('docked', on);
+  const h = (on ? $('dock').offsetHeight : 0) + 'px';
+  if (fitDock.h !== h) { fitDock.h = h; document.documentElement.style.setProperty('--dock', h); }
+}
+
+/* four times a second while something is going on: the clock, the 3-2-1, the end of a take, the takes on their way */
+function tickOn() { if (!timer) timer = setInterval(tick, 250); }
+function tick() {
+  const u = live;
+  if (u && !u.gone) {
+    const s = st(u);
+    if (s) {
+      if (u.phase === 'count') { const n = q(u, '#count'); u.n = n && !n.hidden ? n.textContent : ''; }
+      if (u.phase === 'rec') {
+        const k = q(u, '#clock');
+        if (k) u.clock = k.textContent;
+        if (!s.recording) { u.phase = 'wrap'; u.t1 = Date.now(); paint(); }   // he pressed «تموم», or the camera went away
+      }
+      if (u.phase === 'wrap') {
+        if (s.take) took(u, s.take);
+        else if (Date.now() - u.t1 > 20000) fail(u, 'این ضبط ذخیره نشد. دوباره بگیرش.');
+      }
+      if (u.phase === 'open' || u.phase === 'count' || u.phase === 'rec') size(u, u.phase !== 'rec');
+    }
+    paintLive();
+    fitDock();
+  }
+  hush();
+  watch();
+  if (!jobs.length && !making()) { clearInterval(timer); timer = 0; }
+}
+
+$('dock').addEventListener('click', e => {
+  const b = e.target.closest('button[data-d]');
+  if (!b) return;
+  const a = b.dataset.d, u = live;
+  if (a === 'resume') { resume(); return; }
+  if (a === 'forget') { forget(); return; }
+  if (a === 'retryjob') { retryJob(); return; }
+  if (!u) return;
+  if (a === 'cancel') cancel();
+  else if (a === 'stop') stop();
+  else if (a === 'send') send();
+  else if (a === 'save') keep();
+  else if (a === 'look') lookAt();
+  else if (a === 'again') again();
+  else if (a === 'close') closeLive();
+  else if (a === 'retry') { const c = u.card; live = null; record(c); }
+  else if (a === 'fullcam') { const c = u.card; live = null; paint(); openFull(c); }
+});
+$('camFull').addEventListener('click', () => { const c = byId(state.at) || CARDS[0]; if (c) openFull(c); });
+$('camBack').addEventListener('click', () => closeFull());
+
+/* the phone's back button closes what fills the page, and does not walk out in the middle of a take or of a sending */
+function guard() { if (host || pushed) return; try { history.pushState({k: 1}, ''); pushed = true; } catch (e) {} }
+function unguard() {
+  if (host || !pushed || holding()) return;
+  pushed = false;
+  if (!history.state || history.state.k !== 1) return;
+  unwinding = true;
+  try { history.back(); } catch (e) { unwinding = false; }
+}
+window.addEventListener('popstate', () => {
+  if (host) return;
+  if (unwinding) { unwinding = false; if (holding()) guard(); return; }
+  pushed = false;
+  if (asking) { asking(false); if (holding()) guard(); return; }
+  if (full) { closeFull(); if (holding()) guard(); return; }
+  if (!holding()) return;
+  guard();
+  toast(making() ? 'وسطِ ضبطی. اول «تموم» رو بزن.' : (waiting() ? 'این ضبط هنوز نرفته. «بفرست برای ادیت» رو بزن.' : 'یه ضبط هنوز داره می‌ره. اگه از این صفحه بری، نصفه می‌مونه.'), 4600);
+});
+/* for the one app: what is going on here, what its back button does here (dry: only says whether there is anything), and a second tap on this part's own button */
+window.__appState = () => {
+  try { if (frameElement && !frameElement.classList.contains('on')) quiet(); } catch (e) {}   // he has gone to another part of the app
+  const s = full && full.phase === 'full' ? st(full) : null;
+  if (making() || (s && s.recording)) return 'rec';
+  if (jobs.length || (s && s.sending)) return 'send';
+  return waiting() || left ? 'wait' : '';
+};
+window.__appBack = dry => {
+  if (asking) { if (!dry) asking(false); return true; }
+  if (editing) { if (!dry) edit(null); return true; }
+  if (!full && !holding()) return false;
+  if (dry) return true;
+  if (full) closeFull();
+  else toast(making() ? 'وسطِ ضبطی. اول «تموم» رو بزن.' : (waiting() ? 'این ضبط هنوز نرفته. «بفرست برای ادیت» رو بزن.' : 'یه ضبط هنوز داره می‌ره. اگه الان ببندیش، نصفه می‌مونه.'), 4600);
+  return true;
+};
+window.__appHome = () => { if (!full && !making()) feed.scrollTo({top: 0, behavior: 'smooth'}); };
+window.addEventListener('beforeunload', e => {
+  const s = full && full.phase === 'full' ? st(full) : null;
+  if (making() || waiting() || jobs.length || (s && (s.recording || s.sending))) { e.preventDefault(); e.returnValue = ''; }
+});
+window.addEventListener('resize', () => { if (live && !live.gone) live.tw = 0; fitDock(); });
+document.addEventListener('visibilitychange', () => {
+  if (!document.hidden || !live || live.gone) return;
+  if (live.phase === 'rec') { live.hid = true; stop(); }
+  else if (live.phase === 'open' || live.phase === 'count') cancel();
+});
+
+/* a tab left open for hours shows old texts: when he comes back to it and nothing is going on, load the page again if the site has changed since */
+let asked = 0;
+async function freshen() {
+  const idle = () => !holding() && !busy && !editing && ![...document.querySelectorAll('.film video')].some(v => !v.paused);
+  if (!idle() || Date.now() - asked < 60000) return;
+  asked = Date.now();
+  try {
+    if (Date.now() - (Number(sessionStorage.getItem('tapagh.khal.fresh')) || 0) < 600000) return;
+    const r = await fetch(location.pathname, {method: 'HEAD', cache: 'no-store'});
+    const theirs = Date.parse(r.headers.get('last-modified') || ''), mine = Date.parse(document.lastModified);
+    if (!r.ok || !theirs || !mine || theirs - mine < 5000 || !idle()) return;
+    sessionStorage.setItem('tapagh.khal.fresh', String(Date.now()));
+    location.reload();
+  } catch (e) {}
+}
+document.addEventListener('visibilitychange', () => { if (!document.hidden) freshen(); });
+window.addEventListener('focus', freshen);
+
+refreshLeft();
+})();
+</script>
+</body>
+</html>

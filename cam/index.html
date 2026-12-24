@@ -729,7 +729,7 @@ async function sendTake() {
   if (script && (script.ed || /^avaz-/.test(script.f || ''))) meta.text = script.b.map(r => r.x).filter(Boolean).join('\n\n').slice(0, 2400);
   // «ویدیو و کتاب» and «دونفره»: he has these edited when he says «done», not by the hourly edit. That one takes a take only when all its parts are there and
   // add up to its size, so a waiting take is announced with one more part than it has; real = what is really there
-  const hold = !!(script && script.hold) || /^(vid|duo)-/.test(t.name);
+  const hold = !!(script && script.hold) || /^(vid|duo|khal)-/.test(t.name);
   if (hold) { meta.hold = 'done'; meta.real = {parts, size: total}; meta.note = 'این ضبط فقط وقتی ادیت می‌شه که خودش بگه done؛ ادیتِ خودکارِ ساعتی بهش دست نزنه.'; }
   const b = $('sendBtn');
   sending = true;

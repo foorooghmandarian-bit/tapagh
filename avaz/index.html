@@ -147,6 +147,27 @@ body.docked .feed{padding-bottom:calc(var(--dock,0px) + 8px)}
 .line button.on{background:var(--k);color:var(--c);transition:none}
 .line button:focus-visible,.tone button:focus-visible{outline:3px solid currentColor;outline-offset:2px}
 .card .txt p{font-size:clamp(19px,5.2vw,23px);font-weight:600}
+/* the first card: only a record button. He sings whatever he likes; while the camera is on, he sees himself large, as in a camera app */
+.free .col{align-items:center;justify-content:center;text-align:center;gap:0}
+.free h2.hook{margin:0 0 6px;font-size:clamp(30px,8.6vw,44px)}
+.free .how{margin:0 0 34px;max-width:21em;font-size:clamp(16px,4.3vw,18.5px);line-height:1.95;font-weight:600;opacity:.92;text-wrap:balance}
+.big{width:172px;height:172px;border-radius:50%;border:0;padding:0;background:var(--k);color:var(--c);box-shadow:0 0 0 9px color-mix(in srgb,var(--k) 20%,transparent),0 16px 44px rgba(0,0,0,.35);display:grid;place-content:center;justify-items:center;gap:9px;font-size:19px;line-height:1.4;font-weight:900;touch-action:manipulation;-webkit-appearance:none;appearance:none}
+.big i{width:52px;height:52px;border-radius:50%;background:var(--rec);transition:border-radius .15s ease}
+.big.on i{border-radius:12px}
+.big:active{transform:scale(.97)}
+.big:focus-visible{outline:4px solid var(--k);outline-offset:13px}
+.free .done{margin:26px 0 0;font-size:14.5px;line-height:1.8}
+.free .tell{margin:22px 0 0;max-width:26em}
+.free.on .col{justify-content:flex-end;padding-bottom:18px}
+.free.on h2.hook,.free.on .how,.free.on .done,.free.on .tell{display:none}
+.free.on .big{width:92px;height:92px;gap:0;font-size:0;box-shadow:0 0 0 5px color-mix(in srgb,var(--k) 26%,transparent)}
+.free.on .big i{width:36px;height:36px}
+.free.on .big.on i{border-radius:9px}
+.fr.mini.sing{left:calc(50vw - var(--tw,200px) / 2);top:54px;bottom:auto;border-radius:18px;transition:none}
+.pill.n:empty{display:none}
+body.docked .free{min-height:calc(100% + var(--dock,0px) + 8px)}
+body.docked .free .col{padding-bottom:calc(var(--dock,0px) + 34px)}
+body.docked .free.on .col{padding-bottom:calc(var(--dock,0px) + 26px)}
 </style>
 </head>
 <body>
@@ -179,7 +200,7 @@ body.docked .feed{padding-bottom:calc(var(--dock,0px) + 8px)}
 <div class="undo" id="undo" hidden><span role="status" aria-live="polite">کارت پاک شد.</span><button type="button" id="undoBtn">برگردون</button></div>
 
 <!-- the cards, locked: they open only in his own browsers, with the same key as the podcast texts (see README) -->
-<script type="text/plain" id="locked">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</script>
+<script type="text/plain" id="locked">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</script>
 <script>
 (async () => {
 'use strict';
@@ -205,7 +226,9 @@ async function openCards() {
     return JSON.parse(await new Response(new Blob([p]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).text());
   } catch (e) { locked = 'DecompressionStream' in window ? 'این بخش باز نشد. صفحه رو یه بار ببند و دوباره باز کن؛ اگه بازم نشد، تو چت بهم بگو.' : 'این مرورگر قدیمیه و این بخش رو باز نمی‌کنه. به‌روزش کن و دوباره بیا.'; return []; }
 }
-const CARDS = await openCards();
+/* his words, 25 Dec 2026: «Tooye ghesmate ahang man random ye seri ahango mikhonm, faght dokmeye zabt bezar»: the first card is only a record button. It needs no unlocking, there is nothing private on it */
+const FREE = {id: 'azad', free: 1, v: {name: 'آهنگی که خوندی'}, en: '', by: '', c: '#3b2f66', k: '#ffffff', hooks: ['آوازِ آزاد'], body: [], cap: '', tags: ''};
+const CARDS = [FREE].concat(await openCards());
 window.addEventListener('storage', e => { if (e.key === 'tapagh.inbox' && locked) location.reload(); });
 
 /* ---------- what this phone remembers: the chosen first sentence, which cards are recorded, where he was,
@@ -239,6 +262,7 @@ function el(tag, cls, text) {
 }
 function btn(cls, a, text) { const b = el('button', cls, text); b.type = 'button'; b.dataset.a = a; return b; }
 function paintHook(c) {
+  if (c.free) return;
   const s = node(c);
   s.querySelector('.hook').textContent = hookOf(c);
   s.querySelector('[data-a="hook"]').hidden = true;   // one name, nothing to choose
@@ -248,9 +272,11 @@ function paintHook(c) {
 function paintDone(c) {
   const d = node(c).querySelector('.done'), v = state.done[c.id];
   d.hidden = !v;
-  d.textContent = v === 'sent' ? 'ضبط و فرستاده شد ✓ حالا تو چت بگو done' : 'ضبط شد ✓';
+  d.textContent = v === 'sent' ? 'ضبط و فرستاده شد ✓ خودش ادیت می‌شه' : 'ضبط شد ✓';
+  if (c.free) d.textContent = v === 'sent' ? 'آخرین آهنگت رسید ✓ خودش ادیت می‌شه.' : 'این آهنگت هنوز نرفته.';
 }
 function paintText(c) {
+  if (c.free) return;
   const s = node(c), txt = s.querySelector('.txt'), b = s.querySelector('[data-a="edit"]'), hk = s.querySelector('h2.hook');
   txt.replaceChildren();
   hk.hidden = editing === c;
@@ -340,6 +366,7 @@ async function strum(t) {
   });
 }
 function paintChords(c) {
+  if (c.free) return;
   const box = node(c).querySelector('.chs'), beg = node(c).querySelector('.begin'), n = toneOf(c), list = chordsOf(c);
   box.hidden = beg.hidden = !list.length;
   if (!list.length) return;
@@ -357,7 +384,20 @@ function paintChords(c) {
     return d;
   }));
 }
+function buildFree(c) {
+  const s = el('section', 'card free'), col = el('div', 'col'), go = btn('big', 'rec', ''), done = el('p', 'done');
+  s.id = 'k-' + c.id;
+  s.style.setProperty('--c', c.c);
+  s.style.setProperty('--k', c.k);
+  go.append(el('i'), el('span', '', 'ضبط کن'));
+  done.hidden = true;
+  col.append(el('h2', 'hook', 'بزن و بخون'), el('p', 'how', 'هر آهنگی که دلت خواست. آکوردهاش رو خودم پیدا می‌کنم و هر جا آکورد عوض شد، چنگ می‌زنم.'), go, done);
+  if (locked) col.append(el('p', 'tell', /^این بخش فقط/.test(locked) ? 'این مرورگر هنوز به درایوت وصل نیست، برای همین ضبطت به دستم نمی‌رسه. یه بار تو همین مرورگر، تو بخشِ «پادکست»، رو یه اپیزود «ضبطش کن» رو بزن؛ بعد از اون همیشه وصله.' : locked));
+  s.append(col);
+  return s;
+}
 function build(c, i) {
+  if (c.free) return buildFree(c);
   const s = el('section', 'card');
   s.id = 'k-' + c.id;
   s.style.setProperty('--c', c.c);
@@ -387,9 +427,9 @@ function build(c, i) {
   const meta = el('p', 'meta');
   const done = el('span', 'done');
   done.hidden = true;
-  meta.append(el('span', '', fa(i + 1) + ' از ' + fa(CARDS.length)), el('span', 'len'), done);
+  meta.append(el('span', '', fa(i) + ' از ' + fa(CARDS.length - 1)), el('span', 'len'), done);
   acts.append(btn('btn', 'hook', ''), btn('btn', 'edit', 'عوضش کن'), btn('btn', 'cap', 'کپشن'), x, meta);   // × at the bottom («ضربدر رو بذار پایین»)
-  col.append(head, el('h2', 'hook'), el('div', 'begin'), ...(c.vers ? [vers] : []), txt, vid, el('p', 'src tell', 'تو فقط بخون. بعدش تو چت بگو done؛ کارتون و چنگِ هر آکورد رو من می‌ذارم روش.'), cap, acts);
+  col.append(head, el('h2', 'hook'), el('div', 'begin'), ...(c.vers ? [vers] : []), txt, vid, el('p', 'src tell', 'تو فقط بخون. چنگِ هر آکورد و کارتونش رو من می‌ذارم روش.'), cap, acts);
   s.append(col);
   if (state.gone[c.id]) s.hidden = true;
   return s;
@@ -527,14 +567,14 @@ function where() {
   const mid = feed.scrollTop + feed.clientHeight * 0.4;
   let at = 0;
   vis.forEach((c, i) => { if (node(c).offsetTop <= mid) at = i; });
-  $('count').textContent = fa(at + 1) + ' از ' + fa(vis.length);
+  $('count').textContent = vis[at].free ? '' : fa(at) + ' از ' + fa(vis.length - 1);
   if (state.at !== vis[at].id) { state.at = vis[at].id; save(); }
 }
 feed.addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(where); } }, {passive: true});
 const start = byId(state.at);
 // a card he has not seen yet is shown first; otherwise he comes back to the card he was on
 const fresh = shownCards()[0] && (state.seen || []).indexOf(shownCards()[0].id) < 0;
-if (!fresh && start && !state.gone[start.id] && start !== shownCards()[0]) feed.scrollTop = node(start).offsetTop;
+if (!CARDS[0].free && !fresh && start && !state.gone[start.id] && start !== shownCards()[0]) feed.scrollTop = node(start).offsetTop;
 state.seen = CARDS.map(c => c.id);
 save();
 where();
@@ -572,9 +612,9 @@ function b64url(str) {
   for (let i = 0; i < bytes.length; i += 0x8000) bin += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000));
   return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
 }
-// hold: these takes wait in Drive until he says «done» in the chat, so the camera page sends them marked that way
-const scriptOf = c => ({t: hookOf(c), p: APP, k: 'avaz-' + c.id, f: 'avaz-' + c.id, hold: 1, ed: changed(c) ? 1 : 0, b: [...(textOf(c).length ? textOf(c) : [hookOf(c)]).map(x => ({x, k: '', h: 0, a: 0})), ...(chordsOf(c).length ? [{x: 'آکوردها: ' + chordsOf(c).map(x => (x.n ? x.n + ': ' : '') + x.r.map(l => l.trim().split(/\s+/).map(t => moved(t, toneOf(c))).join(' ')).join(' | ')).join(' / '), k: '', h: 0, a: 1}] : [])]});
-const cardOf = name => { const m = /^avaz-(.+)-\d{4}-\d{4}\.[a-z0-9]+$/i.exec(String(name || '')); return (m && byId(m[1])) || null; };
+// the take is edited by itself, like those of the other parts
+const scriptOf = c => ({t: hookOf(c), p: APP, k: 'avaz-' + c.id, f: 'avaz-' + c.id, ed: changed(c) ? 1 : 0, b: [...(textOf(c).length ? textOf(c) : [hookOf(c)]).map(x => ({x, k: '', h: 0, a: 0})), ...(chordsOf(c).length ? [{x: 'آکوردها: ' + chordsOf(c).map(x => (x.n ? x.n + ': ' : '') + x.r.map(l => l.trim().split(/\s+/).map(t => moved(t, toneOf(c))).join(' ')).join(' | ')).join(' / '), k: '', h: 0, a: 1}] : [])]});
+const cardOf = name => { const m = /^avaz-(.+)-\d{4}-\d{4}\.[a-z0-9]+$/i.exec(String(name || '')); return (m && byId(m[1] === 'taze' ? 'azad' : m[1])) || null; };
 const doc = u => { try { return u.frame.contentWindow.document; } catch (e) { return null; } };
 const st = u => { try { return u.frame.contentWindow.__cam.state; } catch (e) { return null; } };
 const q = (u, sel) => { const d = doc(u); return d ? d.querySelector(sel) : null; };
@@ -641,6 +681,10 @@ function size(u, big) {
   const margin = innerWidth / 2 - 336 - 24, wide = margin >= 100;   // beside the 640px column
   let th = !on ? 220 : big ? Math.min(innerHeight * 0.5, 460) : wide ? Math.min(innerHeight * 0.42, 380) : Math.min(innerHeight * 0.2, 170);
   th = Math.round(Math.min(th, (wide ? margin : innerWidth * 0.55) * 16 / 9));
+  if (u.card.free) {
+    u.box.classList.add('sing');
+    th = Math.round(Math.max(160, Math.min(innerHeight - 54 - 92 - 40 - ($('dock').hidden ? 0 : $('dock').offsetHeight), (innerWidth - 24) * 16 / 9)));
+  }
   const tw = Math.round(th * 9 / 16);
   if (u.tw === tw && u.th === th) return;
   u.tw = tw; u.th = th;
@@ -711,7 +755,7 @@ function recPressed(c) {
   if (u && !u.gone && u.card === c) {
     if (u.phase === 'rec') { stop(); return; }
     if (u.phase === 'open' || u.phase === 'count') { cancel(); return; }
-    if (u.phase === 'ready') { again(); return; }   // over the take before it
+    if (u.phase === 'ready' && !c.free) { again(); return; }   // over the take before it
   }
   record(c);
 }
@@ -748,7 +792,8 @@ async function record(c, sure) {
     }
     if (!live) {   // a take of this card from an earlier visit
       const old = await unsentOf(c);
-      if (old.length) {
+      if (old.length && c.free) old.reverse().forEach(t => bring(t, c));   // every take of this card is another song: they all go
+      else if (old.length) {
         if (!sure && !(await ask(GOES))) return;
         await throwAway(c, old);
       }
@@ -762,7 +807,8 @@ async function record(c, sure) {
   feed.classList.add('reading');
   const s0 = node(c), h0 = s0.querySelector('.hook');
   if (s0.dataset.view) { delete s0.dataset.view; s0.querySelector('[data-a="cap"]').textContent = 'کپشن'; }   // what he reads is the text, not the caption
-  feed.scrollTo({top: Math.max(0, feed.scrollTop + h0.getBoundingClientRect().top - feed.getBoundingClientRect().top - 58), behavior: 'smooth'});   // the first sentence goes right under the page's top line, close to the lens
+  if (c.free) feed.scrollTo({top: s0.offsetTop});
+  else feed.scrollTo({top: Math.max(0, feed.scrollTop + h0.getBoundingClientRect().top - feed.getBoundingClientRect().top - 58), behavior: 'smooth'});   // the first sentence goes right under the page's top line, close to the lens
   paint();
   tickOn();
   const there = await until(() => { const s = st(u); return s && s.script; }, 20000, u);
@@ -897,7 +943,7 @@ function watch() {
     holdTake(u.take.id, false);
     state.done[u.card.id] = 'sent';
     save();
-    toast(title(u.card) + ' رسید ✓ رفت تو درایوت. حالا تو چت بگو done.', 7000);
+    toast(title(u.card) + ' رسید ✓ رفت تو درایوت. خودش ادیت می‌شه، با چنگِ هر آکورد.', 7000);
     pump();
     paint();
     refreshLeft();
@@ -937,8 +983,14 @@ async function refreshLeft() {
   left = found;
   paint();
 }
-async function resume() {
-  if (!left || full || busy) return;
+// one take from an earlier visit into the queue, without asking
+async function bring(t, c) {
+  if (!hasInbox() || jobs.some(j => j.take && j.take.id === t.id)) return;
+  left = {take: t, card: c};
+  await resume(true);
+}
+async function resume(sure) {
+  if (!left || full || (busy && sure !== true)) return;
   if (!hasInbox()) { toast('این دستگاه هنوز به درایوت وصل نیست. از «دوربین» بالای صفحه بازش کن و «ذخیره تو گوشی» رو بزن.', 6000); return; }
   const t = left.take, c = left.card;
   const u = makeUnit(c, 'bg', 'k-mini');
@@ -1089,7 +1141,7 @@ function paintLive() {
   let say = '';
   if (u.phase === 'open') say = 'دوربین داره باز می‌شه… اگه مرورگر اجازه خواست، قبول کن.';
   else if (u.phase === 'count') say = 'آماده باش؛ الان ضبط شروع می‌شه.';
-  else if (u.phase === 'rec') say = 'داره ضبط می‌کنه. متن رو از رو همین کارت بخون.';
+  else if (u.phase === 'rec') say = u.card.free ? 'داره ضبط می‌کنه، بخون.' : 'داره ضبط می‌کنه. متن رو از رو همین کارت بخون.';
   else if (u.phase === 'wrap') say = 'یه لحظه…';
   else if (u.phase === 'ready') say = u.note || ('ضبط شد · ' + clock(u.take.secs) + ' · ' + mb(u.take.size) + (u.hid ? '. وقتی از این صفحه رفتی، ضبط خودش تموم شد که صدا و تصویرش از هم جدا نشن.' : ''));
   else if (u.phase === 'err') say = u.err;
@@ -1127,8 +1179,9 @@ function mark(c) {
 function paintGo(c) {
   const b = node(c).querySelector('[data-a="rec"]'), u = live && !live.gone && live.card === c ? live : null;
   const on = !!(u && u.phase === 'rec');
-  setText(b.querySelector('span'), on ? 'تموم' : (u && (u.phase === 'open' || u.phase === 'count') ? 'لغو' : 'ضبط کن'));
+  setText(b.querySelector('span'), on ? 'تموم' : (u && (u.phase === 'open' || u.phase === 'count') ? 'لغو' : (c.free && u && u.phase === 'ready' ? 'آهنگِ بعدی' : 'ضبط کن')));
   b.classList.toggle('on', on);
+  if (c.free) node(c).classList.toggle('on', !!(u && making()));
 }
 function paint() {
   paintLive();

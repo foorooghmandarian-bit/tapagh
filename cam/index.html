@@ -189,7 +189,7 @@ const ls = {
   get(k, d) { try { const v = localStorage.getItem(k); return v === null ? d : JSON.parse(v); } catch (e) { return d; } },
   set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
 };
-const K = {script: 'tapagh.cam.script', speed: 'tapagh.cam.speed', size: 'tapagh.cam.size', facing: 'tapagh.cam.facing', device: 'tapagh.cam.device', rot: 'tapagh.cam.rot', zoom: 'tapagh.cam.zoom', whole: 'tapagh.cam.whole'};
+const K = {script: 'tapagh.cam.script', speed: 'tapagh.cam.speed', size: 'tapagh.cam.size', facing: 'tapagh.cam.facing', device: 'tapagh.cam.device', rot: 'tapagh.cam.rot', zoom: 'tapagh.cam.near', whole: 'tapagh.cam.whole'};
 const SIZES = [18, 21, 24, 26, 29, 32, 36, 41, 46];
 const body = document.body, cam = $('cam'), takeEl = $('take'), prBox = $('prBox'), prText = $('prText');
 let OUT_W = 1080, OUT_H = 1920;
@@ -206,16 +206,20 @@ let rot = [90, 270].indexOf(Number(ls.get(K.rot, 0))) >= 0 ? Number(ls.get(K.rot
 // «عمودی»: the reel's own upright 9:16 frame, filled from top to bottom; every visit starts with it. «کامل»: the camera's whole picture, which is
 // horizontal when the camera is; it lasts only until the page is closed, so an old choice never turns a take horizontal
 let fit = 'reel';
-// how near he is in the upright frame: 1 is all that the camera sees, 1.5 is one and a half times nearer; kept on this device
-let zoom = clamp(Number(ls.get(K.zoom, 1)) || 1, 1, 2);
-const near = () => fit === 'full' ? 1 : zoom;
-// Some computer cameras show all that they see only in 4:3, and their 16:9 sizes cut its top and bottom off. An upright reel needs that height, so such a
-// camera is opened in 4:3. Insta360 Link 2C Pro, looked at on his computer: 1920x1440 is the whole picture; 3840x2160 has the same width and three quarters
-// of the height, at twice the detail, so from 4/3 times nearer on the 16:9 one is the better picture
+// how near he is in the upright frame: 1 is the camera's sharpest picture from its top to its bottom, 1.5 is one and a half times nearer; under 1 (only a camera
+// of the kind below) is farther away than that. Kept on this device
+// Some computer cameras show all that they see only in 4:3, and their 16:9 sizes cut its top and bottom off. Insta360 Link 2C Pro, looked at on his computer:
+// 1920x1440 is the whole picture; 3840x2160 has the same width and three quarters of the height, at twice the detail. Of the 4:3 one only 810x1440 lands in an
+// upright reel, of the 16:9 one 1215x2160. From 23 to 25 Dec 2026 such a camera was opened in 4:3 so that he looks farther away, and he saw it: «keyfiat dorbin e
+// site kame». So the sharp one is what every visit starts with, and the 4:3 one is only there for who presses «دورتر» beyond it; sitting back does the same at full detail
 const WHOLE = {name: /insta360/i, gain: 4 / 3, size: {width: {exact: 1920}, height: {exact: 1440}, frameRate: {ideal: 30}, resizeMode: {exact: 'none'}}};
 let whole = false, wanted = null;   // whether the open camera is one of these; the size it is asked for otherwise
+const FAR = 1 / WHOLE.gain;                  // as far as such a camera goes
 const isWhole = () => cam.videoWidth * 3 === cam.videoHeight * 4;
-const cut = () => Math.max(1, near() / (whole && !isWhole() ? WHOLE.gain : 1));   // how much of the open picture is cut away for that
+let zoom = clamp(Number(ls.get(K.zoom, 1)) || 1, FAR, 2);
+const least = () => whole ? FAR : 1;
+const near = () => fit === 'full' ? least() : Math.max(zoom, least());
+const cut = () => Math.max(1, near() * (whole && isWhole() ? WHOLE.gain : 1));   // how much of the open picture is cut away for that
 let takeSrc = null, lowTold = '';
 const coarse = !!(window.matchMedia && matchMedia('(pointer: coarse)').matches);
 let stream = null, actx = null, meter = null, meterBuf = null;
@@ -351,8 +355,8 @@ function setOut() {
 function paintFit() {
   $('fitBtn').textContent = fit === 'full' ? 'کادر: کامل' : 'کادر: عمودی';
   $('zoomGrp').hidden = fit === 'full';
-  $('zoomTxt').textContent = fa(zoom).replace('.', '٫') + '×';
-  $('farBtn').disabled = zoom <= 1;
+  $('zoomTxt').textContent = fa(Math.round(near() * 100) / 100).replace('.', '٫') + '×';
+  $('farBtn').disabled = zoom <= least() + 0.001;
   $('nearBtn').disabled = zoom >= 2;
 }
 // how many real camera pixels end up inside the 9:16 frame (cw x ch), out of the camera's own vw x vh
@@ -395,13 +399,15 @@ function paintRes(tell) {
   setOut();
   const s = cropSize(), el = $('res');
   if (!s) return;
-  const low = canCanvas && (fit === 'full' ? Math.max(s.cw, s.ch) < 1200 : s.cw * cut() < 800);   // the camera's own size, not how near he chose to be
+  const soft = canCanvas && fit === 'reel' && whole && isWhole();                                   // so far away that the camera leaves its sharp picture
+  const low = canCanvas && (fit === 'full' ? Math.max(s.cw, s.ch) < 1200 : soft || s.cw * cut() < 800);   // the camera's own size, not how near he chose to be
   el.textContent = canCanvas ? fa(s.cw) + '×' + fa(s.ch) : fa(s.vw) + '×' + fa(s.vh);
   el.classList.toggle('low', low);
   const key = s.vw + 'x' + s.vh + 'r' + rot;
   if (tell && low && lowTold !== key && !body.classList.contains('recording')) {
     lowTold = key;
-    if (fit === 'full') toast('این دوربین فقط ' + fa(s.vw) + '×' + fa(s.vh) + ' می‌ده؛ برای همین تصویر یه کم تار می‌شه. اگه دوربینِ بهتری داری، با دکمه‌ی دوربین انتخابش کن.', 7000);
+    if (soft) toast('از این دورتر، دوربینت دیگه 4K نمی‌ده و تصویر کم‌کیفیت می‌شه. اگه می‌خوای دورتر بیفتی، «نزدیک‌تر» رو بزن تا بشه ۱× و خودت یه کم عقب‌تر بشین؛ این‌جوری هم دورتری، هم تصویرت تیز می‌مونه.', 9000);
+    else if (fit === 'full') toast('این دوربین فقط ' + fa(s.vw) + '×' + fa(s.vh) + ' می‌ده؛ برای همین تصویر یه کم تار می‌شه. اگه دوربینِ بهتری داری، با دکمه‌ی دوربین انتخابش کن.', 7000);
     else toast('این دوربین ' + fa(s.vw) + '×' + fa(s.vh) + ' می‌ده و از این، فقط ' + fa(s.cw) + '×' + fa(s.ch) + ' تو قابِ ریل جا می‌شه؛ برای همین تصویر تار می‌شه. برای ' + fa(1080) + '×' + fa(1920) + 'ِ واقعی با گوشی ضبط کن، یا گوشی رو دوربینِ کامپیوتر کن و با دکمه‌ی دوربین انتخابش کن.', 9000);
   }
 }
@@ -464,12 +470,20 @@ async function standUp(vt, want) {
   if (now && now.cw * now.ch > was.cw * was.ch * 1.1) return;
   try { await vt.applyConstraints(want); } catch (e) {}
 }
-// the whole 4:3 picture while he wants to be far, the sharper 16:9 one from where both show the same
+// the sharp 16:9 picture; the whole 4:3 one only while he wants to be farther away than that shows
 async function setView(vt) {
-  const wide = zoom < WHOLE.gain;
+  const wide = near() < 1;
   await waitFor(() => cam.videoWidth > 0, 3000);
   if (wide === isWhole()) return;
   try { await vt.applyConstraints(wide ? WHOLE.size : wanted); await waitFor(() => isWhole() === wide, 3000); } catch (e) {}
+}
+// such a camera can come back from another program, or from the 4:3 picture, with a smaller 16:9 size than it has: ask once more for the largest, by its exact size
+async function sharpest(vt) {
+  if (isWhole() || cam.videoWidth >= 3840) return;
+  for (const [w, h] of [[3840, 2160], [2560, 1440]]) {
+    if (cam.videoWidth >= w) return;
+    try { await vt.applyConstraints({width: {exact: w}, height: {exact: h}, frameRate: {ideal: 30}}); if (await waitFor(() => cam.videoWidth === w, 2500)) return; } catch (e) {}
+  }
 }
 async function openCam() {
   if (!(window.isSecureContext && navigator.mediaDevices && navigator.mediaDevices.getUserMedia && window.MediaRecorder)) {
@@ -483,7 +497,7 @@ async function openCam() {
   // picture it has (up to 4K), because only the upright strip of it is used; in «کامل» for its normal full-HD one
   const big = fit === 'reel' && !coarse;
   const want = {width: {ideal: big ? 3840 : 1920}, height: {ideal: big ? 2160 : 1080}, frameRate: {ideal: 30}};
-  const tries = [], known = big && zoom < WHOLE.gain ? ls.get(K.whole, '') : '';
+  const tries = [], known = big && zoom < 1 ? ls.get(K.whole, '') : '';
   wanted = want;
   if (known && (!devId || devId === known)) tries.push(Object.assign({deviceId: {exact: known}}, WHOLE.size));
   if (devId) tries.push(Object.assign({deviceId: {exact: devId}}, want));
@@ -507,9 +521,11 @@ async function openCam() {
   const vt = stream.getVideoTracks()[0];
   const st = vt && vt.getSettings ? vt.getSettings() : {};
   whole = !!(big && vt && WHOLE.name.test(vt.label));
+  paintFit();                                                    // how far «دورتر» goes depends on the camera
   if (whole) {
     if (st.deviceId) ls.set(K.whole, st.deviceId);
     await setView(vt);
+    await sharpest(vt);
   } else if (vt && vt.applyConstraints && fit === 'reel' && coarse && standing()) {
     await waitFor(() => cam.videoWidth > 0, 3000);
     if (cam.videoWidth > cam.videoHeight && !(await waitFor(() => cam.videoHeight > cam.videoWidth, 700))) await standUp(vt, want);
@@ -588,7 +604,7 @@ async function startRec() {
   await countIn();
   if (!stream) return;
   mime = pickMime();
-  const bits = {videoBitsPerSecond: 12000000, audioBitsPerSecond: 128000};
+  const bits = {videoBitsPerSecond: 16000000, audioBitsPerSecond: 160000};
   rec = null;
   // the 9:16 reel canvas first, in every format this browser can write; the raw camera only as the very last resort
   if (canCanvas) {
@@ -996,11 +1012,17 @@ document.addEventListener('click', async e => {
   }
   else if (a === 'near' || a === 'far') {
     if (body.classList.contains('recording')) return;
-    zoom = clamp(Math.round(zoom * 10 + (a === 'near' ? 1 : -1)) / 10, 1, 2);
+    const was = near();
+    zoom = clamp(Math.round((a === 'near' && was < 0.8 ? 0.7 : was) * 10 + (a === 'near' ? 1 : -1)) / 10, least(), 2);
     ls.set(K.zoom, zoom);
     paintFit();
     paintRes(false);
-    if (whole && stream) { await setView(stream.getVideoTracks()[0]); paintRes(false); }
+    if (whole && stream) {
+      const vt = stream.getVideoTracks()[0];
+      await setView(vt); await sharpest(vt);
+      if (was >= 1 && zoom < 1) lowTold = '';                       // told again every time he goes beyond the sharp picture
+      paintRes(true);
+    }
   }
   else if (a === 'rot') {
     if (body.classList.contains('recording')) return;

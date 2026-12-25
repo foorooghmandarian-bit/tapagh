@@ -570,6 +570,18 @@ function fileName(type) {
   const base = (script && script.f) || 'video';
   return base + '-' + p(d.getMonth() + 1) + p(d.getDate()) + '-' + p(d.getHours()) + p(d.getMinutes()) + (type.indexOf('mp4') >= 0 ? '.mp4' : '.webm');
 }
+// whose text it is, and what he changed or typed in himself: kept with the take, so that it can also be sent later from the app's list, when its card is not on the page any more
+function about(s) {
+  if (!s) return null;
+  const m = {k: s.k || '', t: s.t || '', p: s.p || '', f: s.f || ''};
+  if (s.ver) m.ver = s.ver;   // «تیکه‌های کتاب»: which text he read ('me' = the card's own text, 'book' = «فقط کتاب»)
+  if (s.ed) m.ed = 1;
+  if (s.reel) m.reel = s.reel;
+  if (s.hold) m.hold = 1;
+  // the words he changed himself, and the words and chords he typed in for a song, stand nowhere else: they go along with the take
+  if (s.ed || s.reel || /^avaz-/.test(s.f || '')) m.text = s.b.map(r => r.x).filter(Boolean).join('\n\n').slice(0, 2400);
+  return m;
+}
 async function startRec() {
   if (!stream) { if (!(await openCam())) return; }
   if (counting) { cancelCount(); return; }
@@ -600,7 +612,7 @@ async function startRec() {
   const name = fileName(type);
   takeSrc = cropSize();
   if (takeSrc) { const vt0 = stream && stream.getVideoTracks()[0]; takeSrc.cam = vt0 && vt0.label ? String(vt0.label).slice(0, 60) : ''; takeSrc.rot = rot; takeSrc.fit = fit; takeSrc.zoom = near(); takeSrc.out = [OUT_W, OUT_H]; }
-  dbPut('takes', {id: takeId, name, type, started: Date.now(), secs: 0, done: false, saved: false, src: takeSrc});
+  dbPut('takes', {id: takeId, name, type, started: Date.now(), secs: 0, done: false, saved: false, src: takeSrc, m: about(script)});
   rec.ondataavailable = e => {
     if (!e.data || !e.data.size) return;
     chunks.push(e.data);
@@ -734,11 +746,8 @@ async function sendTake() {
   const mime = String(t.type || 'video/mp4').split(';')[0];
   const meta = {v: 1, app: 'tapagh-cam', k: (script && script.k) || '', t: (script && script.t) || '', p: (script && script.p) || '', f: (script && script.f) || '',
     seconds: Math.round(t.secs || 0), w: canCanvas ? (t.src && t.src.out || [OUT_W])[0] : null, h: canCanvas ? (t.src && t.src.out || [0, OUT_H])[1] : null, src: t.src || null, sentAt: new Date().toISOString()};
-  if (script && script.ver) meta.ver = script.ver;   // «تیکه‌های کتاب»: which text he read ('me' = the card's own text, 'book' = «فقط کتاب»)
-  if (script && script.ed) meta.ed = 1;
-  // the words he changed himself, and the words and chords he typed in for a song, stand nowhere else: they go along with the take
-  if (script && script.reel) meta.reel = script.reel;
-  if (script && (script.ed || script.reel || /^avaz-/.test(script.f || ''))) meta.text = script.b.map(r => r.x).filter(Boolean).join('\n\n').slice(0, 2400);
+  const m = about(script) || {};
+  ['ver', 'ed', 'reel', 'text'].forEach(x => { if (m[x]) meta[x] = m[x]; });
   // «دونفره» and the others with hold: he has these edited when he says «done», not by the hourly edit («ویدیو» takes go by themselves since 24 Dec 2026). That one takes a take only when all its parts are there and
   // add up to its size, so a waiting take is announced with one more part than it has; real = what is really there
   const hold = !!(script && script.hold) || /^(duo|khal)-/.test(t.name);
@@ -782,6 +791,8 @@ async function sendTake() {
     progress(parts, parts);
     st.done = Date.now();
     keepSent(t.id, st);
+    const q = ls.get('tapagh.cam.queue', []);
+    if (Array.isArray(q) && q.indexOf(t.id) >= 0) ls.set('tapagh.cam.queue', q.filter(x => x !== t.id));
     markSaved();
     say('رسید ✓ رفت تو درایوت (' + mb(total) + '). از اون‌جا برش می‌دارم و تپق‌ها و سکوت‌هاش رو درمیارم.');
   } catch (e) {
@@ -859,7 +870,8 @@ async function dbDrop(id) {
 async function keepLast(n) {
   const hold = ls.get('tapagh.cam.hold', []), keep = Array.isArray(hold) ? hold : [];   // takes that «تیکه‌های کتاب» has not got to Drive yet
   const all = await dbTakes();
-  for (const t of all.slice(n)) if (keep.indexOf(t.id) < 0) await dbDrop(t.id);
+  const log = sentLog();   // one that is neither in Drive nor saved is never thrown away behind his back
+  for (const t of all.slice(n)) if (keep.indexOf(t.id) < 0 && (t.saved || (log[t.id] && log[t.id].done))) await dbDrop(t.id);
 }
 // open one kept take by its id, as «ببینش» does for the newest unsaved one
 async function showById(id) {

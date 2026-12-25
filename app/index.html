@@ -53,6 +53,35 @@ button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation;-webk
 .toast{position:fixed;inset-inline:0;top:calc(var(--sat) + 16px);z-index:9;margin:0 auto;width:max-content;max-width:88vw;padding:8px 16px;border-radius:14px;background:var(--bg);border:1px solid rgba(255,255,255,.28);box-shadow:0 6px 22px rgba(0,0,0,.45);font-size:14px;line-height:1.7;font-weight:600;text-align:center;opacity:0;transform:translateY(-8px);transition:opacity .2s ease,transform .2s ease;pointer-events:none}
 .toast.on{opacity:1;transform:none}
 @media (max-height:430px){:root{--bar:46px}.nav button{grid-auto-flow:column;justify-content:center;align-items:center;gap:8px}.nav .ic{width:44px}.dot{top:6px;left:calc(50% + 34px)}}
+/* tray:css */
+/* the takes that are not in Drive yet, whatever part they were made in: one line above the buttons, one button that sends them all */
+.tray{position:fixed;inset-inline:0;bottom:calc(var(--bar) + var(--sab));z-index:3;height:var(--tray,56px);padding:0 12px;display:flex;align-items:center;justify-content:center;gap:10px;background:#1b202a;border-top:1px solid #2f3643}
+body.has-tray .parts{bottom:calc(var(--bar) + var(--sab) + var(--tray,56px))}
+.tray .say{flex:0 1 auto;display:flex;align-items:center;gap:8px;min-height:44px;padding:0 4px;border:0;background:none;text-align:start;font-size:14.5px;font-weight:600;line-height:1.5;color:#e9ecf2}
+.tray .say u{text-decoration:none;color:#9fc4ff;white-space:nowrap}
+.tray .go,.sheet .go{flex:none;min-height:42px;padding:0 18px;border:0;border-radius:99px;background:#ffb020;color:#171308;font-weight:800;font-size:14.5px;white-space:nowrap}
+.tray .line{position:absolute;inset-inline:0;top:-1px;height:3px;background:#2f3643;overflow:hidden}
+.tray .line i{display:block;height:100%;width:0;background:#ffb020;transition:width .4s ease}
+.sheet{position:fixed;inset:0;z-index:7;display:flex;flex-direction:column;background:var(--bg);padding:var(--sat) env(safe-area-inset-right,0px) var(--sab) env(safe-area-inset-left,0px)}
+.sheet header{flex:none;display:flex;align-items:center;gap:12px;padding:10px 16px;border-bottom:1px solid #262b35}
+.sheet h2{flex:1;margin:0;font-size:18px;font-weight:800}
+.sheet .x{min-height:44px;padding:0 16px;border:1px solid #3a4250;border-radius:99px;background:none;font-weight:600;font-size:14px}
+.sheet .list{flex:1;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding:4px 16px 24px}
+.sheet .in{max-width:640px;margin:0 auto}
+.sheet .note{margin:10px 0 2px;color:#aab1bd;font-size:14px}
+.take{padding:14px 0 12px;border-bottom:1px solid #262b35}
+.take h3{margin:0;font-size:15.5px;font-weight:800;line-height:1.7;overflow-wrap:anywhere}
+.take p{margin:2px 0 0;color:#aab1bd;font-size:13.5px;line-height:1.7}
+.take p b{color:#ffc65c;font-weight:600}
+.take .bt{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.take .bt button{min-height:42px;padding:0 16px;border-radius:99px;border:1px solid #3a4250;background:none;font-size:14px;font-weight:600}
+.take .bt .go{border:0;background:#ffb020;color:#171308;font-weight:800}
+.take .bt .no{border-color:#6b3338;color:#ff9a9f}
+.take video{display:block;width:auto;max-width:100%;height:min(56vh,480px);margin:12px 0 0;border-radius:12px;background:#000}
+.tray button:focus-visible,.sheet button:focus-visible{outline:3px solid #fff;outline-offset:2px}
+@media (max-width:375px){.tray{gap:6px;padding:0 8px}.tray .say{font-size:13.5px}.tray .go{padding:0 14px;font-size:13.5px}}
+@media (max-height:430px){:root{--tray:46px}.tray .say,.tray .go{min-height:38px}}
+/* tray:css end */
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -68,6 +97,10 @@ button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation;-webk
 <button type="button" data-p="sher" style="--a:#5f7a35"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.2" y="4.4" width="17.6" height="15.2" rx="3.4"/><circle cx="8.8" cy="9.6" r="1.7"/><path d="M3.8 16.8l5-4.2 3.6 2.8 3.4-3.4 4.6 4.2"/></svg></span><span>شعر</span><i class="dot" hidden></i></button>
 <button type="button" data-p="pod" style="--a:#17887f"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="2.8" width="6" height="11.2" rx="3"/><path d="M5.2 11.2a6.8 6.8 0 0 0 13.6 0M12 18v3.2"/></svg></span><span>پادکست</span><i class="dot" hidden></i></button>
 </nav>
+<!-- tray -->
+<section class="tray" id="tray" aria-label="ضبطای نفرستاده" hidden><div class="line" id="trLine" hidden><i id="trFill"></i></div><button type="button" class="say" id="trSay" aria-haspopup="dialog"><span id="trText" role="status"></span><u id="trSee">ببینشون</u></button><button type="button" class="go" id="trGo">همه رو بفرست</button></section>
+<section class="sheet" id="trSheet" role="dialog" aria-modal="true" aria-labelledby="trHead" hidden><header><h2 id="trHead">ضبطای نفرستاده</h2><button type="button" class="go" id="trAll">همه رو بفرست</button><button type="button" class="x" id="trX">بستن</button></header><div class="list"><div class="in" id="trList"></div></div></section>
+<!-- tray end -->
 <p class="toast" id="toast" role="status" aria-live="polite"></p>
 <script>
 (() => {
@@ -106,19 +139,20 @@ function toast(msg, ms) {
 const win = p => { try { return p.f && p.f.contentDocument ? p.f.contentWindow : null; } catch (e) { return null; } };
 /* what a part is doing now: rec (recording), send (a take is on its way), wait (a take that has not been sent), or nothing */
 function doing(p) {
-  const w = win(p);
+  const w = win(p), mine = !!(job && job.p === p);   // a take of this part that the bar is sending
   try {
-    if (!w) return p.left ? 'wait' : '';
+    if (!w) return mine ? 'send' : p.left ? 'wait' : '';
     if (p.k === 'pod') {   // the podcast recorder says what it is doing on its own page
       const s = w.document.body && w.document.body.dataset.state;
       return s === 'recording' || s === 'preroll' ? 'rec' : (w.document.getElementById('btnSend') || {}).disabled ? 'send' : '';
     }
-    return w.__appState ? w.__appState() : '';
+    const s = w.__appState ? w.__appState() : '';
+    return mine && s !== 'rec' ? 'send' : s;
   } catch (e) { return ''; }
 }
 // the pages ask this before anything heavy (a part of a take to Drive), so that it never disturbs a recording in another part
 let shared = '';   // a link that came from another app
-window.__app = {recording: w => PARTS.some(p => p.f && p.f.contentWindow !== w && doing(p) === 'rec'), take() { const u = shared; shared = ''; return u; }};
+window.__app = {recording: w => PARTS.some(p => p.f && p.f.contentWindow !== w && doing(p) === 'rec'), take() { const u = shared; shared = ''; return u; }, tray: true};
 
 function load(p) {
   const f = document.createElement('iframe');
@@ -178,8 +212,8 @@ $('retry').addEventListener('click', () => { if (cur && !cur.f) { $('msg').textC
 /* the phone's back button: it first closes what is open in the part he is in, and does not walk out while a take is being made or sent.
    One extra step is kept in the browser's history for as long as there is something for the button to do here */
 const has = () => !!(history.state && history.state.app);
-function inside(dry) { const w = cur && win(cur); try { return !!(w && w.__appBack && w.__appBack(dry)); } catch (e) { return false; } }
-const going = () => PARTS.find(p => p !== cur && p.st);
+function inside(dry) { if (!$('trSheet').hidden) { if (!dry) closeSheet(); return true; } const w = cur && win(cur); try { return !!(w && w.__appBack && w.__appBack(dry)); } catch (e) { return false; } }
+const going = () => PARTS.find(p => p.st && (p !== cur || (job && job.p === p)));
 function back() {
   const need = inside(true) || !!going();
   if (need && !has()) { try { history.pushState({app: 1}, '', location.href); } catch (e) {} }
@@ -208,8 +242,8 @@ function fromAddress() {
 window.addEventListener('hashchange', () => { const p = fromAddress(); if (p && p !== cur) go(p); });
 
 /* takes left from an earlier visit: a part shows its own once it is open, so until then its button carries the mark.
-   A finished podcast take is sent by the recorder itself as soon as its page is open, so then that page is opened out of sight;
-   the same goes for a camera take that had been sent and stopped halfway */
+   A finished podcast take is sent by the recorder itself as soon as its page is open, so then that page is opened out of sight.
+   Camera takes are the bar's work */
 function rows(db, box, how) {
   return new Promise(res => {
     let r;
@@ -224,14 +258,6 @@ function rows(db, box, how) {
   });
 }
 async function leftovers() {
-  const log = store.get('tapagh.cam.sent', {}) || {};
-  (await rows('tapagh-cam', 'takes', 'getAll') || []).forEach(t => {
-    const l = log[t.id], half = !!(l && !l.done && Array.isArray(l.got) && l.got.length);
-    const p = PARTS.find(x => x.pre && String(t.name || '').indexOf(x.pre) === 0);
-    if (!p || p.f || !t.done || !(half || !t.saved)) return;
-    p.left = true;
-    if (half) load(p);
-  });
   const pod = part('pod');
   if (!pod.f && (await rows('tapagh-outbox', 'q', 'count')) > 0) load(pod);
   paint();
@@ -240,7 +266,7 @@ async function leftovers() {
 /* left open for hours: when he comes back and nothing is going on anywhere, load the app again if it has changed since */
 let asked = 0;
 async function freshen() {
-  const idle = () => PARTS.every(p => { const w = win(p); return !doing(p) && !(p.k === 'pod' && w && w.document.body.dataset.state !== 'idle'); }) && !inside(true);
+  const idle = () => !job && !line.length && PARTS.every(p => { const w = win(p); return !doing(p) && !(p.k === 'pod' && w && w.document.body.dataset.state !== 'idle'); }) && !inside(true);
   if (document.hidden || !idle() || Date.now() - asked < 60000) return;
   asked = Date.now();
   try {
@@ -254,6 +280,334 @@ async function freshen() {
 }
 document.addEventListener('visibilitychange', () => { if (!document.hidden) { paint(); freshen(); } });
 
+/* tray:js */
+/* ---------- every take of every part that is not in Drive yet, in one place ----------
+   The camera page keeps each take in this browser (tapagh-cam) until it has reached Drive. The bar above the buttons says how many have not, whatever part
+   they were made in, and one button sends them all, one after another, in the same pieces and under the same names as the camera page sends them.
+   One that he had sent already (tapagh.cam.queue) or that stopped halfway goes on by itself. A take that a part has in its own hands is left to it;
+   a lock with the camera page's own name keeps two windows from sending the same one. */
+const INBOX_RE = /^https:\/\/script\.google\.com\/macros\/s\/[A-Za-z0-9_-]{20,}\/exec$/;
+const inbox = () => { const u = store.get('tapagh.inbox', ''); return typeof u === 'string' && INBOX_RE.test(u) ? u : ''; };
+const sentLog = () => { const o = store.get('tapagh.cam.sent', {}); return o && typeof o === 'object' ? o : {}; };
+const QUEUE = 'tapagh.cam.queue', LANES = 2;
+const queued = () => { const q = store.get(QUEUE, []); return Array.isArray(q) ? q : []; };
+const fa = s => String(s).replace(/[0-9]/g, d => '۰۱۲۳۴۵۶۷۸۹'[+d]);
+const clock = s => { s = Math.max(0, Math.round(s || 0)); return fa(Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0')); };
+const mb = n => fa((n / 1048576).toFixed(n < 10485760 ? 1 : 0)).replace('.', '٫') + ' مگ';
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+const isDone = l => !!(l && l.done), isHalf = l => !!(l && !l.done && Array.isArray(l.got) && l.got.length);
+const partOf = t => PARTS.find(p => p.pre && String(t.name || '').indexOf(p.pre) === 0) || null;
+const recording = () => PARTS.some(p => doing(p) === 'rec');
+let takes = [], line = [], job = null, trouble = '', tries = 0, next = 0, batch = [], ticking = false, sheetKey = '';   // batch: what is on its way since the bar began, whoever sends it
+const cut = {}, size = {};
+
+const want = r => new Promise((res, rej) => { r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); });
+const span = id => IDBKeyRange.bound([id, 0], [id, Infinity]);
+async function cam(mode, fn) {
+  const d = await new Promise(res => {
+    let r;
+    try { r = indexedDB.open('tapagh-cam'); } catch (e) { res(null); return; }
+    r.onupgradeneeded = () => { try { r.transaction.abort(); } catch (e) {} };   // nothing kept yet
+    r.onerror = e => { try { e.preventDefault(); } catch (x) {} res(null); };
+    r.onblocked = () => res(null);
+    r.onsuccess = () => res(r.result);
+  });
+  if (!d) return null;
+  try { return await fn(d.transaction(['takes', 'chunks'], mode)); } catch (e) { return null; } finally { d.close(); }
+}
+const pieces = async id => ((await cam('readonly', tx => want(tx.objectStore('chunks').getAll(span(id))))) || []).sort((a, b) => a.seq - b.seq).map(x => x.blob);
+const change = (id, v) => cam('readwrite', async tx => { const s = tx.objectStore('takes'), t = await want(s.get(id)); if (t) await want(s.put(Object.assign(t, v))); });
+const erase = id => cam('readwrite', tx => { tx.objectStore('takes').delete(id); tx.objectStore('chunks').delete(span(id)); return new Promise(r => { tx.oncomplete = tx.onerror = tx.onabort = () => r(true); }); });
+
+// what the parts have in their own hands: a take that waits for «بفرست» in a part's dock, and those on their way behind it
+function held() {
+  const o = {live: [], jobs: []};
+  PARTS.forEach(p => { const w = win(p); try { const h = w && w.__appTakes && w.__appTakes(); if (h) { if (h.live) o.live.push({id: h.live, p, send: h.send}); o.jobs.push(...h.jobs); } } catch (e) {} });
+  return o;
+}
+async function look() {
+  const log = sentLog(), all = await cam('readonly', tx => want(tx.objectStore('takes').getAll())) || [], out = [], rec = recording();
+  for (const t of all) {
+    if (isDone(log[t.id])) continue;
+    if (!t.done) {   // the browser or the computer went down in the middle of it: what there is has been kept, second by second
+      if (rec) continue;
+      const n = await cam('readonly', tx => want(tx.objectStore('chunks').count(span(t.id)))) || 0, was = cut[t.id];
+      if (!was || was.n !== n) { cut[t.id] = {n, at: Date.now()}; continue; }   // still growing: another window is recording it
+      if (n < 4 || Date.now() - was.at < 6000) continue;
+      t.cut = true; t.secs = n;
+    }
+    out.push(t);
+  }
+  takes = out.sort((a, b) => a.started - b.started);
+  const ids = all.map(t => t.id), q = queued(), keep = q.filter(id => ids.indexOf(id) >= 0 && !isDone(log[id]));
+  if (keep.length !== q.length) store.set(QUEUE, keep);
+}
+
+function b64(blob) {
+  return new Promise((res, rej) => {
+    const r = new FileReader();
+    r.onload = () => { const s = String(r.result); res(s.slice(s.indexOf(',') + 1)); };
+    r.onerror = () => rej(r.error || new Error('read'));
+    r.readAsDataURL(blob);
+  });
+}
+async function post(url, body) {
+  const res = await fetch(url, {method: 'POST', body});
+  let j = null;
+  try { j = await res.json(); } catch (e) {}
+  if (!res.ok || !j || !j.ok) throw new Error((j && j.error) || ('http ' + res.status));
+}
+function keepSent(id, st) {
+  const o = sentLog();
+  o[id] = st;
+  const keys = Object.keys(o);
+  for (const k of keys.slice(0, Math.max(0, keys.length - 30))) delete o[k];
+  store.set('tapagh.cam.sent', o);
+}
+function claim(id) {
+  return new Promise(res => {
+    if (!navigator.locks) { res(() => {}); return; }
+    navigator.locks.request('tapagh-take-' + id, {ifAvailable: true}, l => l ? new Promise(free => res(free)) : res(null)).catch(() => res(() => {}));
+  });
+}
+// one take to Drive. Gives back 'ok', 'other' (another window has it), 'gone' (nothing of it is left) or throws
+async function sendOne(t) {
+  const url = inbox(), free = await claim(t.id);
+  if (!free) return 'other';
+  try {
+    let st = sentLog()[t.id] || null;
+    if (isDone(st)) return 'ok';
+    const blob = new Blob(await pieces(t.id), {type: t.type});
+    if (!blob.size) return 'gone';
+    const PIECE = window.__trayPart || 16 * 1048576, total = blob.size, parts = Math.max(1, Math.ceil(total / PIECE));
+    if (!st || !st.uid || st.parts !== parts || st.size !== total || !Array.isArray(st.got)) st = {uid: 'v' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7), parts, size: total, got: []};
+    const f = String(t.name || '').replace(/-\d{4}-\d{4}\.[a-z0-9]+$/i, ''), p = partOf(t), m = t.m || {k: f, f, t: '', p: p ? p.n : ''}, out = (t.src && t.src.out) || [null, null];
+    const meta = {v: 1, app: 'tapagh-cam', k: m.k || f, t: m.t || '', p: m.p || '', f: m.f || f, seconds: Math.round(t.secs || 0), w: out[0], h: out[1], src: t.src || null, sentAt: new Date().toISOString()};
+    ['ver', 'ed', 'reel', 'text'].forEach(x => { if (m[x]) meta[x] = m[x]; });
+    if (t.cut) meta.cut = 1;
+    const hold = !!m.hold || /^(duo|khal)-/.test(t.name);   // as the camera page does it: announced with one piece more than there is, real = what there is
+    if (hold) { meta.hold = 'done'; meta.real = {parts, size: total}; }
+    const type = String(t.type || 'video/mp4').split(';')[0], todo = [];
+    for (let i = 1; i <= parts; i++) if (st.got.indexOf(i) < 0) todo.push(i);
+    const tell = () => { if (job) { job.got = st.got.length; job.parts = parts; } paintTray(); };
+    let failed = null;
+    const lane = async () => {
+      while (todo.length && !failed) {
+        const i = todo.shift();
+        try {
+          while (recording() && !failed) await sleep(300);   // no new piece while he records, so that its picture never stalls
+          const data = await b64(blob.slice((i - 1) * PIECE, Math.min(total, i * PIECE)));
+          for (let n = 1; ; n++) {
+            try { await post(url, JSON.stringify({app: 'tapagh', kind: 'video', id: st.uid, part: i, parts: hold ? parts + 1 : parts, size: hold ? total + PIECE : total, name: t.name, mime: type, data, meta})); break; }
+            catch (e) { if (n >= 3 || failed) throw e; await sleep(2000 * n); }
+          }
+          st.got.push(i);
+          keepSent(t.id, st);
+          tell();
+        } catch (e) { failed = failed || e; }
+      }
+    };
+    tell();
+    await Promise.all(Array.from({length: Math.min(LANES, todo.length)}, lane));
+    if (failed) throw failed;
+    st.done = Date.now();
+    keepSent(t.id, st);
+    await change(t.id, {saved: true, done: true, secs: t.secs});
+    return 'ok';
+  } finally { free(); }
+}
+let awake = null;
+async function stayAwake(on) {
+  try {
+    if (on && !awake && !document.hidden && navigator.wakeLock) { awake = await navigator.wakeLock.request('screen'); awake.addEventListener('release', () => { awake = null; }); }
+    else if (!on && awake) { const w = awake; awake = null; await w.release(); }
+  } catch (e) { awake = null; }
+}
+async function run() {
+  if (job) return;
+  while (line.length && !recording()) {
+    const t = takes.find(x => x.id === line[0]);
+    if (!t || isDone(sentLog()[t.id])) { line.shift(); continue; }
+    job = {id: t.id, p: partOf(t), got: 0, parts: 1};
+    trouble = '';
+    paintTray();
+    stayAwake(true);
+    let how = '';
+    try { how = await sendOne(t); } catch (e) { how = 'no'; }
+    job = null;
+    if (how === 'no') { tries++; trouble = 'no'; next = Date.now() + (tries < 4 ? 12000 : 60000); break; }
+    tries = 0;
+    line.shift();
+    takes = takes.filter(x => x.id !== t.id);
+    if (how !== 'ok') continue;
+    store.set(QUEUE, queued().filter(x => x !== t.id));
+    store.set('tapagh.cam.hold', (store.get('tapagh.cam.hold', []) || []).filter(x => x !== t.id));
+    PARTS.forEach(p => { const w = win(p); try { if (w && w.__appSent) w.__appSent(); } catch (e) {} });
+  }
+  if (!line.length) stayAwake(false);
+  settle();
+  paintTray();
+  paint();
+}
+const onWay = (id, h) => (job && job.id === id) || line.indexOf(id) >= 0 || h.jobs.indexOf(id) >= 0;
+// the last one of them has arrived: say how many
+function settle() {
+  const h = held();
+  if (!batch.length || batch.some(id => onWay(id, h))) return;
+  const log = sentLog(), n = batch.filter(id => isDone(log[id])).length;
+  batch = [];
+  if (n) toast(n > 1 ? fa(n) + ' تا ضبط رسید ✓ همه رفتن تو درایوت و خودشون ادیت می‌شن.' : 'ضبطت رسید ✓ رفت تو درایوت و خودش ادیت می‌شه.', 6000);
+}
+async function tick() {
+  if (ticking) return;
+  ticking = true;
+  try {
+    await look();
+    const h = held(), log = sentLog(), q = queued(), theirs = h.jobs.concat(h.live.map(x => x.id));
+    line = line.filter(id => theirs.indexOf(id) < 0 || (job && job.id === id));
+    takes.forEach(t => { if (!t.cut && (q.indexOf(t.id) >= 0 || isHalf(log[t.id])) && theirs.indexOf(t.id) < 0 && line.indexOf(t.id) < 0) { line.push(t.id); if (batch.indexOf(t.id) < 0) batch.push(t.id); } });
+    if (line.length && !job && inbox() && navigator.onLine !== false && Date.now() >= next && !recording()) run();
+    PARTS.forEach(p => { p.left = !p.f && takes.some(t => partOf(t) === p); });
+    if (!store.get('tapagh.tray.told', 0)) {   // the first time on a device: say it too when there is nothing left on it
+      store.set('tapagh.tray.told', Date.now());
+      if (!takes.length && !theirs.length && inbox()) toast('هیچ ضبطِ نفرستاده‌ای تو این مرورگر نداری ✓', 5000);
+    }
+  } finally { ticking = false; }
+  settle();
+  paintTray();
+}
+// all of them, or one: a take that waits in a part's own dock goes by that part's own button
+function sendThese(ids) {
+  const h = held();
+  h.live.forEach(x => { if (ids.indexOf(x.id) >= 0) try { x.send(); } catch (e) {} });
+  const mine = ids.filter(id => h.jobs.indexOf(id) < 0 && !h.live.some(x => x.id === id) && line.indexOf(id) < 0);
+  line.push(...mine);
+  ids.forEach(id => { if (batch.indexOf(id) < 0) batch.push(id); });
+  store.set(QUEUE, queued().filter(x => mine.indexOf(x) < 0).concat(mine).slice(-60));
+  tries = 0; next = 0; trouble = '';
+  paintTray();
+  tick();
+}
+
+const day = ms => {
+  const d = new Date(ms), n = new Date(), days = Math.round((new Date(n.getFullYear(), n.getMonth(), n.getDate()) - new Date(d.getFullYear(), d.getMonth(), d.getDate())) / 864e5);
+  const at = fa(String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0'));
+  return (days === 0 ? 'امروز' : days === 1 ? 'دیروز' : fa(d.getDate()) + ' ' + ['ژانویه', 'فوریه', 'مارس', 'آوریل', 'مه', 'ژوئن', 'ژوئیه', 'اوت', 'سپتامبر', 'اکتبر', 'نوامبر', 'دسامبر'][d.getMonth()]) + '، ساعتِ ' + at;
+};
+function tell(e, t) { if (e.textContent !== t) e.textContent = t; }
+function paintTray() {
+  const h = held(), log = sentLog(), here = h.live.find(x => x.p === cur), rest = takes.filter(t => h.jobs.indexOf(t.id) < 0 && !(here && here.id === t.id) && !isDone(log[t.id])), idle = rest.filter(t => line.indexOf(t.id) < 0);
+  const moving = batch.some(id => onWay(id, h)), show = !!cur && cur.st !== 'rec' && (moving || idle.length > 0), ok = !!inbox();
+  if ($('tray').hidden === show) { $('tray').hidden = !show; document.body.classList.toggle('has-tray', show); }
+  if (show) {
+    let s, go = '';
+    if (moving) {
+      const all = batch.length, there = batch.filter(id => isDone(log[id])).length, stuck = trouble && !job;
+      const pc = Math.round(100 * batch.reduce((a, id) => { const l = log[id]; return a + (isDone(l) ? 1 : job && job.id === id ? job.got / Math.max(1, job.parts) : isHalf(l) ? l.got.length / l.parts : 0); }, 0) / all);
+      s = stuck ? 'نرفت. اینترنت رو چک کن؛ خودش دوباره امتحان می‌کنه.' : 'داره می‌ره تو درایو' + (all > 1 ? ' · ' + fa(Math.min(all, there + 1)) + ' از ' + fa(all) : '') + ' · ' + fa(pc) + '٪';
+      if (stuck) go = 'الان دوباره';
+      else if (idle.length) go = idle.length > 1 ? 'بقیه رو هم بفرست' : 'اون یکی رو هم بفرست';
+      $('trFill').style.width = Math.max(3, pc) + '%';
+    } else {
+      s = (idle.length > 1 ? fa(idle.length) + ' تا ضبطِ نفرستاده داری' : 'یه ضبطِ نفرستاده داری') + (ok ? '' : '؛ این دستگاه به درایوت وصل نیست');
+      go = ok ? (idle.length > 1 ? 'همه رو بفرست' : 'بفرستش') : '';
+    }
+    tell($('trText'), s);
+    tell($('trSee'), idle.length > 1 ? 'ببینشون' : 'ببینش');
+    $('trSee').hidden = moving;
+    $('trLine').hidden = !moving;
+    $('trGo').hidden = !go;
+    tell($('trGo'), go);
+  }
+  if (!$('trSheet').hidden) paintSheet(h);
+}
+const nameOf = t => { const m = t.m && t.m.t, p = partOf(t); return m || (p ? 'ضبطِ بخشِ «' + p.n + '»' : 'ضبط با دوربین'); };
+function paintSheet(h) {
+  const log = sentLog(), rows = takes.slice().reverse(), stateOf = t => (job && job.id === t.id ? 'now' : h.jobs.indexOf(t.id) >= 0 ? 'part' : line.indexOf(t.id) >= 0 ? 'line' : 'idle');
+  const free = rows.filter(t => stateOf(t) === 'idle'), key = rows.map(t => t.id + stateOf(t)).join() + !!inbox();
+  $('trAll').hidden = !inbox() || free.length < 2;
+  if (key !== sheetKey) {
+    sheetKey = key;
+    const box = $('trList'), old = {};
+    box.querySelectorAll('.take').forEach(x => { old[x.dataset.id] = x; });
+    box.textContent = '';
+    const el = (tag, cls, text) => { const x = document.createElement(tag); if (cls) x.className = cls; if (text) x.textContent = text; return x; };
+    box.append(el('p', 'note', !rows.length ? 'همه‌ی ضبطای این مرورگر رسیدن تو درایوت ✓' : inbox() ? 'اینا فقط تو همین مرورگرن و هنوز نرسیدن تو درایوت. هر کدوم رو که بفرستی، خودش ادیت می‌شه.' : 'این دستگاه هنوز به درایوت وصل نیست. یه بار تو بخشِ «پادکست» یه قسمت رو باز کن که وصل بشه، یا ضبط رو ذخیره کن.'));
+    rows.forEach(t => {
+      const s = stateOf(t);
+      let x = old[t.id];
+      if (!x) {
+        x = el('article', 'take'); x.dataset.id = t.id;
+        x.append(el('h3', '', nameOf(t)), el('p', 'inf'), el('div', 'bt'));
+      }
+      const bt = x.querySelector('.bt');
+      bt.textContent = '';
+      const add = (cls, a, text) => { const b = el('button', cls, text); b.type = 'button'; b.dataset.t = a; bt.append(b); };
+      if (s === 'idle' && inbox()) add('go', 'send', 'بفرستش');
+      add('', 'look', x.querySelector('video') ? 'ببندش' : 'ببینش');
+      add('', 'save', 'ذخیره کن');
+      if (s === 'idle') add('no', 'drop', 'پاکش کن');
+      box.append(x);
+    });
+  }
+  rows.forEach(async t => {
+    const x = $('trList').querySelector('.take[data-id="' + t.id + '"] .inf'), s = stateOf(t), l = log[t.id], p = partOf(t);
+    if (!x) return;
+    if (!size[t.id]) { size[t.id] = -1; const all = await pieces(t.id); size[t.id] = all.reduce((a, b) => a + b.size, 0) || -1; }
+    const st = s === 'now' ? 'داره می‌ره: ' + fa(job ? job.got : 0) + ' از ' + fa(job ? job.parts : 1) + ' تیکه' : s === 'part' ? 'تو راهه' : s === 'line' ? 'تو صفِ فرستادنه' : isHalf(l) ? 'نصفه رفته: ' + fa(l.got.length) + ' از ' + fa(l.parts) + ' تیکه' : t.cut ? 'ضبطش وسطِ کار قطع شده' : t.saved ? 'ذخیره‌ش کردی، ولی نفرستادیش' : 'هنوز نفرستادیش';
+    const info = [t.m && t.m.t && p ? p.n : '', day(t.started), t.secs ? clock(t.secs) : '', size[t.id] > 0 ? mb(size[t.id]) : ''].filter(Boolean).join(' · ');
+    if (x.dataset.v !== info + st) { x.dataset.v = info + st; x.textContent = info + ' · '; const b = document.createElement('b'); b.textContent = st; x.append(b); }
+  });
+}
+function openSheet() { sheetKey = ''; $('trList').textContent = ''; $('trSheet').hidden = false; paintTray(); $('trX').focus({preventScroll: true}); back(); }
+function closeSheet() { $('trSheet').hidden = true; $('trList').querySelectorAll('video').forEach(shut); $('trList').textContent = ''; sheetKey = ''; back(); }
+function shut(v) { try { v.pause(); URL.revokeObjectURL(v.src); } catch (e) {} v.remove(); }
+$('trSay').addEventListener('click', openSheet);
+$('trX').addEventListener('click', closeSheet);
+const idleIds = () => { const h = held(); return takes.filter(t => h.jobs.indexOf(t.id) < 0 && line.indexOf(t.id) < 0).map(t => t.id); };
+$('trGo').addEventListener('click', () => { if (trouble && !job) { tries = 0; next = 0; trouble = ''; tick(); return; } sendThese(idleIds()); });
+$('trAll').addEventListener('click', () => sendThese(idleIds()));
+let sure = '';
+$('trList').addEventListener('click', async e => {
+  const b = e.target.closest('button'), x = e.target.closest('.take'), t = x && takes.find(k => k.id === x.dataset.id);
+  if (!b || !t) return;
+  const a = b.dataset.t;
+  if (a === 'send') sendThese([t.id]);
+  else if (a === 'look') {
+    const v = x.querySelector('video');
+    if (v) { shut(v); b.textContent = 'ببینش'; return; }
+    $('trList').querySelectorAll('video').forEach(o => { const y = o.closest('.take').querySelector('[data-t=look]'); shut(o); if (y) y.textContent = 'ببینش'; });
+    const n = document.createElement('video');
+    n.controls = true; n.playsInline = true; n.src = URL.createObjectURL(new Blob(await pieces(t.id), {type: t.type}));
+    x.append(n); b.textContent = 'ببندش';
+    n.play().catch(() => {});
+    n.scrollIntoView({block: 'nearest', behavior: 'smooth'});
+  } else if (a === 'save') {
+    const u = URL.createObjectURL(new Blob(await pieces(t.id), {type: t.type})), l = document.createElement('a');
+    l.href = u; l.download = t.name; document.body.append(l); l.click(); l.remove();
+    setTimeout(() => URL.revokeObjectURL(u), 120000);
+  } else if (a === 'drop') {
+    if (sure !== t.id) { sure = t.id; b.textContent = 'مطمئنی؟ برنمی‌گرده'; setTimeout(() => { if (sure === t.id) { sure = ''; if (b.isConnected) b.textContent = 'پاکش کن'; } }, 4000); return; }
+    sure = '';
+    const h = held();
+    if (h.jobs.indexOf(t.id) >= 0 || h.live.some(k => k.id === t.id)) { toast('این ضبط الان تو بخشِ خودش بازه؛ همون‌جا «دوباره» رو بزن.', 4200); return; }
+    await erase(t.id);
+    takes = takes.filter(k => k.id !== t.id);
+    line = line.filter(k => k !== t.id);
+    batch = batch.filter(k => k !== t.id);
+    store.set(QUEUE, queued().filter(k => k !== t.id));
+    store.set('tapagh.cam.hold', (store.get('tapagh.cam.hold', []) || []).filter(k => k !== t.id));
+    PARTS.forEach(p => { const w = win(p); try { if (w && w.__appSent) w.__appSent(); } catch (er) {} });
+    paintTray();
+  }
+});
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('trSheet').hidden) { e.preventDefault(); closeSheet(); } });
+window.addEventListener('online', () => { next = 0; tries = 0; tick(); });
+window.addEventListener('beforeunload', e => { if (job) { e.preventDefault(); e.returnValue = ''; } });
+document.addEventListener('visibilitychange', () => { if (!document.hidden) { if (job) stayAwake(true); tick(); } });
+setInterval(tick, 2500);
+setTimeout(tick, 1200);
+/* tray:js end */
 go(fromAddress() || part(store.get(AT, '')) || part('video'));
 setInterval(paint, 400);
 setTimeout(leftovers, 1500);

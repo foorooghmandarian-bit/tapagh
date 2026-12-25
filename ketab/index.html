@@ -7560,7 +7560,7 @@ where();
    Every take gets its own copy of that page in a frame and this page presses its buttons, so the card and its text stay where they are:
    the frame is small beside the dock while it records, hidden while it waits or sends, and fills the page only for a look at the take
    or for the camera's own settings. Takes go to Drive one after another behind the page. */
-const CAM = '../cam/?v=20261224d';
+const CAM = '../cam/?v=20261225a';
 const HOLD = 'tapagh.cam.hold';   // takes the camera page must not clear out of the browser yet, because they have not reached Drive
 const INBOX_RE = /^https:\/\/script\.google\.com\/macros\/s\/[A-Za-z0-9_-]{20,}\/exec$/;
 const hasInbox = () => { const u = store.get('tapagh.inbox', ''); return typeof u === 'string' && INBOX_RE.test(u); };
@@ -7733,7 +7733,7 @@ function recPressed(c) {
 }
 // takes of this card that are still only in this browser: not sent, not saved, and not on their way
 async function unsentOf(c) {
-  const log = sentLog(), busyOnes = jobs.concat(live ? [live] : []).filter(u => u && u.take).map(u => u.take.id);
+  const log = sentLog(), busyOnes = jobs.concat(live ? [live] : []).filter(u => u && u.take).map(u => u.take.id).concat(store.get('tapagh.cam.queue', []) || []);
   return (await takesInDb()).filter(t => t.done && !t.saved && !(log[t.id] && log[t.id].done) && busyOnes.indexOf(t.id) < 0 && cardOf(t.name) === c);
 }
 async function throwAway(c, takes) {
@@ -7873,7 +7873,16 @@ async function again() {
 }
 
 /* on the way to Drive: one take at a time, behind the page; a stop in the middle is picked up where it stopped */
+/* the takes he has sent and that are not in Drive yet: the app sends what is left of them the next time it is open, also when this page was closed before their turn came */
+function going(id, on) {
+  let q = store.get('tapagh.cam.queue', []);
+  if (!Array.isArray(q)) q = [];
+  q = q.filter(x => x !== id);
+  if (on) q.push(id);
+  store.set('tapagh.cam.queue', q.slice(-60));
+}
 function enqueue(u) {
+  going(u.take.id, true);
   u.phase = 'queue';
   u.tries = 0;
   mode(u, 'bg');
@@ -7909,6 +7918,7 @@ function watch() {
     jobs.shift();
     drop(u);
     holdTake(u.take.id, false);
+    going(u.take.id, false);
     state.done[u.card.id] = 'sent';
     save();
     toast(title(u.card) + ' رسید ✓ رفت تو درایوت.', 4600);
@@ -7936,6 +7946,9 @@ async function refreshLeft() {
   const ids = all.filter(t => !t.saved || (log[t.id] && !log[t.id].done)).map(t => t.id);
   const h = store.get(HOLD, []);
   if (Array.isArray(h)) store.set(HOLD, h.filter(id => ids.indexOf(id) >= 0));
+  let told = 0;   // one that went from the app's own list: its card says so too
+  all.forEach(t => { const c = log[t.id] && log[t.id].done ? cardOf(t.name) : null; if (c && state.done[c.id] === 'rec') { state.done[c.id] = 'sent'; told++; } });
+  if (told) save();
   let found = null;
   if (!making() && !full) {
     const mine = jobs.concat(live ? [live] : []).filter(u => u && u.take).map(u => u.take.id);
@@ -7989,6 +8002,7 @@ async function resume() {
    one that was never sent stays his own choice */
 let went = '';
 async function goOn() {
+  if (host && host.tray) return;   // the app does it, for all its parts
   const t = left && left.take, l = t && sentLog()[t.id];
   if (!l || went === t.id) return;
   if (l.done) { went = t.id; refreshLeft(); return; }   // another window has finished it
@@ -8111,7 +8125,7 @@ function paintLive() {
 }
 function paintLeft() {
   const row = $('dLeft');
-  if (!left || full) { row.hidden = true; return; }
+  if (!left || full || (host && host.tray)) { row.hidden = true; return; }   // in the app, the bar above its buttons has this take
   row.hidden = false;
   const t = left.take, log = sentLog()[t.id], n = log && Array.isArray(log.got) ? log.got.length : 0;
   setText($('lSay'), 'ضبطِ قبلیِ ' + title(left.card) + (t.secs ? ' (' + clock(t.secs) + ')' : '') + (n ? ' نصفه رفته: ' + fa(n) + ' از ' + fa(log.parts) + ' تیکه رسیده.' : ' هنوز فرستاده نشده.'));
@@ -8229,6 +8243,9 @@ window.addEventListener('popstate', () => {
   toast(making() ? 'وسطِ ضبطی. اول «تموم» رو بزن.' : (waiting() ? 'این ضبط هنوز نرفته. «بفرست برای ادیت» رو بزن.' : 'یه ضبط هنوز داره می‌ره. اگه از این صفحه بری، نصفه می‌مونه.'), 4600);
 });
 /* for the one app: what is going on here, what its back button does here (dry: only says whether there is anything), and a second tap on this part's own button */
+/* for the app's one list of takes: what this page has in its own hands now; and a call when a take of this page has gone from that list */
+window.__appTakes = () => ({live: waiting() && live.take ? live.take.id : '', jobs: jobs.filter(u => u.take).map(u => u.take.id), send() { if (waiting()) send(); }});
+window.__appSent = () => { refreshLeft(); };
 window.__appState = () => {
   const s = full && full.phase === 'full' ? st(full) : null;
   if (making() || (s && s.recording)) return 'rec';

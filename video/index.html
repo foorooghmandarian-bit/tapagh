@@ -450,7 +450,8 @@ body.docked .feed{padding-bottom:calc(var(--dock,0px) + 8px)}
  }
 ]
 </script>
-<script src="../cam/model.js?v=20261225c"></script>
+<script src="../cam/shape.js?v=20261225a"></script>
+<script src="../cam/model.js?v=20261225d"></script>
 <script>
 (() => {
 'use strict';
@@ -561,6 +562,7 @@ function build(c, i) {
   go.append(el('i'), el('span', '', 'ضبط کن'));
   const head = el('div', 'head');
   head.append(chip, go);
+  if (window.TakeShape) TakeShape.under(go);   // «عمودی / افقی», right under «ضبط کن»
   const v = c.v || {}, vid = el(v.url ? 'a' : 'div', 'vid');
   if (v.url) { vid.href = v.url; vid.target = '_blank'; vid.rel = 'noopener noreferrer'; }
   const vn = el('span', '', 'ویدیو: ' + (v.name || ''));
@@ -725,7 +727,7 @@ where();
    Every take gets its own copy of that page in a frame and this page presses its buttons, so the card and its text stay where they are:
    the frame is small beside the dock while it records, hidden while it waits or sends, and fills the page only for a look at the take
    or for the camera's own settings. Takes go to Drive one after another behind the page. */
-const CAM = '../cam/?v=20261225e';
+const CAM = '../cam/?v=20261225f';
 const HOLD = 'tapagh.cam.hold';   // takes the camera page must not clear out of the browser yet, because they have not reached Drive
 const INBOX_RE = /^https:\/\/script\.google\.com\/macros\/s\/[A-Za-z0-9_-]{20,}\/exec$/;
 const hasInbox = () => { const u = store.get('tapagh.inbox', ''); return typeof u === 'string' && INBOX_RE.test(u); };
@@ -777,10 +779,12 @@ function holdTake(id, on) {
   store.set(HOLD, h.slice(-40));
 }
 
+if (window.TakeShape) { TakeShape.busy = making; TakeShape.say = toast; }
+
 /* one frame = one copy of the camera page = one take */
 function makeUnit(c, m, cls) {
   const box = el('div', 'fr ' + m), f = el('iframe');
-  const u = {card: c, box, frame: f, cls: cls || '', phase: '', take: null, tries: 0, kick: 0, gone: false};
+  const u = {card: c, box, frame: f, cls: cls || '', phase: '', take: null, tries: 0, kick: 0, gone: false, shape: window.TakeShape ? TakeShape.get() : 'v'};
   f.title = 'دوربین';
   f.setAttribute('allow', 'camera; microphone; autoplay; fullscreen; screen-wake-lock');
   f.setAttribute('allowfullscreen', '');
@@ -822,7 +826,8 @@ function size(u, big) {
   const margin = innerWidth / 2 - 336 - 24, wide = margin >= 100;   // beside the 640px column
   let th = !on ? 220 : big ? Math.min(innerHeight * 0.5, 460) : wide ? Math.min(innerHeight * 0.42, 380) : Math.min(innerHeight * 0.2, 170);
   th = Math.round(Math.min(th, (wide ? margin : innerWidth * 0.55) * 16 / 9));
-  const tw = Math.round(th * 9 / 16);
+  let tw = Math.round(th * 9 / 16);
+  if (u.shape === 'h') { tw = Math.round(Math.min(wide ? margin : innerWidth * (big && on ? 0.86 : 0.5), th * 16 / 9)); th = Math.round(tw * 9 / 16); }   // «افقی»: a lying picture, as wide as there is room for
   if (u.tw === tw && u.th === th) return;
   u.tw = tw; u.th = th;
   u.box.style.setProperty('--tw', tw + 'px');
@@ -936,6 +941,14 @@ async function record(c, sure) {
     }
   } finally { busy = false; }
   if (live) { toast('یه ضبط در جریانه.'); return; }
+  if (window.TakeShape && TakeShape.turn()) {   // «افقی», and the phone stands upright: it goes on by itself as soon as it lies on its side
+    busy = true;
+    const off = TakeShape.whenTurned(() => { if (asking) asking(true); });
+    const go = await ask('برای ویدیوی افقی گوشی رو به پهلو بگیر. اگه صفحه نچرخید، چرخشِ خودکارِ گوشیت خاموشه.');
+    off();
+    busy = false;
+    if (!go || live || full) return;
+  }
   const u = live = makeUnit(c, 'mini', 'k-mini');
   u.phase = 'open';
   left = null;

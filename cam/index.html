@@ -81,6 +81,10 @@ body.recording .side{visibility:hidden}
 .grp button.word{width:auto;padding:0 14px;font-size:13px;font-weight:800;white-space:nowrap}
 .grp button:disabled{opacity:.4;cursor:default}
 #zoomTxt{min-width:2.4em}
+.ctl .shp{--shp-k:#fff;--shp-c:#0d0f13;background:var(--glass);border-color:var(--line)}
+body.recording .ctl .shp{visibility:hidden}
+.turn{margin:0;padding:5px 14px;border-radius:99px;background:#ffb020;color:#171308;font-size:13.5px;font-weight:800;text-align:center}
+@media (max-height:480px){.ctl{gap:6px;padding-top:12px}.rec{width:58px;height:58px}.rec i{width:42px;height:42px}body.recording .rec i{width:22px;height:22px}.side{width:46px;height:46px}.row3{gap:6px}.grp button{height:36px}}
 </style>
 <div class="ctl" id="ctl" hidden>
 <span class="time"><i class="dot"></i><b id="clock">۰:۰۰</b><i class="lvl" aria-hidden="true"><b id="lvl"></b></i><small id="res" dir="ltr"></small></span>
@@ -89,11 +93,12 @@ body.recording .side{visibility:hidden}
 <button class="rec" id="recBtn" data-a="rec" aria-label="شروعِ ضبط"><i></i></button>
 <button class="side" data-a="flip" aria-label="عوض کردنِ دوربین"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><path d="M9.5 13.5a3 3 0 0 0 5.2 1.7M14.5 12a3 3 0 0 0-5.2-1.7"/><path d="M14.9 16.6l-.2-1.6 1.6-.2M9.1 9.4l.2 1.6-1.6.2"/></svg></button>
 </div>
+<span id="shape"></span>
+<p class="turn" id="turn" hidden>گوشی رو به پهلو بگیر تا کلِ کادرِ افقی پُر بشه.</p>
 <div class="row3">
 <div class="grp" style="display:none"><button data-a="slower" aria-label="کندتر">−</button><span id="spd">سرعت ۴</span><button data-a="faster" aria-label="تندتر">+</button></div>
 <div class="grp"><button data-a="smaller" aria-label="ریزتر">−</button><span>اندازه</span><button data-a="bigger" aria-label="درشت‌تر">+</button></div>
 <div class="grp" id="zoomGrp"><button data-a="far" id="farBtn" class="word">دورتر</button><span id="zoomTxt" role="status" dir="ltr">۱×</span><button data-a="near" id="nearBtn" class="word">نزدیک‌تر</button></div>
-<div class="grp"><button data-a="fit" id="fitBtn" class="word" aria-label="کادرِ ضبط: عمودی یا کامل">کادر: عمودی</button></div>
 <div class="grp"><button data-a="rot" class="word" aria-label="چرخوندنِ تصویرِ دوربین">چرخش</button></div>
 </div>
 </div>
@@ -181,7 +186,8 @@ body.recording .side{visibility:hidden}
 <div class="ask" id="ask" hidden><div class="ask-in" role="alertdialog" aria-modal="true" aria-labelledby="askText"><p id="askText"></p><div class="ask-b"><button id="askOk" class="yes">باشه</button><button id="askNo">نه</button></div></div></div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-<script src="model.js?v=20261225c"></script>
+<script src="shape.js?v=20261225a"></script>
+<script src="model.js?v=20261225d"></script>
 <script>
 (() => {
 'use strict';
@@ -206,9 +212,10 @@ let size = clamp(Number(ls.get(K.size, 3)), 0, SIZES.length - 1);
 let facing = ls.get(K.facing, 'user') === 'environment' ? 'environment' : 'user';
 let devId = typeof ls.get(K.device, '') === 'string' ? ls.get(K.device, '') : '';
 let rot = [90, 270].indexOf(Number(ls.get(K.rot, 0))) >= 0 ? Number(ls.get(K.rot, 0)) : 0;
-// «عمودی»: the reel's own upright 9:16 frame, filled from top to bottom; every visit starts with it. «کامل»: the camera's whole picture, which is
-// horizontal when the camera is; it lasts only until the page is closed, so an old choice never turns a take horizontal
-let fit = 'reel';
+// «عمودی» ('reel'): the reel's own upright 9:16 frame, filled from top to bottom. «افقی» ('wide'): 16:9, 1920x1080, out of the middle of the camera's picture. He switches between them under every
+// «ضبط کن» (shape.js, his wish of 25 Dec 2026) and it stays as he left it; this page looks at it whenever it opens the camera
+const shape = () => window.TakeShape && TakeShape.get() === 'h' ? 'wide' : 'reel';
+let fit = shape();
 // how near he is in the upright frame: 1 is the camera's sharpest picture from its top to its bottom, 1.5 is one and a half times nearer; under 1 (only a camera
 // of the kind below) is farther away than that. Kept on this device
 // Some computer cameras show all that they see only in 4:3, and their 16:9 sizes cut its top and bottom off. Insta360 Link 2C Pro, looked at on his computer:
@@ -220,8 +227,8 @@ let whole = false, wanted = null;   // whether the open camera is one of these; 
 const FAR = 1 / WHOLE.gain;                  // as far as such a camera goes
 const isWhole = () => cam.videoWidth * 3 === cam.videoHeight * 4;
 let zoom = clamp(Number(ls.get(K.zoom, 1)) || 1, FAR, 2);
-const least = () => whole ? FAR : 1;
-const near = () => fit === 'full' ? least() : Math.max(zoom, least());
+const least = () => whole && fit === 'reel' ? FAR : 1;   // its 4:3 picture is higher, not wider: nothing to win for a horizontal one
+const near = () => Math.max(zoom, least());
 const cut = () => Math.max(1, near() * (whole && isWhole() ? WHOLE.gain : 1));   // how much of the open picture is cut away for that
 let takeSrc = null, lowTold = '';
 const coarse = !!(window.matchMedia && matchMedia('(pointer: coarse)').matches);
@@ -341,23 +348,17 @@ function measure() {
 function paintSpeed() { $('spd').textContent = 'سرعت ' + fa(speed); }
 function setPaused(p) { $('prPause').hidden = true; }
 
-/* ---------- the recorded frame: in «کامل» the camera's whole picture (long side up to 1920), in «عمودی» the 9:16 strip from the middle at 1080x1920; this canvas is what gets recorded ---------- */
+/* ---------- the recorded frame: the 9:16 strip from the middle at 1080x1920, or for «افقی» the 16:9 one at 1920x1080; this canvas is what gets recorded ---------- */
 function setOut() {
   if (body.classList.contains('recording')) return;
-  let w = 1080, h = 1920;
-  const vw = cam.videoWidth, vh = cam.videoHeight;
-  if (fit === 'full' && vw && vh) {
-    const rw = rot ? vh : vw, rh = rot ? vw : vh, k = Math.min(1, 1920 / Math.max(rw, rh));
-    w = Math.max(2, Math.round(rw * k / 2) * 2); h = Math.max(2, Math.round(rh * k / 2) * 2);
-  }
+  const w = fit === 'wide' ? 1920 : 1080, h = fit === 'wide' ? 1080 : 1920;
   if (w !== OUT_W || h !== OUT_H) { OUT_W = w; OUT_H = h; cv.width = w; cv.height = h; }
   frameEl.style.aspectRatio = OUT_W + ' / ' + OUT_H;
   frameEl.style.width = 'min(100vw, calc(100vh * ' + OUT_W + ' / ' + OUT_H + '))';
   frameEl.style.width = 'min(100vw, calc(100dvh * ' + OUT_W + ' / ' + OUT_H + '))';
 }
 function paintFit() {
-  $('fitBtn').textContent = fit === 'full' ? 'کادر: کامل' : 'کادر: عمودی';
-  $('zoomGrp').hidden = fit === 'full';
+  $('turn').hidden = !(window.TakeShape && fit === 'wide' && TakeShape.turn());
   $('zoomTxt').textContent = fa(Math.round(near() * 100) / 100).replace('.', '٫') + '×';
   $('farBtn').disabled = zoom <= least() + 0.001;
   $('nearBtn').disabled = zoom >= 2;
@@ -403,14 +404,15 @@ function paintRes(tell) {
   const s = cropSize(), el = $('res');
   if (!s) return;
   const soft = canCanvas && fit === 'reel' && whole && isWhole();                                   // so far away that the camera leaves its sharp picture
-  const low = canCanvas && (fit === 'full' ? Math.max(s.cw, s.ch) < 1200 : soft || s.cw * cut() < 800);   // the camera's own size, not how near he chose to be
+  const low = canCanvas && (fit === 'wide' ? s.cw * cut() < 1200 : soft || s.cw * cut() < 800);   // the camera's own size, not how near he chose to be
   el.textContent = canCanvas ? fa(s.cw) + '×' + fa(s.ch) : fa(s.vw) + '×' + fa(s.vh);
   el.classList.toggle('low', low);
   const key = s.vw + 'x' + s.vh + 'r' + rot;
-  if (tell && low && lowTold !== key && !body.classList.contains('recording')) {
+  paintFit();
+  if (tell && low && lowTold !== key && !body.classList.contains('recording') && $('turn').hidden) {
     lowTold = key;
     if (soft) toast('از این دورتر، دوربینت دیگه 4K نمی‌ده و تصویر کم‌کیفیت می‌شه. اگه می‌خوای دورتر بیفتی، «نزدیک‌تر» رو بزن تا بشه ۱× و خودت یه کم عقب‌تر بشین؛ این‌جوری هم دورتری، هم تصویرت تیز می‌مونه.', 9000);
-    else if (fit === 'full') toast('این دوربین فقط ' + fa(s.vw) + '×' + fa(s.vh) + ' می‌ده؛ برای همین تصویر یه کم تار می‌شه. اگه دوربینِ بهتری داری، با دکمه‌ی دوربین انتخابش کن.', 7000);
+    else if (fit === 'wide') toast('این دوربین فقط ' + fa(s.vw) + '×' + fa(s.vh) + ' می‌ده؛ برای همین تصویر یه کم تار می‌شه. اگه دوربینِ بهتری داری، با دکمه‌ی دوربین انتخابش کن.', 7000);
     else toast('این دوربین ' + fa(s.vw) + '×' + fa(s.vh) + ' می‌ده و از این، فقط ' + fa(s.cw) + '×' + fa(s.ch) + ' تو قابِ ریل جا می‌شه؛ برای همین تصویر تار می‌شه. برای ' + fa(1080) + '×' + fa(1920) + 'ِ واقعی با گوشی ضبط کن، یا گوشی رو دوربینِ کامپیوتر کن و با دکمه‌ی دوربین انتخابش کن.', 9000);
   }
 }
@@ -494,13 +496,14 @@ async function openCam() {
     return false;
   }
   stopTracks();
+  fit = shape();
   const audio = {echoCancellation: false, noiseSuppression: false, autoGainControl: false, channelCount: {ideal: 1}};
   const face = {facingMode: facing === 'user' ? 'user' : {ideal: 'environment'}};
-  // a phone is asked for full HD, width first: it turns the picture upright by itself. In «عمودی» a computer's camera is asked for the largest
-  // picture it has (up to 4K), because only the upright strip of it is used; in «کامل» for its normal full-HD one
-  const big = fit === 'reel' && !coarse;
+  // a phone is asked for full HD, width first: it turns the picture upright by itself. A computer's camera is asked for the largest
+  // picture it has (up to 4K): an upright take uses only a strip of it, and a horizontal one stays sharp when he goes nearer
+  const big = !coarse;
   const want = {width: {ideal: big ? 3840 : 1920}, height: {ideal: big ? 2160 : 1080}, frameRate: {ideal: 30}};
-  const tries = [], known = big && zoom < 1 ? ls.get(K.whole, '') : '';
+  const tries = [], known = big && fit === 'reel' && zoom < 1 ? ls.get(K.whole, '') : '';
   wanted = want;
   if (known && (!devId || devId === known)) tries.push(Object.assign({deviceId: {exact: known}}, WHOLE.size));
   if (devId) tries.push(Object.assign({deviceId: {exact: devId}}, want));
@@ -770,6 +773,7 @@ async function sendTake() {
   ['ver', 'ed', 'reel', 'text'].forEach(x => { if (m[x]) meta[x] = m[x]; });
   const style = String((ls.get('tapagh.cam.style', {}) || {})[t.id] || '').trim();   // «مدلِ ادیت»: what he wrote or picked under the send button
   if (style) meta.style = style.slice(0, 160);
+  if (t.src && t.src.fit === 'wide') meta.shape = 'h';   // «افقی»: the edit stays horizontal
   if (window.EditModel) { EditModel.at($('aModel'), ''); requestAnimationFrame(fitTake); }
   // «دونفره» and the others with hold: he has these edited when he says «done», not by the hourly edit («ویدیو» takes go by themselves since 24 Dec 2026). That one takes a take only when all its parts are there and
   // add up to its size, so a waiting take is announced with one more part than it has; real = what is really there
@@ -1009,14 +1013,6 @@ document.addEventListener('click', async e => {
       if (await openCam()) toast(facing === 'user' ? 'دوربینِ جلو' : 'دوربینِ پشت');
     }
   }
-  else if (a === 'fit') {
-    if (body.classList.contains('recording')) return;
-    fit = fit === 'full' ? 'reel' : 'full';
-    lowTold = '';
-    paintFit();
-    if (stream) await openCam(); else paintRes(false);
-    toast(fit === 'full' ? 'کادرِ کامل: کلِ تصویرِ دوربین ضبط می‌شه، پس اگه دوربینت افقی باشه ویدیو هم افقی درمیاد. دفعه‌ی بعد که صفحه رو باز کنی، دوباره عمودیه.' : 'کادرِ عمودی: ویدیو ۹ به ۱۶ و پُر ضبط می‌شه. با «دورتر» و «نزدیک‌تر» اندازه‌ی خودت رو تنظیم کن.', 5200);
-  }
   else if (a === 'near' || a === 'far') {
     if (body.classList.contains('recording')) return;
     const was = near();
@@ -1071,6 +1067,18 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden && bo
 window.addEventListener('pagehide', () => { if (rec && rec.state !== 'inactive') { try { rec.stop(); } catch (e) {} } });
 window.addEventListener('resize', () => requestAnimationFrame(() => { measure(); fitTake(); }));
 window.addEventListener('hashchange', fromHash);
+
+// the switch «عمودی / افقی»: under the record button here, and under every «ضبط کن» of the site
+async function reshape() {
+  if (shape() === fit || body.classList.contains('recording') || counting) return;
+  fit = shape();
+  lowTold = '';
+  paintFit();
+  if (stream) await openCam(); else paintRes(false);
+}
+if (window.TakeShape) { $('shape').append(TakeShape.make()); TakeShape.busy = () => body.classList.contains('recording') || !!counting; TakeShape.say = m => toast(m, 4200); }
+addEventListener('takeshape', reshape);
+(screen.orientation && screen.orientation.addEventListener ? screen.orientation : window).addEventListener(screen.orientation && screen.orientation.addEventListener ? 'change' : 'orientationchange', () => setTimeout(() => { if (!body.classList.contains('recording')) paintRes(false); else paintFit(); }, 300));
 
 script = normalize(ls.get(K.script, null));
 paintSpeed();

@@ -2958,7 +2958,7 @@ bdi.en{font-weight:700;white-space:nowrap}
 <button class="sec" data-pr="done" aria-pressed="false">ضبط شد</button>
 <button class="sec" data-pr="next">بعدی</button>
 <button class="go" data-pr="go" style="display:none">شروع</button>
-<a class="go" id="prCam" href="../cam/?v=20261225e" target="_blank" rel="noopener">ضبط با دوربین</a>
+<a class="go" id="prCam" href="../cam/?v=20261225f" target="_blank" rel="noopener">ضبط با دوربین</a>
 </div>
 </div>
 
@@ -2966,6 +2966,13 @@ bdi.en{font-weight:700;white-space:nowrap}
 /* recording on the card: the site's camera page runs in a frame of its own for every take: small in the corner while it records,
    out of sight while it waits or sends, and filling the page only for a look at the take or for the camera's own page */
 .acts .rec + .rec{margin-inline-start:6px}
+.acts.two{flex-wrap:wrap;row-gap:7px}
+.acts.two::after{content:'';flex:0 0 100%;order:1}
+.acts .shp{order:2;margin-inline-start:auto}
+.acts .shp button{width:auto;height:auto;border-radius:99px;display:inline-flex}
+.acts .shp svg{width:17px;height:17px;stroke-width:1.9}
+.card:has(.acts.two) .col{padding-bottom:148px}
+@media (max-height:680px){.card:has(.acts.two) .col{padding-bottom:134px}}
 .fr{position:fixed;overflow:hidden;background:#000}
 .fr iframe{position:absolute;inset:0;width:100%;height:100%;border:0;background:#000}
 .fr.mini{z-index:41;left:12px;top:calc(10px + env(safe-area-inset-top,0px));width:var(--tw,58px);height:var(--th,104px);border-radius:14px;box-shadow:0 0 0 2px #fff,0 8px 26px rgba(0,0,0,.55);pointer-events:none;transition:width .25s ease,height .25s ease}
@@ -3024,6 +3031,7 @@ body.docked .toast{bottom:calc(var(--dock,120px) + 14px)}
 <div class="dock" id="dock" hidden><div class="dock-in"><div class="drow"><i class="dot" id="dDot" hidden></i><b class="t" id="dTime" hidden></b><i class="lvl" id="dLvl" hidden><b></b></i><p class="say" id="dSay" role="status" aria-live="polite"></p><span class="dbtns" id="dBtns"></span></div></div></div>
 <button type="button" class="campill" id="camPill" hidden></button>
 
+<script src="../cam/shape.js?v=20261225a"></script>
 <script>
 {
 const $ = id => document.getElementById(id);
@@ -3052,7 +3060,7 @@ const LV = {
   1: 'از تجربه‌ی درمانگرها و منطق میاد، یا تنها پژوهشش وقتی تکرار شد همون نتیجه رو نداد.'
 };
 const SIZES = [22, 26, 30, 35, 41, 48, 56];
-const CAM = '../cam/?v=20261225e';
+const CAM = '../cam/?v=20261225f';
 function b64url(bytes) {
   let bin = '';
   for (let i = 0; i < bytes.length; i += 8192) bin += String.fromCharCode.apply(null, bytes.subarray(i, i + 8192));
@@ -3077,6 +3085,11 @@ let active = null, spent = 0, last = 0, tt = 0, rt = 0;
 let tap = { t: 0, x: 0, y: 0 };
 
 const cards = () => [...feed.querySelectorAll('.card[data-id]')];
+if (window.TakeShape) {   // «عمودی / افقی», under «ضبط»
+  cards().forEach(c => { const a = c.querySelector('.acts'); if (a && a.querySelector('[data-act=cam]')) { a.classList.add('two'); a.append(TakeShape.make()); } });
+  TakeShape.busy = () => { try { return making(); } catch (e) { return false; } };
+  TakeShape.say = m => toast(m);
+}
 const textOf = (c, sel) => [...c.querySelectorAll(sel)].map(x => x.textContent.trim()).join(' ');
 const head = c => textOf(c, '.hook, .big');
 const book = c => textOf(c, '.chip > bdi') + ' · ' + textOf(c, '.chip > span');
@@ -3756,6 +3769,16 @@ async function liveStart(c) {
     }
   }
   if (live) { toast('یه ضبط در جریانه.'); return; }
+  if (window.TakeShape && TakeShape.turn()) {   // «افقی», and the phone stands upright: it goes on by itself as soon as it lies on its side
+    if (asking) return;
+    liveBusy = true;
+    const off = TakeShape.whenTurned(() => { if (asking) asking(true); });
+    const go = await ask('برای ویدیوی افقی گوشی رو به پهلو بگیر. اگه صفحه نچرخید، چرخشِ خودکارِ گوشیت خاموشه.');
+    off();
+    liveBusy = false;
+    if (!go || live || camIsOn()) return;
+    micArm();
+  }
   liveBusy = true;
   let url = '';
   try { url = await camLink(c, parts(c)); } catch (e) {}

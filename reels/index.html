@@ -2958,7 +2958,7 @@ bdi.en{font-weight:700;white-space:nowrap}
 <button class="sec" data-pr="done" aria-pressed="false">ضبط شد</button>
 <button class="sec" data-pr="next">بعدی</button>
 <button class="go" data-pr="go" style="display:none">شروع</button>
-<a class="go" id="prCam" href="../cam/?v=20261225g" target="_blank" rel="noopener">ضبط با دوربین</a>
+<a class="go" id="prCam" href="../cam/?v=20261225h" target="_blank" rel="noopener">ضبط با دوربین</a>
 </div>
 </div>
 
@@ -2968,7 +2968,8 @@ bdi.en{font-weight:700;white-space:nowrap}
 .acts .rec + .rec{margin-inline-start:6px}
 .acts.two{flex-wrap:wrap;row-gap:7px}
 .acts.two::after{content:'';flex:0 0 100%;order:1}
-.acts .shp{order:2;margin-inline-start:auto}
+.acts .shp,.acts .shr{order:2;margin-inline-start:auto}
+.acts .shr .shp{order:0;margin-inline-start:0}
 .acts .shp button{width:auto;height:auto;border-radius:99px;display:inline-flex}
 .acts .shp svg{width:17px;height:17px;stroke-width:1.9}
 .card:has(.acts.two) .col{padding-bottom:148px}
@@ -3031,7 +3032,7 @@ body.docked .toast{bottom:calc(var(--dock,120px) + 14px)}
 <div class="dock" id="dock" hidden><div class="dock-in"><div class="drow"><i class="dot" id="dDot" hidden></i><b class="t" id="dTime" hidden></b><i class="lvl" id="dLvl" hidden><b></b></i><p class="say" id="dSay" role="status" aria-live="polite"></p><span class="dbtns" id="dBtns"></span></div></div></div>
 <button type="button" class="campill" id="camPill" hidden></button>
 
-<script src="../cam/shape.js?v=20261225a"></script>
+<script src="../cam/shape.js?v=20261225b"></script>
 <script>
 {
 const $ = id => document.getElementById(id);
@@ -3060,7 +3061,7 @@ const LV = {
   1: 'از تجربه‌ی درمانگرها و منطق میاد، یا تنها پژوهشش وقتی تکرار شد همون نتیجه رو نداد.'
 };
 const SIZES = [22, 26, 30, 35, 41, 48, 56];
-const CAM = '../cam/?v=20261225g';
+const CAM = '../cam/?v=20261225h';
 function b64url(bytes) {
   let bin = '';
   for (let i = 0; i < bytes.length; i += 8192) bin += String.fromCharCode.apply(null, bytes.subarray(i, i + 8192));

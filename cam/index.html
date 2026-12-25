@@ -82,7 +82,8 @@ body.recording .side{visibility:hidden}
 .grp button:disabled{opacity:.4;cursor:default}
 #zoomTxt{min-width:2.4em}
 .ctl .shp{--shp-k:#fff;--shp-c:#0d0f13;background:var(--glass);border-color:var(--line)}
-body.recording .ctl .shp{visibility:hidden}
+.ctl .trn{--shp-k:#fff;--shp-c:#0d0f13;background:var(--glass);border-color:var(--line)}
+body.recording .ctl .shp,body.recording .ctl .trn{visibility:hidden}
 .turn{margin:0;padding:5px 14px;border-radius:99px;background:#ffb020;color:#171308;font-size:13.5px;font-weight:800;text-align:center}
 @media (max-height:480px){.ctl{gap:6px;padding-top:12px}.rec{width:58px;height:58px}.rec i{width:42px;height:42px}body.recording .rec i{width:22px;height:22px}.side{width:46px;height:46px}.row3{gap:6px}.grp button{height:36px}}
 </style>
@@ -99,7 +100,7 @@ body.recording .ctl .shp{visibility:hidden}
 <div class="grp" style="display:none"><button data-a="slower" aria-label="کندتر">−</button><span id="spd">سرعت ۴</span><button data-a="faster" aria-label="تندتر">+</button></div>
 <div class="grp"><button data-a="smaller" aria-label="ریزتر">−</button><span>اندازه</span><button data-a="bigger" aria-label="درشت‌تر">+</button></div>
 <div class="grp" id="zoomGrp"><button data-a="far" id="farBtn" class="word">دورتر</button><span id="zoomTxt" role="status" dir="ltr">۱×</span><button data-a="near" id="nearBtn" class="word">نزدیک‌تر</button></div>
-<div class="grp"><button data-a="rot" class="word" aria-label="چرخوندنِ تصویرِ دوربین">چرخش</button></div>
+<div class="grp" id="rotGrp"><button data-a="rot" class="word" aria-label="چرخوندنِ تصویرِ دوربین">چرخش</button></div>
 </div>
 </div>
 
@@ -186,7 +187,7 @@ body.recording .ctl .shp{visibility:hidden}
 <div class="ask" id="ask" hidden><div class="ask-in" role="alertdialog" aria-modal="true" aria-labelledby="askText"><p id="askText"></p><div class="ask-b"><button id="askOk" class="yes">باشه</button><button id="askNo">نه</button></div></div></div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-<script src="shape.js?v=20261225a"></script>
+<script src="shape.js?v=20261225b"></script>
 <script src="model.js?v=20261225e"></script>
 <script>
 (() => {
@@ -1031,11 +1032,11 @@ document.addEventListener('click', async e => {
   }
   else if (a === 'rot') {
     if (body.classList.contains('recording')) return;
+    if (window.TakeShape) { TakeShape.spin(); return; }
     rot = rot === 0 ? 90 : (rot === 90 ? 270 : 0);
     ls.set(K.rot, rot);
     lowTold = '';
     paintRes(false);
-    toast(rot ? 'تصویر ' + fa(rot) + ' درجه چرخید. این برای وقتیه که دوربین رو به پهلو گذاشتی تا کلِ کادرش تو ریل جا بشه.' : 'چرخش خاموش شد.', 4200);
   }
   else if (a === 'faster' || a === 'slower') { speed = clamp(speed + (a === 'faster' ? 1 : -1), 1, 10); ls.set(K.speed, speed); paintSpeed(); }
   else if (a === 'bigger' || a === 'smaller') {
@@ -1078,7 +1079,11 @@ async function reshape() {
   paintFit();
   if (stream) await openCam(); else paintRes(false);
 }
-if (window.TakeShape) { $('shape').append(TakeShape.make()); TakeShape.busy = () => body.classList.contains('recording') || !!counting; TakeShape.say = m => toast(m, 4200); }
+if (window.TakeShape) { $('shape').append(TakeShape.make()); TakeShape.busy = () => body.classList.contains('recording') || !!counting; TakeShape.say = m => toast(m, 4200);
+  // «چرخش» stands beside the switch, under the record button (his wish, 25 Dec 2026, 17:36); on a phone the old one in the last row stays
+  if ($('shape').querySelector('.trn')) $('rotGrp').hidden = true;
+  addEventListener('taketurn', () => { if (body.classList.contains('recording')) return; rot = TakeShape.rot(); lowTold = ''; paintRes(false); });
+}
 addEventListener('takeshape', reshape);
 (screen.orientation && screen.orientation.addEventListener ? screen.orientation : window).addEventListener(screen.orientation && screen.orientation.addEventListener ? 'change' : 'orientationchange', () => setTimeout(() => { if (!body.classList.contains('recording')) paintRes(false); else paintFit(); }, 300));
 

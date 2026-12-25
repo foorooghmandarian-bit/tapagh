@@ -366,6 +366,7 @@ function fetchWords() {   // cards whose words are still missing get them by the
 
 /* ---------- Hoosha: the one who sits opposite him ---------- */
 const HOOSHA = 'https://hoosha.ai/video/generate', RATE = 12, LONGEST = 30, SHORTEST = 4, ROOM_FOR = 1980;   // credits a second for Muse Video 2 at 720p; seconds in one clip; letters that fit into the address
+const lying = () => !!(window.TakeShape && window.TakeShape.get() === 'h');   // «افقی» under «ضبط کن»: then her or his scene has to lie on its side too
 const ROOM = 'a warm beige living room in the evening, a grey fabric sofa behind, green palm leaves at one side, one soft lamp';   // like the room he films himself in, so that the two pictures belong together
 /* the four cards that stood here before: who sits opposite him now, since it is no longer the person of the video (idea, make: only where the old words said so) */
 const BEFORE = {
@@ -415,7 +416,7 @@ function write(d, sc, who, secs, nth) {   // what Muse reads: who, where, the ca
     if (b.gap) return span + (one ? a.n + ' closes ' + a.his + ' mouth and listens.' : 'they close their mouths and listen.');
     return span + b.p.n + (one ? '' : ' turns to the friend and') + ' says: "' + b.x.replace(/"/g, '') + '"' + (b.h ? ' (' + b.h.replace(/[().]/g, '').trim().toLowerCase() + ')' : '');
   });
-  return ['Photorealistic live-action scene, vertical 9:16, ' + secs + ' seconds, one continuous take, no cuts. It looks like real footage of a real talk at home.',
+  return ['Photorealistic live-action scene, ' + (lying() ? 'horizontal 16:9' : 'vertical 9:16') + ', ' + secs + ' seconds, one continuous take, no cuts. It looks like real footage of a real talk at home.',
     (nth ? (one ? a.n + ' is the person in @Image1: same face, hair and clothes. ' : W.map(p => p.n).join(' and ') + ' are the people in @Image1: same faces, hair and clothes. ') : '') + (one ? a.n + ' is ' + a.l + '.' : W.map((p, i) => (i ? 'On the right ' : 'On the left ') + p.n + ', ' + p.l + '.').join(' ')) + ' ' + cap(H) + (one ? ' sits' : ' sit side by side') + ' in ' + (d.room || ROOM) + ', facing a friend who is right beside the camera and is never seen or heard.',
     (one ? 'Medium close-up' : 'Medium shot of them together') + ' at eye level, shallow depth of field, very slight handheld movement, soft warm light from one side, natural skin.',
     beats.join('\n'),
@@ -431,7 +432,7 @@ async function clip(d, v, n, file, sc) {
   if (!/^video\//.test(file.type || 'video/mp4') || file.size < 1000) { D.toast('این فایلِ ویدیو نیست.', 3600); return; }
   if (file.size > 300 * 1048576) { D.toast('خیلی بزرگه. همون فایلی رو بده که هوشا ساخته.', 4200); return; }
   const parts = Math.max(1, Math.ceil(file.size / PIECE)), uid = 'c' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7), name = clipName(d, v, n), mime = String(file.type || 'video/mp4').split(';')[0];
-  const meta = {v: 1, app: 'tapagh-duoclip', card: d.id, scene: n, of: sc.of, ver: v, t: d.title, reel: linkOf(d), prompt: sc.prompt.slice(0, 2000), note: 'صحنه‌ی نفرِ مقابله که هوشا ساخته. ضبط نیست و خودش ادیت نمی‌شه؛ با ضبطِ duo-' + d.id + ' کنارِ هم میاد.'};
+  const meta = {v: 1, app: 'tapagh-duoclip', card: d.id, scene: n, of: sc.of, ver: v, shape: lying() ? 'h' : 'v', t: d.title, reel: linkOf(d), prompt: sc.prompt.slice(0, 2000), note: 'صحنه‌ی نفرِ مقابله که هوشا ساخته. ضبط نیست و خودش ادیت نمی‌شه؛ با ضبطِ duo-' + d.id + ' کنارِ هم میاد.'};
   const read = blob => new Promise((yes, no) => { const r = new FileReader(); r.onload = () => yes(String(r.result).replace(/^[^,]*,/, '')); r.onerror = () => no(r.error); r.readAsDataURL(blob); });
   going[k] = {n: 0, of: parts};
   hoosha(d);
@@ -474,7 +475,7 @@ function hoosha(d0) {
     head.append(b, ' ' + fa(x.secs) + ' ثانیه، ' + fa(x.credits) + ' اعتبار');
     const say = el('p', 'hs', '«' + x.says[0].slice(0, 90) + (x.says[0].length > 90 || x.says.length > 1 ? '…' : '') + '»'), row = el('div', 'hr');
     row.append(go, cp, up);
-    li.append(head, say, row, el('p', 'ht', 'متن و مدل خودش پر می‌شه. تو هوشا سایز رو بذار ۹:۱۶ و زمان رو ' + fa(x.secs) + ' ثانیه' + (i ? '، یه عکس از صحنه‌ی ۱ رو هم بده که همون آدم بمونه' : '') + '، بعد «تولید کن» رو بزن.'));
+    li.append(head, say, row, el('p', 'ht', 'متن و مدل خودش پر می‌شه. تو هوشا سایز رو بذار ' + (lying() ? '۱۶:۹' : '۹:۱۶') + ' و زمان رو ' + fa(x.secs) + ' ثانیه' + (i ? '، یه عکس از صحنه‌ی ۱ رو هم بده که همون آدم بمونه' : '') + '، بعد «تولید کن» رو بزن.'));
     return li;
   }));
 }
@@ -493,6 +494,7 @@ function swap(text) {   // «جامون رو عوض کن»: he takes the other o
 }
 function start(tools) {
   D = tools;
+  addEventListener('takeshape', () => { if (D.cur()) hoosha(D.cur()); });   // he switched between «عمودی» and «افقی»: the scenes are asked for in that shape
   const {$} = D;
   $('gf').addEventListener('submit', async e => {
     e.preventDefault();

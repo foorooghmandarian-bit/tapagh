@@ -4,7 +4,25 @@
 (() => {
 'use strict';
 const KEY = 'tapagh.cam.style';
-const NAMES = ['ساده', 'سلطانی', 'ری‌اکشن', 'ری‌اکشنِ کامل', 'دفترچه', 'رستم', 'قالی', 'خمیری', 'فیلمی', 'تاریک‌روشن', 'نقاشی', 'سیاه‌وسفید', 'تخته‌سیاه', 'ماکت', 'تابلو'];
+/* name, what it looks like, an example of his own on Instagram, and whether it is built anew each time (then the edit takes longer). The same names stand in the kit's references/styles.md */
+const STYLES = [
+  ['ساده', 'خودتی، با سؤالِ دایرکتی، کارتای پژوهش و زیرنویس.', 'DhLPIdmN6ZB'],
+  ['سلطانی', 'کاغذِ خاکستری، آبی و سیاه، با تیکه‌هایی از نقاشیای قدیمی.', 'DhWLMpdyLyJ'],
+  ['ری‌اکشن', 'ویدیویی که دادی گاهی تمام‌صفحه‌ست، گاهی نصفه، گاهی هم فقط خودتی.', 'DhWTM7FsBeC'],
+  ['ری‌اکشنِ کامل', 'ویدیویی که دادی از اول تا آخر رو صفحه‌ست و تو کنارش حرف می‌زنی.', 'DhXa5eTvaey'],
+  ['دفترچه', 'آدمک‌ها رو کاغذِ دفترن، با یه قصه‌ی پیوسته.', 'DhBZqC6NW8x'],
+  ['رستم', 'مینیاتورِ ایرانیه، تو یه قابِ طلایی.', 'DhGM-CrgH_a', 1],
+  ['قالی', 'یه قالی بالای صورتت بافته می‌شه و قصه رو نشون می‌ده.', 'DhRRjISvwCh', 1],
+  ['خمیری', 'بالای صورتت عروسکای خمیری بازی می‌کنن.', 'DhU9rq8CWew', 1],
+  ['فیلمی', 'بالای صورتت یه صحنه‌ست که انگار واقعاً فیلم‌برداری شده.', 'DhTyJ4aO1tZ', 1],
+  ['تاریک‌روشن', 'بالای صورتت یه اتاقِ تاریکه با یه نورِ تند.', 'DhUwAXjT5VB', 1],
+  ['نقاشی', 'نقاشیِ رنگ‌روغنِ قدیمی و تیره‌ست، با خط‌های سفید.', 'DhOTilANqaQ', 1],
+  ['سیاه‌وسفید', 'عکسای سیاه‌وسفیده، با صفحه‌ی خودِ مقاله.', 'DhOOoJwB2DI', 1],
+  ['تخته‌سیاه', 'نقاشی رو تخته‌ی سبزِ تیره‌ست.', 'DhN0A1IvNeV'],
+  ['ماکت', 'بالای صورتت یه فیلمِ سه‌بعدی از یه ماکته، مثلِ «کوچولو».', ''],
+  ['تابلو', 'عکسی که دادی زنده می‌شه، مثلِ «پروانه و گلوله».', '']
+];
+const NAMES = STYLES.map(x => x[0]);
 const all = () => { try { const o = JSON.parse(localStorage.getItem(KEY) || '{}'); return o && typeof o === 'object' && !Array.isArray(o) ? o : {}; } catch (e) { return {}; } };
 const get = id => { const v = id ? all()[id] : ''; return typeof v === 'string' ? v : ''; };
 function set(id, text) {
@@ -26,12 +44,25 @@ const CSS = `
 .mdl .mch::-webkit-scrollbar{display:none}
 .mdl .mch button{flex:none;min-height:38px;margin:0;padding:0 14px;border:1.5px solid rgba(150,160,178,.55);border-radius:99px;background:none;color:inherit;font:600 14px/1.5 Vazirmatn,Tahoma,sans-serif;white-space:nowrap;touch-action:manipulation}
 .mdl .mch button[aria-pressed=true]{background:#ffb020;border-color:#ffb020;color:#171308;font-weight:800}
-.mdl .mch button:focus-visible{outline:3px solid #fff;outline-offset:1px}`;
+.mdl .mch button:focus-visible{outline:3px solid #fff;outline-offset:1px}
+.mdl .mhi{margin:7px 2px 0;font:500 13.5px/1.75 Vazirmatn,Tahoma,sans-serif;text-align:start;opacity:.92}
+.mdl .mhi[hidden]{display:none}
+.mdl .mhi a{display:inline-block;padding:4px 6px;margin:-4px 0;color:inherit;font-weight:700;text-decoration:underline;text-underline-offset:4px;white-space:nowrap}
+.mdl .mhi a:focus-visible{outline:3px solid #fff;outline-offset:1px;border-radius:6px}`;
 const styled = () => { if (!document.getElementById('mdlCss')) { const s = document.createElement('style'); s.id = 'mdlCss'; s.textContent = CSS; document.head.append(s); } };
 const plain = s => String(s || '').replace(/[\u064b-\u0652]/g, '').replace(/[\s\u200c]+/g, ' ').trim();
 function paint(el) {
   const v = plain(el.querySelector('input').value);
   el.querySelectorAll('.mch button').forEach(b => b.setAttribute('aria-pressed', String(plain(b.textContent) === v)));
+  // under a name: what it looks like, and an example of his own to look at
+  const h = el.querySelector('.mhi'), x = v && STYLES.find(y => plain(y[0]) === v), was = h.dataset.n || '', now = x ? x[0] : '';
+  if (was === now) return;
+  h.dataset.n = now; h.textContent = ''; h.hidden = !x;
+  if (x) {
+    h.append(x[1] + (x[3] ? ' از نو ساخته می‌شه، پس بیشتر طول می‌کشه.' : ''));
+    if (x[2]) { const a = document.createElement('a'); a.href = 'https://www.instagram.com/reel/' + x[2] + '/'; a.target = '_blank'; a.rel = 'noopener'; a.textContent = 'نمونه‌ش'; h.append(' ', a); }
+  }
+  dispatchEvent(new Event('resize'));   // the bar or the sheet around it has another height now
 }
 /* put the box into el for the take id; without an id it goes away. Called again and again while a page paints itself: nothing is touched while it already stands there for that take */
 function at(el, id) {
@@ -54,7 +85,8 @@ function at(el, id) {
     i.value = b.getAttribute('aria-pressed') === 'true' ? '' : b.textContent;   // the same one again takes it back
     set(id, i.value); paint(el);
   });
-  el.append(i, c);
+  const h = document.createElement('p'); h.className = 'mhi'; h.hidden = true; h.setAttribute('role', 'status');
+  el.append(i, c, h);
   paint(el);
   const on = c.querySelector('[aria-pressed=true]');
   if (on) requestAnimationFrame(() => { try { on.scrollIntoView({block: 'nearest', inline: 'center'}); } catch (e) {} });

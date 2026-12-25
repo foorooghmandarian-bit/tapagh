@@ -447,7 +447,7 @@ function marks() {
   $('noteGo').hidden = !n.value.trim();
   const d = $('odone');
   d.hidden = !state.done[cur.id];
-  d.textContent = state.done[cur.id] === 'sent' ? 'ضبط و فرستاده شد ✓ حالا تو چت بگو done' : 'ضبط شد ✓';
+  d.textContent = state.done[cur.id] === 'sent' ? 'ضبط و فرستاده شد ✓ خودش ادیت می‌شه' : 'ضبط شد ✓';
 }
 function one() {
   const d = cur;
@@ -597,7 +597,7 @@ $('vers').onclick = e => {
 function paintDone(c) {
   if (!cur || cur !== c) return;
   const v = state.done[c.id], n = linesOf(c).length;
-  $('rEnd').textContent = jobs.some(j => j.card === c) ? 'ضبط شد · داره می‌ره تو درایو' : v === 'sent' ? 'ضبط و فرستاده شد ✓ حالا تو چت بگو done' : v ? 'ضبط شد ✓' : fa(n) + ' تا خط داشتی، تموم شد.';
+  $('rEnd').textContent = jobs.some(j => j.card === c) ? 'ضبط شد · داره می‌ره تو درایو' : v === 'sent' ? 'ضبط و فرستاده شد ✓ خودش ادیت می‌شه' : v ? 'ضبط شد ✓' : fa(n) + ' تا خط داشتی، تموم شد.';
 }
 
 /* ---------- recording right on the card ----------
@@ -633,7 +633,7 @@ function b64url(str) {
   for (let i = 0; i < bytes.length; i += 0x8000) bin += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000));
   return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
 }
-// hold: these takes wait in Drive until he says «done» in the chat, so the camera page sends them marked that way
+// every take is edited by itself when his Drive is looked through (his rule, 24 Dec 2026)
 const edited = c => typeof mineOf(c.id)[verOf(c)] === 'string';
 const scriptOf = c => ({t: c.title, p: APP, k: 'duo-' + c.id, f: 'duo-' + c.id, hold: 1, ver: verOf(c), ed: edited(c) ? 1 : 0,
   b: linesOf(c).flatMap(l => (l.act || l.cue ? [{x: l.act || l.cue, k: '', h: 0, a: 1}] : []).concat({x: l.x, k: '', h: 0, a: 0}))});
@@ -957,7 +957,7 @@ function watch() {
     holdTake(u.take.id, false);
     state.done[u.card.id] = 'sent';
     save();
-    toast(title(u.card) + ' رسید ✓ رفت تو درایوت. حالا تو چت بگو done.', 7000);
+    toast(title(u.card) + ' رسید ✓ رفت تو درایوت. خودش ادیت می‌شه.', 7000);
     pump();
     paint();
     refreshLeft();

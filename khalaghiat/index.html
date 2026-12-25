@@ -519,7 +519,7 @@ function paintHook(c) {
 function paintDone(c) {
   const d = node(c).querySelector('.done'), v = state.done[c.id];
   d.hidden = !v;
-  d.textContent = v === 'sent' ? 'ضبط و فرستاده شد ✓ حالا تو چت بگو done' : 'ضبط شد ✓';
+  d.textContent = v === 'sent' ? 'ضبط و فرستاده شد ✓ خودش ادیت می‌شه' : 'ضبط شد ✓';
   const m = $('t-' + c.id).querySelector('.did');
   m.hidden = !v;
   setText(m, v === 'sent' ? ' · فرستاده شد ✓' : ' · ضبط شد ✓');
@@ -812,7 +812,7 @@ function b64url(str) {
   for (let i = 0; i < bytes.length; i += 0x8000) bin += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000));
   return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
 }
-// hold: these takes wait in Drive until he says «done» in the chat, so the camera page sends them marked that way
+// every take is edited by itself when his Drive is looked through (his rule, 24 Dec 2026)
 const scriptOf = c => ({t: hookOf(c), p: APP, k: 'khal-' + c.id, f: 'khal-' + c.id, hold: 1, ed: changed(c) ? 1 : 0, b: textOf(c).map(x => ({x, k: '', h: 0, a: 0}))});
 const cardOf = name => { const m = /^khal-(.+)-\d{4}-\d{4}\.[a-z0-9]+$/i.exec(String(name || '')); return (m && byId(m[1])) || null; };
 const doc = u => { try { return u.frame.contentWindow.document; } catch (e) { return null; } };
@@ -1137,7 +1137,7 @@ function watch() {
     holdTake(u.take.id, false);
     state.done[u.card.id] = 'sent';
     save();
-    toast(title(u.card) + ' رسید ✓ رفت تو درایوت. حالا تو چت بگو done.', 7000);
+    toast(title(u.card) + ' رسید ✓ رفت تو درایوت. خودش ادیت می‌شه.', 7000);
     pump();
     paint();
     refreshLeft();

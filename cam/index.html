@@ -187,7 +187,7 @@ body.recording .ctl .shp{visibility:hidden}
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script src="shape.js?v=20261225a"></script>
-<script src="model.js?v=20261225d"></script>
+<script src="model.js?v=20261225e"></script>
 <script>
 (() => {
 'use strict';
@@ -720,7 +720,7 @@ function paintSend(fresh) {
   b.classList.toggle('done', !!(st && st.done));
   const half = !!(st && !st.done && Array.isArray(st.got) && st.got.length);
   b.textContent = st && st.done ? 'فرستاده شد ✓' : (half ? 'ادامه‌ی فرستادن' : 'بفرست برای ادیت');
-  if (window.EditModel) EditModel.at($('aModel'), take && !half && !(st && st.done) && !sending ? take.id : '');   // the edit he wants for this one, if he wants to say it
+  if (window.EditModel) EditModel.at($('aModel'), take && !half && !(st && st.done) && !sending ? take.id : '', take && take.name);   // the edit he wants for this one, if he wants to say it
   if (!fresh) return;
   progress(null);
   say(st && st.done ? 'اینو فرستادی و رفته تو درایوت.' : (half ? 'نصفه فرستاده شده بود؛ بزن تا از همون‌جا ادامه بده.' : ''));
@@ -773,6 +773,8 @@ async function sendTake() {
   ['ver', 'ed', 'reel', 'text'].forEach(x => { if (m[x]) meta[x] = m[x]; });
   const style = String((ls.get('tapagh.cam.style', {}) || {})[t.id] || '').trim();   // «مدلِ ادیت»: what he wrote or picked under the send button
   if (style) meta.style = style.slice(0, 160);
+  const song = (ls.get('tapagh.cam.song', {}) || {})[t.id];   // «آهنگ»: the reel's own song under his voice, louder, softer or none
+  if (/^(louder|softer|none)$/.test(song || '')) meta.song = song;
   if (t.src && t.src.fit === 'wide') meta.shape = 'h';   // «افقی»: the edit stays horizontal
   if (window.EditModel) { EditModel.at($('aModel'), ''); requestAnimationFrame(fitTake); }
   // «دونفره» and the others with hold: he has these edited when he says «done», not by the hourly edit («ویدیو» takes go by themselves since 24 Dec 2026). That one takes a take only when all its parts are there and

@@ -1,9 +1,11 @@
 /* «مدلِ ادیت»: a box under every button that sends a take. He asked for it on 25 Dec 2026: «Har video i ke mikham bfrstm ye box am zire dokmeye frstdn biad, shayad age
    khstm modele editesho bgm». It is his own choice: empty = the usual edit of that part. What he writes or picks is kept per take on this device and goes along with the take
-   as `style` in its JSON (cam/ and app/ send it); the edit reads it there (kit foorooghmand-camera-edit, references/styles.md). */
+   as `style` in its JSON (cam/ and app/ send it); the edit reads it there (kit foorooghmand-camera-edit, references/styles.md).
+   Under it «آهنگ», his tick of the same day: how loud the song of the reel lies under his voice, louder, softer or not at all. Only for takes that get one: those of a reel he gave
+   («ویدیو», «لینک», «خلاقیت», «دونفره»), and in «آواز» the harp. It goes along as `song` (louder, softer, none; nothing = as always); the edit obeys it (song/song.py, sing.py). */
 (() => {
 'use strict';
-const KEY = 'tapagh.cam.style';
+const KEY = 'tapagh.cam.style', SKEY = 'tapagh.cam.song';
 /* name, what it looks like, an example of his own on Instagram, and whether it is built anew each time (then the edit takes longer). The same names stand in the kit's references/styles.md */
 const STYLES = [
   ['ساده', 'خودتی، با سؤالِ دایرکتی، کارتای پژوهش و زیرنویس.', 'DhLPIdmN6ZB'],
@@ -22,16 +24,25 @@ const STYLES = [
   ['تابلو', 'عکسی که دادی زنده می‌شه، مثلِ «پروانه و گلوله».', '']
 ];
 const NAMES = STYLES.map(x => x[0]);
-const all = () => { try { const o = JSON.parse(localStorage.getItem(KEY) || '{}'); return o && typeof o === 'object' && !Array.isArray(o) ? o : {}; } catch (e) { return {}; } };
-const get = id => { const v = id ? all()[id] : ''; return typeof v === 'string' ? v : ''; };
-function set(id, text) {
-  if (!id) return;
-  const o = all(), v = String(text || '').replace(/\s+/g, ' ').slice(0, 160);
+const LOUD = [['', 'معمولی'], ['louder', 'بلندتر'], ['softer', 'آروم‌تر'], ['none', 'نباشه']];
+const all = key => { try { const o = JSON.parse(localStorage.getItem(key) || '{}'); return o && typeof o === 'object' && !Array.isArray(o) ? o : {}; } catch (e) { return {}; } };
+function keep(key, id, v) {   // the last sixty takes, no more
+  const o = all(key);
   delete o[id];
   if (v.trim()) o[id] = v;
   const k = Object.keys(o);
   for (const x of k.slice(0, Math.max(0, k.length - 60))) delete o[x];
-  try { localStorage.setItem(KEY, JSON.stringify(o)); } catch (e) {}
+  try { localStorage.setItem(key, JSON.stringify(o)); } catch (e) {}
+}
+const get = id => { const v = id ? all(KEY)[id] : ''; return typeof v === 'string' ? v : ''; };
+const set = (id, text) => { if (id) keep(KEY, id, String(text || '').replace(/\s+/g, ' ').slice(0, 160)); };
+const song = id => { const v = id ? all(SKEY)[id] : ''; return LOUD.some(x => x[0] === v) ? v : ''; };
+const setSong = (id, v) => { if (id) keep(SKEY, id, LOUD.some(x => x[0] === v) ? v : ''); };
+/* what lies under his voice in the edit of this take, by its name; a page can say that this very reel has no music (EditModel.quiet) */
+function bed(name) {
+  const n = String(name || '');
+  try { if (window.EditModel.quiet && EditModel.quiet(n)) return ''; } catch (e) {}
+  return /^(vid|link|khal|duo)-/.test(n) ? 'آهنگِ ریل' : /^avaz-/.test(n) ? 'چنگ' : '';
 }
 const CSS = `
 .mdl{flex:1 1 100%;min-width:0;width:100%}
@@ -47,7 +58,15 @@ const CSS = `
 .mdl .mhi{margin:7px 2px 0;font:500 13.5px/1.75 Vazirmatn,Tahoma,sans-serif;text-align:start;opacity:.92}
 .mdl .mhi[hidden]{display:none}
 .mdl .mhi a{display:inline-block;padding:4px 6px;margin:-4px 0;color:inherit;font-weight:700;text-decoration:underline;text-underline-offset:4px;white-space:nowrap}
-.mdl .mhi a:focus-visible{outline:3px solid #fff;outline-offset:1px;border-radius:6px}`;
+.mdl .mhi a:focus-visible{outline:3px solid #fff;outline-offset:1px;border-radius:6px}
+.mdl .mso{display:flex;align-items:center;gap:10px;margin-top:9px}
+.mdl .mso[hidden]{display:none}
+.mdl .mso>b{flex:none;font:600 13.5px/1.5 Vazirmatn,Tahoma,sans-serif;white-space:nowrap}
+.mdl .mso>span{flex:1 1 auto;display:flex;min-width:0;max-width:380px;box-sizing:border-box;padding:3px;border:1.5px solid rgba(150,160,178,.55);border-radius:99px}
+.mdl .mso button{flex:1 1 auto;min-width:0;min-height:38px;margin:0;padding:0 7px;border:0;border-radius:99px;background:none;color:inherit;font:600 13.5px/1.5 Vazirmatn,Tahoma,sans-serif;white-space:nowrap;touch-action:manipulation}
+.mdl .mso button[aria-pressed=true]{background:rgba(150,160,178,.38);font-weight:800}
+.mdl .mso button[data-v]:not([data-v=""])[aria-pressed=true]{background:#ffb020;color:#171308}
+.mdl .mso button:focus-visible{outline:3px solid #fff;outline-offset:1px}`;
 const styled = () => { if (!document.getElementById('mdlCss')) { const s = document.createElement('style'); s.id = 'mdlCss'; s.textContent = CSS; document.head.append(s); } };
 const plain = s => String(s || '').replace(/[\u064b-\u0652]/g, '').replace(/[\s\u200c]+/g, ' ').trim();
 function paint(el) {
@@ -63,11 +82,18 @@ function paint(el) {
   }
   dispatchEvent(new Event('resize'));   // the bar or the sheet around it has another height now
 }
-/* put the box into el for the take id; without an id it goes away. Called again and again while a page paints itself: nothing is touched while it already stands there for that take */
-function at(el, id) {
+function loud(el, name) {   // the row «آهنگ»
+  const g = el.querySelector('.mso'), w = bed(name), v = song(el.dataset.take), now = w + '|' + v, was = g.dataset.n;
+  if (was === now) return;
+  g.dataset.n = now; g.hidden = !w; g.firstChild.textContent = w; g.lastChild.setAttribute('aria-label', w + ' زیرِ صدات');
+  g.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.v === v)));
+  if (!was || was.split('|')[0] !== w) dispatchEvent(new Event('resize'));
+}
+/* put the box into el for the take id; without an id it goes away. Called again and again while a page paints itself: nothing is touched while it already stands there for that take. name: the take's file name, it says which part it belongs to */
+function at(el, id, name) {
   if (!el) return;
   if (!id) { if (!el.hidden) { el.hidden = true; el.textContent = ''; el.dataset.take = ''; } return; }
-  if (el.dataset.take === id && !el.hidden) { const i = el.querySelector('input'); if (i && document.activeElement !== i && i.value !== get(id)) { i.value = get(id); paint(el); } return; }
+  if (el.dataset.take === id && !el.hidden) { const i = el.querySelector('input'); if (i && document.activeElement !== i && i.value !== get(id)) { i.value = get(id); paint(el); } loud(el, name); return; }
   styled();
   el.classList.add('mdl'); el.dataset.take = id; el.hidden = false; el.textContent = '';
   const i = document.createElement('input');
@@ -85,10 +111,14 @@ function at(el, id) {
     set(id, i.value); paint(el);
   });
   const h = document.createElement('p'); h.className = 'mhi'; h.hidden = true; h.setAttribute('role', 'status');
-  el.append(i, c, h);
-  paint(el);
+  const g = document.createElement('div'), gw = document.createElement('b'), gs = document.createElement('span'); g.className = 'mso'; g.hidden = true; gs.setAttribute('role', 'group');
+  LOUD.forEach(x => { const b = document.createElement('button'); b.type = 'button'; b.dataset.v = x[0]; b.textContent = x[1]; gs.append(b); });
+  gs.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; e.stopPropagation(); setSong(id, b.dataset.v); loud(el, name); });
+  g.append(gw, gs);
+  el.append(i, c, h, g);
+  paint(el); loud(el, name);
   const on = c.querySelector('[aria-pressed=true]');
   if (on) requestAnimationFrame(() => { try { on.scrollIntoView({block: 'nearest', inline: 'center'}); } catch (e) {} });
 }
-window.EditModel = {at, get, set, NAMES, KEY};
+window.EditModel = {at, get, set, song, setSong, NAMES, KEY, SKEY};
 })();

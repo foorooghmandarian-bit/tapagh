@@ -229,7 +229,7 @@ body.docked .feed{padding-bottom:calc(var(--dock,0px) + 8px)}
   "v": {
    "name": "مردی که دکمه رو ول نمی‌کنه",
    "by": "fighter.labs",
-   "url": "https://www.instagram.com/reel/DhSh7OYPqPC/"
+   "url": "https://www.instagram.com/reel/DhSh7OYPqPC/", "quiet": 1
   },
   "en": "Scarcity Brain",
   "by": "مغزِ کمبود · مایکل ایستر",
@@ -357,7 +357,7 @@ body.docked .feed{padding-bottom:calc(var(--dock,0px) + 8px)}
   "v": {
    "name": "آدمایی که پاشون به یه چیزی زنجیره",
    "by": "artmafiastudio",
-   "url": "https://www.instagram.com/reel/Dgr_IEGKz21/"
+   "url": "https://www.instagram.com/reel/Dgr_IEGKz21/", "quiet": 1
   },
   "en": "The Willpower Instinct",
   "by": "غریزه‌ی اراده · کلی مک‌گونیگال",
@@ -451,7 +451,7 @@ body.docked .feed{padding-bottom:calc(var(--dock,0px) + 8px)}
 ]
 </script>
 <script src="../cam/shape.js?v=20261225a"></script>
-<script src="../cam/model.js?v=20261225d"></script>
+<script src="../cam/model.js?v=20261225e"></script>
 <script>
 (() => {
 'use strict';
@@ -727,7 +727,7 @@ where();
    Every take gets its own copy of that page in a frame and this page presses its buttons, so the card and its text stay where they are:
    the frame is small beside the dock while it records, hidden while it waits or sends, and fills the page only for a look at the take
    or for the camera's own settings. Takes go to Drive one after another behind the page. */
-const CAM = '../cam/?v=20261225f';
+const CAM = '../cam/?v=20261225g';
 const HOLD = 'tapagh.cam.hold';   // takes the camera page must not clear out of the browser yet, because they have not reached Drive
 const INBOX_RE = /^https:\/\/script\.google\.com\/macros\/s\/[A-Za-z0-9_-]{20,}\/exec$/;
 const hasInbox = () => { const u = store.get('tapagh.inbox', ''); return typeof u === 'string' && INBOX_RE.test(u); };
@@ -780,6 +780,7 @@ function holdTake(id, on) {
 }
 
 if (window.TakeShape) { TakeShape.busy = making; TakeShape.say = toast; }
+if (window.EditModel) EditModel.quiet = n => CARDS.some(c => (c.v || {}).quiet && n.startsWith('vid-' + c.id + '-'));   // a reel without music of its own: nothing to choose there
 
 /* one frame = one copy of the camera page = one take */
 function makeUnit(c, m, cls) {
@@ -1269,7 +1270,7 @@ function closeFull() {
 function paintLive() {
   const u = live, row = $('dLive');
   if (!u || full === u) { row.hidden = true; liveKey = ''; return; }
-  if (window.EditModel) EditModel.at($('dModel'), u.phase === 'ready' && !u.kept && !u.noInbox && u.take ? u.take.id : '');   // under «بفرست»: the edit he wants for this one
+  if (window.EditModel) EditModel.at($('dModel'), u.phase === 'ready' && !u.kept && !u.noInbox && u.take ? u.take.id : '', u.take && u.take.name);   // under «بفرست»: the edit he wants for this one
   row.hidden = false;
   const key = [u.phase, u.noInbox ? 1 : 0, u.kept ? 1 : 0].join();
   if (key !== liveKey) {
@@ -1311,7 +1312,7 @@ function paintLeft() {
   const t = left.take, log = sentLog()[t.id], n = log && Array.isArray(log.got) ? log.got.length : 0;
   setText($('lSay'), 'ضبطِ قبلیِ ' + title(left.card) + (t.secs ? ' (' + clock(t.secs) + ')' : '') + (n ? ' نصفه رفته: ' + fa(n) + ' از ' + fa(log.parts) + ' تیکه رسیده.' : ' هنوز فرستاده نشده.'));
   setText($('lGo'), n ? 'ادامه‌ی فرستادن' : 'بفرستش');
-  if (window.EditModel) EditModel.at($('lModel'), n ? '' : t.id);
+  if (window.EditModel) EditModel.at($('lModel'), n ? '' : t.id, t.name);
 }
 function paintJobs() {
   const row = $('dJobs');

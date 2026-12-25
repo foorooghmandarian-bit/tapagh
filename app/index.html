@@ -103,7 +103,7 @@ body.has-tray .parts{bottom:calc(var(--bar) + var(--sab) + var(--tray,56px))}
 <section class="sheet" id="trSheet" role="dialog" aria-modal="true" aria-labelledby="trHead" hidden><header><h2 id="trHead">ضبطای نفرستاده</h2><button type="button" class="go" id="trAll">همه رو بفرست</button><button type="button" class="x" id="trX">بستن</button></header><div class="list"><div class="in" id="trList"></div></div></section>
 <!-- tray end -->
 <p class="toast" id="toast" role="status" aria-live="polite"></p>
-<script src="../cam/model.js?v=20261225d"></script>
+<script src="../cam/model.js?v=20261225e"></script>
 <script>
 (() => {
 'use strict';
@@ -388,6 +388,8 @@ async function sendOne(t) {
     ['ver', 'ed', 'reel', 'text'].forEach(x => { if (m[x]) meta[x] = m[x]; });
     const style = String((store.get('tapagh.cam.style', {}) || {})[t.id] || '').trim();   // «مدلِ ادیت»: what he wrote or picked under the send button
     if (style) meta.style = style.slice(0, 160);
+    const song = (store.get('tapagh.cam.song', {}) || {})[t.id];   // «آهنگ»: the reel's own song under his voice, louder, softer or none
+    if (/^(louder|softer|none)$/.test(song || '')) meta.song = song;
     if (t.src && t.src.fit === 'wide') meta.shape = 'h';   // «افقی»: the edit stays horizontal
     if (t.cut) meta.cut = 1;
     const hold = !!m.hold || /^(duo|khal)-/.test(t.name);   // as the camera page does it: announced with one piece more than there is, real = what there is
@@ -554,7 +556,7 @@ function paintSheet(h) {
       if (s === 'idle') add('no', 'drop', 'پاکش کن');
       let md = x.querySelector('.mdl');   // the edit he wants for this one, if he wants to say it
       if (!md) { md = el('div', 'mdl'); md.hidden = true; bt.after(md); }
-      if (window.EditModel) EditModel.at(md, s === 'idle' && inbox() && !isHalf(log[t.id]) ? t.id : '');
+      if (window.EditModel) EditModel.at(md, s === 'idle' && inbox() && !isHalf(log[t.id]) ? t.id : '', t.name);
       box.append(x);
     });
   }

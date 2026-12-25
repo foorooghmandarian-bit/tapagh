@@ -462,7 +462,7 @@ button.vid{width:100%;border:0;text-align:start;-webkit-appearance:none;appearan
  }
 ]
 </script>
-<script src="../cam/model.js?v=20261225b"></script>
+<script src="../cam/model.js?v=20261225c"></script>
 <script>
 (() => {
 'use strict';
@@ -787,7 +787,7 @@ where();
    Every take gets its own copy of that page in a frame and this page presses its buttons, so the card and its text stay where they are:
    the frame is small beside the dock while it records, hidden while it waits or sends, and fills the page only for a look at the take
    or for the camera's own settings. Takes go to Drive one after another behind the page. */
-const CAM = '../cam/?v=20261225d';
+const CAM = '../cam/?v=20261225e';
 const HOLD = 'tapagh.cam.hold';   // takes the camera page must not clear out of the browser yet, because they have not reached Drive
 const INBOX_RE = /^https:\/\/script\.google\.com\/macros\/s\/[A-Za-z0-9_-]{20,}\/exec$/;
 const hasInbox = () => { const u = store.get('tapagh.inbox', ''); return typeof u === 'string' && INBOX_RE.test(u); };

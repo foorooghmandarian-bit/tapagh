@@ -77,6 +77,7 @@ body.has-tray .parts{bottom:calc(var(--bar) + var(--sab) + var(--tray,56px))}
 .take .bt button{min-height:42px;padding:0 16px;border-radius:99px;border:1px solid #3a4250;background:none;font-size:14px;font-weight:600}
 .take .bt .go{border:0;background:#ffb020;color:#171308;font-weight:800}
 .take .bt .no{border-color:#6b3338;color:#ff9a9f}
+.take .mdl{margin-top:10px}
 .take video{display:block;width:auto;max-width:100%;height:min(56vh,480px);margin:12px 0 0;border-radius:12px;background:#000}
 .tray button:focus-visible,.sheet button:focus-visible{outline:3px solid #fff;outline-offset:2px}
 @media (max-width:375px){.tray{gap:6px;padding:0 8px}.tray .say{font-size:13.5px}.tray .go{padding:0 14px;font-size:13.5px}}
@@ -102,6 +103,7 @@ body.has-tray .parts{bottom:calc(var(--bar) + var(--sab) + var(--tray,56px))}
 <section class="sheet" id="trSheet" role="dialog" aria-modal="true" aria-labelledby="trHead" hidden><header><h2 id="trHead">ضبطای نفرستاده</h2><button type="button" class="go" id="trAll">همه رو بفرست</button><button type="button" class="x" id="trX">بستن</button></header><div class="list"><div class="in" id="trList"></div></div></section>
 <!-- tray end -->
 <p class="toast" id="toast" role="status" aria-live="polite"></p>
+<script src="../cam/model.js?v=20261225a"></script>
 <script>
 (() => {
 'use strict';
@@ -384,6 +386,8 @@ async function sendOne(t) {
     const f = String(t.name || '').replace(/-\d{4}-\d{4}\.[a-z0-9]+$/i, ''), p = partOf(t), m = t.m || {k: f, f, t: '', p: p ? p.n : ''}, out = (t.src && t.src.out) || [null, null];
     const meta = {v: 1, app: 'tapagh-cam', k: m.k || f, t: m.t || '', p: m.p || '', f: m.f || f, seconds: Math.round(t.secs || 0), w: out[0], h: out[1], src: t.src || null, sentAt: new Date().toISOString()};
     ['ver', 'ed', 'reel', 'text'].forEach(x => { if (m[x]) meta[x] = m[x]; });
+    const style = String((store.get('tapagh.cam.style', {}) || {})[t.id] || '').trim();   // «مدلِ ادیت»: what he wrote or picked under the send button
+    if (style) meta.style = style.slice(0, 160);
     if (t.cut) meta.cut = 1;
     const hold = !!m.hold || /^(duo|khal)-/.test(t.name);   // as the camera page does it: announced with one piece more than there is, real = what there is
     if (hold) { meta.hold = 'done'; meta.real = {parts, size: total}; }
@@ -547,6 +551,9 @@ function paintSheet(h) {
       add('', 'look', x.querySelector('video') ? 'ببندش' : 'ببینش');
       add('', 'save', 'ذخیره کن');
       if (s === 'idle') add('no', 'drop', 'پاکش کن');
+      let md = x.querySelector('.mdl');   // the edit he wants for this one, if he wants to say it
+      if (!md) { md = el('div', 'mdl'); md.hidden = true; bt.after(md); }
+      if (window.EditModel) EditModel.at(md, s === 'idle' && inbox() && !isHalf(log[t.id]) ? t.id : '');
       box.append(x);
     });
   }

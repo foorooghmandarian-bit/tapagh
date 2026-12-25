@@ -158,10 +158,12 @@ button.vid{width:100%;border:0;text-align:start;-webkit-appearance:none;appearan
 <i class="dot" id="dDot" hidden></i><b class="t" id="dTime" hidden></b>
 <p class="say" id="dSay" role="status" aria-live="polite"></p>
 <span class="dbtns" id="dBtns"></span>
+<div class="mdl" id="dModel" hidden></div>
 </div>
 <div class="drow" id="dLeft" hidden>
 <p class="say" id="lSay"></p>
 <span class="dbtns"><button type="button" class="dbtn ok" id="lGo" data-d="resume">ادامه‌ی فرستادن</button><button type="button" class="dbtn" id="lDel" data-d="forget">پاکش کن</button></span>
+<div class="mdl" id="lModel" hidden></div>
 </div>
 <div class="drow small" id="dJobs" hidden>
 <p class="say" id="jSay" role="status" aria-live="polite"></p>
@@ -460,6 +462,7 @@ button.vid{width:100%;border:0;text-align:start;-webkit-appearance:none;appearan
  }
 ]
 </script>
+<script src="../cam/model.js?v=20261225a"></script>
 <script>
 (() => {
 'use strict';
@@ -784,7 +787,7 @@ where();
    Every take gets its own copy of that page in a frame and this page presses its buttons, so the card and its text stay where they are:
    the frame is small beside the dock while it records, hidden while it waits or sends, and fills the page only for a look at the take
    or for the camera's own settings. Takes go to Drive one after another behind the page. */
-const CAM = '../cam/?v=20261225b';
+const CAM = '../cam/?v=20261225c';
 const HOLD = 'tapagh.cam.hold';   // takes the camera page must not clear out of the browser yet, because they have not reached Drive
 const INBOX_RE = /^https:\/\/script\.google\.com\/macros\/s\/[A-Za-z0-9_-]{20,}\/exec$/;
 const hasInbox = () => { const u = store.get('tapagh.inbox', ''); return typeof u === 'string' && INBOX_RE.test(u); };
@@ -1297,6 +1300,7 @@ function closeFull() {
 function paintLive() {
   const u = live, row = $('dLive');
   if (!u || full === u) { row.hidden = true; liveKey = ''; return; }
+  if (window.EditModel) EditModel.at($('dModel'), u.phase === 'ready' && !u.kept && !u.noInbox && u.take ? u.take.id : '');   // under «بفرست»: the edit he wants for this one
   row.hidden = false;
   const key = [u.phase, u.noInbox ? 1 : 0, u.kept ? 1 : 0].join();
   if (key !== liveKey) {
@@ -1338,6 +1342,7 @@ function paintLeft() {
   const t = left.take, log = sentLog()[t.id], n = log && Array.isArray(log.got) ? log.got.length : 0;
   setText($('lSay'), 'ضبطِ قبلیِ ' + title(left.card) + (t.secs ? ' (' + clock(t.secs) + ')' : '') + (n ? ' نصفه رفته: ' + fa(n) + ' از ' + fa(log.parts) + ' تیکه رسیده.' : ' هنوز فرستاده نشده.'));
   setText($('lGo'), n ? 'ادامه‌ی فرستادن' : 'بفرستش');
+  if (window.EditModel) EditModel.at($('lModel'), n ? '' : t.id);
 }
 function paintJobs() {
   const row = $('dJobs');

@@ -183,10 +183,12 @@ body.docked .free.on .col{padding-bottom:calc(var(--dock,0px) + 26px)}
 <i class="dot" id="dDot" hidden></i><b class="t" id="dTime" hidden></b>
 <p class="say" id="dSay" role="status" aria-live="polite"></p>
 <span class="dbtns" id="dBtns"></span>
+<div class="mdl" id="dModel" hidden></div>
 </div>
 <div class="drow" id="dLeft" hidden>
 <p class="say" id="lSay"></p>
 <span class="dbtns"><button type="button" class="dbtn ok" id="lGo" data-d="resume">ادامه‌ی فرستادن</button><button type="button" class="dbtn" id="lDel" data-d="forget">پاکش کن</button></span>
+<div class="mdl" id="lModel" hidden></div>
 </div>
 <div class="drow small" id="dJobs" hidden>
 <p class="say" id="jSay" role="status" aria-live="polite"></p>
@@ -201,6 +203,7 @@ body.docked .free.on .col{padding-bottom:calc(var(--dock,0px) + 26px)}
 
 <!-- the cards, locked: they open only in his own browsers, with the same key as the podcast texts (see README) -->
 <script type="text/plain" id="locked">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</script>
+<script src="../cam/model.js?v=20261225a"></script>
 <script>
 (async () => {
 'use strict';
@@ -584,7 +587,7 @@ where();
    Every take gets its own copy of that page in a frame and this page presses its buttons, so the card and its text stay where they are:
    the frame is small beside the dock while it records, hidden while it waits or sends, and fills the page only for a look at the take
    or for the camera's own settings. Takes go to Drive one after another behind the page. */
-const CAM = '../cam/?v=20261225b';
+const CAM = '../cam/?v=20261225c';
 const HOLD = 'tapagh.cam.hold';   // takes the camera page must not clear out of the browser yet, because they have not reached Drive
 const INBOX_RE = /^https:\/\/script\.google\.com\/macros\/s\/[A-Za-z0-9_-]{20,}\/exec$/;
 const hasInbox = () => { const u = store.get('tapagh.inbox', ''); return typeof u === 'string' && INBOX_RE.test(u); };
@@ -1127,6 +1130,7 @@ function closeFull() {
 function paintLive() {
   const u = live, row = $('dLive');
   if (!u || full === u) { row.hidden = true; liveKey = ''; return; }
+  if (window.EditModel) EditModel.at($('dModel'), u.phase === 'ready' && !u.kept && !u.noInbox && u.take ? u.take.id : '');   // under «بفرست»: the edit he wants for this one
   row.hidden = false;
   const key = [u.phase, u.noInbox ? 1 : 0, u.kept ? 1 : 0].join();
   if (key !== liveKey) {
@@ -1168,6 +1172,7 @@ function paintLeft() {
   const t = left.take, log = sentLog()[t.id], n = log && Array.isArray(log.got) ? log.got.length : 0;
   setText($('lSay'), 'ضبطِ قبلیِ ' + title(left.card) + (t.secs ? ' (' + clock(t.secs) + ')' : '') + (n ? ' نصفه رفته: ' + fa(n) + ' از ' + fa(log.parts) + ' تیکه رسیده.' : ' هنوز فرستاده نشده.'));
   setText($('lGo'), n ? 'ادامه‌ی فرستادن' : 'بفرستش');
+  if (window.EditModel) EditModel.at($('lModel'), n ? '' : t.id);
 }
 function paintJobs() {
   const row = $('dJobs');

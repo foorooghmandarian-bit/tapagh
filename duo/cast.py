@@ -50,7 +50,8 @@ def check(o, names):
     out = {'people': int(o.get('people') or 0), 'topic': clean(o.get('topic'), 60), 'gist': clean(o.get('gist'), 400)}
     L = []
     for x in o.get('lines') or []:
-        w, s = clean((x or {}).get('who'), 24).strip(':'), re.sub(r'\s*\n\s*', ' ', clean((x or {}).get('say'), 1200)).strip('"«» ')
+        w, s = clean((x or {}).get('who'), 24).strip(':'), re.sub(r'\s*\n\s*', ' ', clean((x or {}).get('say'), 1200))
+        if s[:1] in '"«“' and s[-1:] in '"»”' and not re.search('[«"“].*[«"“]', s[1:-1]): s = s[1:-1].strip()   # quotation marks around a whole line are the machine's own
         if not w or not s: continue
         if L and L[-1]['who'] == w: L[-1]['say'] += ' ' + s; continue
         L.append({'who': w, 'say': s, 'how': re.sub(r'[^\x20-\x7e]', '', clean((x or {}).get('how'), 80))})
@@ -62,12 +63,14 @@ def check(o, names):
         new = dict(zip(others, names))
         for x in L: x['who'] = new.get(x['who'], x['who'])
         look = {new[w]: v for w, v in look.items()}
-    out.update(title=clean(o.get('title'), 90).strip('"«»'), role=clean(o.get('role'), 400), place=clean(o.get('place'), 200).strip('[]'), look=look, lines=L, cover1=clean(o.get('cover1'), 40), cover2=clean(o.get('cover2'), 60), caption=clean(re.sub(r'\n{3,}', '\n\n', str(o.get('caption') or '')), 1200))
+    out.update(title=clean(o.get('title'), 90).strip('"«»'), role=clean(o.get('role'), 400), place=clean(o.get('place'), 200).strip('[]'), look=look, lines=L, cover1=clean(o.get('cover1'), 40), cover2=clean(o.get('cover2'), 60), caption=re.sub(r'#\S+', lambda m: m[0].replace('\u200c', '_'), clean(re.sub(r'\n{3,}', '\n\n', str(o.get('caption') or '')), 1200)))
     return out
 def cast(D):
     seg = '\n'.join(f"{round(float(s[0] or 0), 1)} {s[-1]}" for s in (D.get('segs') or [])[:260] if s and s[-1])[:9000]
     q = SCENE + (f"There are {len(D['names'])} others; call them exactly: {', '.join(D['names'])}.\n" if D.get('names') else '') + f"\n=== what was heard\n{seg or '(nothing)'}\n=== the Persian version\n{str(D.get('fa') or '')[:7000]}\n=== written on the picture\n{str(D.get('pics') or '')[:1200]}\n==="
+    t0 = time.time()
     for k in range(3):
+        if time.time() - t0 > 80: break   # one cell over there may take three minutes and no more
         t = ask(q)
         try: o = check(json.loads(t[t.index('{'):t.rindex('}') + 1]), D.get('names'))
         except Exception: o = None
@@ -107,9 +110,9 @@ def lock(o):
     from cryptography.hazmat.primitives.asymmetric import ec
     from cryptography.hazmat.primitives.ciphers.aead import AESGCM
     from cryptography.hazmat.primitives.serialization import Encoding, PublicFormat
-    his = ec.EllipticCurvePublicKey.from_encoded_point(ec.SECP256R1(), base64.b64decode(globals().get('KEYFOR') or PUB)); e = ec.generate_private_key(ec.SECP256R1()); raw = e.public_key().public_bytes(Encoding.X962, PublicFormat.UncompressedPoint)
+    pub = globals().get('KEYFOR') or PUB; his = ec.EllipticCurvePublicKey.from_encoded_point(ec.SECP256R1(), base64.b64decode(pub)); e = ec.generate_private_key(ec.SECP256R1()); raw = e.public_key().public_bytes(Encoding.X962, PublicFormat.UncompressedPoint)
     k = hashlib.sha256(b'tapagh-duo-new-v1|' + e.exchange(ec.ECDH(), his) + raw).digest(); c = zlib.compressobj(9, zlib.DEFLATED, -15); z = c.compress(json.dumps(o, ensure_ascii=False, separators=(',', ':')).encode()) + c.flush(); iv = os.urandom(12)
-    return json.dumps({'v': 1, 'at': o['at'], 'k': base64.b64encode(raw).decode(), 'd': base64.b64encode(iv + AESGCM(k).encrypt(iv, z, b'tapagh-duo-new')).decode()})
+    return json.dumps({'v': 1, 'at': o['at'], 'p': pub, 'k': base64.b64encode(raw).decode(), 'd': base64.b64encode(iv + AESGCM(k).encrypt(iv, z, b'tapagh-duo-new')).decode()})
 def send(S):
     back = (datetime.datetime.now(datetime.timezone.utc) - datetime.timedelta(days=DAYS)).strftime('%Y-%m-%dT')
     S['cards'] = sorted([c for c in S['cards'] if c['at'] >= back and c['id'] not in S['gone']], key=lambda c: c['at'], reverse=True)[:KEEP]; S['gone'] = dict(sorted(S['gone'].items(), key=lambda x: x[1])[-200:])

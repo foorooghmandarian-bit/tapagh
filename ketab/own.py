@@ -68,4 +68,36 @@ def give(A):
             if v: got[i] = v
         if len(got) == len(A['at']): break
     return pack({'cards': got} if got else {'err': 'open'})
+# ---------- the same paragraphs in Persian («Farsi bde chera english an»): the machine translator of his own workbench, for him to read; it stays on his device
+HOW = """You are the translator in a reader's app. The reader is a Persian psychologist reading his own copy of a book; his English is weak. Translate the paragraphs below into Persian.
+- Translate every sentence, in the same order, completely and faithfully. Leave nothing out, add nothing, do not shorten, soften or explain.
+- Write the spoken Persian of an educated Tehrani, the way people really talk: می‌شه، می‌خوان، اون، رو، خونه، چیزایی که. Never bookish: no است، می‌باشد، آن‌ها، را، نمی‌توانند. Whole sentences, each with its verb; an idiom becomes the Persian idiom, not a word-for-word one.
+- Every short vowel that the reading needs gets its kasra (کتابِ من، حرفِ دیگه). Names of people in Persian letters. For a term of psychology use the usual Persian word.
+- Speech and quotations in « ». No Latin letters, except the title of a book.
+- What stands between ⟦ and ⟧ also stands between ⟦ and ⟧ in the translation, exactly once each.
+- Each paragraph begins with its number and |. Answer with the same numbers, every paragraph on one line of its own, and nothing else.
+"""
+def farsi(A):   # {'p': [paragraph, …], 'k': [[English of a tinted sentence, its Persian on the card], …]} -> {'fa': [paragraph or '', …]}
+    from concurrent.futures import ThreadPoolExecutor
+    P = A['p']; got = [''] * len(P); bag = [[]]
+    for i, p in enumerate(P):   # portions of some 450 words, all asked at once
+        if bag[-1] and sum(len(P[k].split()) for k in bag[-1]) + len(p.split()) > 450: bag.append([])
+        bag[-1].append(i)
+    def fits(p, t):
+        fa = len(re.findall(r'[\u0600-\u06ff]', t)); la = len(re.findall(r'[A-Za-z]', t))
+        return fa > la and (len(p) < 60 or .4 < len(t) / len(p) < 2.3)
+    def ask(ids, effort):
+        text = '\n'.join(f'{i}| {P[i]}' for i in ids); known = [k for k in A.get('k') or [] if k[0] in text.replace('⟦', '').replace('⟧', '')]
+        q = HOW + ('- These sentences are already translated in his app; keep to that wording as far as the paragraph allows:\n' + '\n'.join(f'  {e} = {f}' for e, f in known) + '\n' if known else '') + '\nPARAGRAPHS\n' + text
+        try: t, e = invoke_llm(q, effort)
+        except Exception as x: t, e = '', str(x)
+        for m in re.finditer(r'(?m)^\s*(\d+)\s*\|\s*(.+?)\s*$', t or ''):
+            i = int(m[1])
+            if i in ids and not got[i] and fits(P[i], m[2]): got[i] = m[2]
+    with ThreadPoolExecutor(6) as x: list(x.map(lambda ids: ask(ids, 'low'), bag))
+    for k in range(2):   # what did not come, or came crooked, once more and in small portions
+        left = [i for i in range(len(P)) if not got[i]]
+        if not left: break
+        with ThreadPoolExecutor(6) as x: list(x.map(lambda ids: ask(ids, 'medium'), [left[j:j + 3] for j in range(0, len(left), 3)]))
+    return pack({'fa': got} if any(got) else {'err': 'fa'})
 def pack(o): return 'LK1:' + base64.b64encode(zlib.compress(json.dumps(o, ensure_ascii=False, separators=(',', ':')).encode(), 9)).decode() + ':LK2'

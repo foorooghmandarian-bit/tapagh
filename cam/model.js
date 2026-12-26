@@ -9,7 +9,7 @@ const KEY = 'tapagh.cam.style', SKEY = 'tapagh.cam.song';
 /* name, what it looks like, an example of his own (a reel on Instagram, or the whole link of a film in his Drive), and whether it is built anew each time (then the edit takes longer). The same names stand in the kit's references/styles.md */
 const STYLES = [
   ['ساده', 'اتاقت تاریک می‌شه و سؤالِ ویدیو و پژوهش‌ها بزرگ پشتِ سرت نوشته می‌شن.', 'https://drive.google.com/file/d/1VRREfFRFvTiPmBigBlSrPSfgmWN8_PA7/view'],
-  ['سیروس', 'صورتت بزرگه، اتاق تاریک و گرمه و حرفات تو یه باکسِ مشکی میاد.', 'https://drive.google.com/file/d/1fkny2fAsI7sGOvx3m8rkep2Wn1MXTHg3/view'],
+  ['خیلی ساده', 'صورتت بزرگه، اتاق تاریک و گرمه و حرفات تو یه باکسِ مشکی میاد.', 'https://drive.google.com/file/d/1fkny2fAsI7sGOvx3m8rkep2Wn1MXTHg3/view'],
   ['سلطانی', 'کاغذِ خاکستری، آبی و سیاه، با تیکه‌هایی از نقاشیای قدیمی.', 'DhWLMpdyLyJ'],
   ['ری‌اکشن', 'ویدیویی که دادی از اول تا آخر رو صفحه‌ست، یا زیرِ خودته یا کلِ صفحه رو گرفته.', 'DhXvzXNAMNq'],
   ['دفترچه', 'آدمک‌ها رو کاغذِ دفترن، با یه قصه‌ی پیوسته.', 'DhBZqC6NW8x'],
@@ -35,7 +35,9 @@ function keep(key, id, v) {   // the last sixty takes, no more
   for (const x of k.slice(0, Math.max(0, k.length - 60))) delete o[x];
   try { localStorage.setItem(key, JSON.stringify(o)); } catch (e) {}
 }
-const get = id => { const v = id ? all(KEY)[id] : ''; return typeof v === 'string' ? v : ''; };
+const raw = id => { const v = id ? all(KEY)[id] : ''; return typeof v === 'string' ? v : ''; };   // what he sees in the box
+/* what goes along with the take. «خیلی ساده» is his name for the Cyrus look («sabke cyrus khoobe esme sabkesho bzrim kheili sade», 26 Dec 2026): the other name goes with it, so that nobody takes it for «ساده» with a wish */
+const get = id => raw(id).replace(/^\s*خیلی[\s\u200c]*ساده(?!\s*\()/, 'خیلی ساده (سیروس)');
 const set = (id, text) => { if (id) keep(KEY, id, String(text || '').replace(/\s+/g, ' ').slice(0, 160)); };
 const song = id => { const v = id ? all(SKEY)[id] : ''; return LOUD.some(x => x[0] === v) ? v : ''; };
 const setSong = (id, v) => { if (id) keep(SKEY, id, LOUD.some(x => x[0] === v) ? v : ''); };
@@ -94,12 +96,12 @@ function loud(el, name) {   // the row «آهنگ»
 function at(el, id, name) {
   if (!el) return;
   if (!id) { if (!el.hidden) { el.hidden = true; el.textContent = ''; el.dataset.take = ''; } return; }
-  if (el.dataset.take === id && !el.hidden) { const i = el.querySelector('input'); if (i && document.activeElement !== i && i.value !== get(id)) { i.value = get(id); paint(el); } loud(el, name); return; }
+  if (el.dataset.take === id && !el.hidden) { const i = el.querySelector('input'); if (i && document.activeElement !== i && i.value !== raw(id)) { i.value = raw(id); paint(el); } loud(el, name); return; }
   styled();
   el.classList.add('mdl'); el.dataset.take = id; el.hidden = false; el.textContent = '';
   const i = document.createElement('input');
-  i.type = 'text'; i.dir = 'auto'; i.autocomplete = 'off'; i.enterKeyHint = 'done'; i.maxLength = 160; i.value = get(id);
-  i.placeholder = /^page-/.test(String(name || '')) ? 'مدلِ ادیت؛ خالی باشه، سیروس می‌شه' : 'مدلِ ادیت، اگه خواستی (مثلاً سلطانی)';   // the takes of «پیج‌ها» are made in the look «سیروس» («fln hamaro sabke cyrus edit bzn», 26 Dec 2026) i.setAttribute('aria-label', 'مدلِ ادیت، اگه خواستی');
+  i.type = 'text'; i.dir = 'auto'; i.autocomplete = 'off'; i.enterKeyHint = 'done'; i.maxLength = 160; i.value = raw(id);
+  i.placeholder = /^page-/.test(String(name || '')) ? 'مدلِ ادیت؛ خالی باشه، «خیلی ساده» می‌شه' : 'مدلِ ادیت، اگه خواستی (مثلاً سلطانی)';   // the takes of «پیج‌ها» are made in the Cyrus look («fln hamaro sabke cyrus edit bzn», 26 Dec 2026) i.setAttribute('aria-label', 'مدلِ ادیت، اگه خواستی');
   const c = document.createElement('div'); c.className = 'mch'; c.setAttribute('role', 'group'); c.setAttribute('aria-label', 'مدل‌های ادیت');
   NAMES.forEach(n => { const b = document.createElement('button'); b.type = 'button'; b.textContent = n; c.append(b); });
   i.addEventListener('input', () => { set(id, i.value); paint(el); });

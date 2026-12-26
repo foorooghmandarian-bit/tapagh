@@ -412,7 +412,7 @@ async function run(code) {   // a few lines in a room of their own over there; t
 let prog = '';
 async function over(what, a) {   // one of the two jobs of own.py: give (the passages) or farsi (their translation)
   if (!prog) {
-    try { const r = await fetch('own.py?v=0e1c5353'); if (!r.ok) throw Error(r.status); prog = await r.text(); } catch (e) { throw oops('net', e && e.message); }
+    try { const r = await fetch('own.py?v=5faa3bbf'); if (!r.ok) throw Error(r.status); prog = await r.text(); } catch (e) { throw oops('net', e && e.message); }
     if (!/^def give\(A\)/m.test(prog)) { prog = ''; throw oops('page'); }
   }
   const o = await run(prog + '\nOUT = ' + what + "(json.loads(base64.b64decode('" + b64(JSON.stringify(a)) + "').decode()))");

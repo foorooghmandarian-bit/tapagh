@@ -89,7 +89,7 @@ def farsi(A):   # {'p': [paragraph, …], 'k': [[English of a tinted sentence, i
         return fa > la and (len(p) < 60 or .4 < len(t) / len(p) < 2.3)
     def ask(ids, effort):
         text = '\n'.join(f'{i}| {P[i]}' for i in ids); known = [k for k in A.get('k') or [] if k[0] in text.replace('⟦', '').replace('⟧', '')]
-        q = HOW + ('- These sentences are already translated in his app. Use that wording where they stand, and change only what the grammar of the paragraph needs (the person of a verb, a full stop in the middle of a sentence):\n' + '\n'.join(f'  {e} = {f}' for e, f in known) + '\n' if known else '') + '\nPARAGRAPHS\n' + text
+        q = HOW + ('- These sentences are already translated in his app. Use their words where they stand, but the paragraph has to read as one correct text: give the verb the person and tense of the sentence around it (after «بغلش کنن و گوش بدن و» it is «برش دارن», not «برش دار») and drop a full stop that would stand in the middle of a sentence:\n' + '\n'.join(f'  {e} = {f}' for e, f in known) + '\n' if known else '') + '\nPARAGRAPHS\n' + text
         try: t, e = invoke_llm(q, effort)
         except Exception as x: t, e = '', str(x)
         for m in re.finditer(r'(?m)^\s*(\d+)\s*\|\s*(.+?)\s*$', t or ''):

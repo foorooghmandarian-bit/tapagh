@@ -279,6 +279,11 @@ function normalize(o) {
   if (o.ed === 1) out.ed = 1;   // «دونفره»: he changed this text himself
   if (o.hold === 1) out.hold = 1;   // «دونفره», «آواز», «شعر», «لینک», «خلاقیت»: this take waits in Drive until he says «done»
   if (/^https:\/\/[^\s"'<>]+$/.test(str(o.reel, 300))) out.reel = str(o.reel, 300);   // «ویدیو»: the reel this take belongs to; it comes into the edit too
+  if (/^[a-z0-9]{2,20}$/.test(str(o.pg, 20))) {   // «پیج‌ها»: for which of his pages this take is; its name, its Instagram handle once he has launched it, the caption and the cover go along
+    out.pg = o.pg;
+    out.pn = str(o.pn, 60); out.cap = str(o.cap, 1200); out.cover = str(o.cover, 120);
+    if (/^[A-Za-z0-9._]{1,30}$/.test(str(o.at, 30))) out.at = o.at;
+  }
   return out;
 }
 function fromB64(b64) {
@@ -601,8 +606,9 @@ function about(s) {
   if (s.ed) m.ed = 1;
   if (s.reel) m.reel = s.reel;
   if (s.hold) m.hold = 1;
+  if (s.pg) ['pg', 'pn', 'at', 'cap', 'cover'].forEach(x => { if (s[x]) m[x] = String(s[x]).slice(0, 1200); });   // «پیج‌ها»: for which page this take is, that page's handle once it is there, and the text's caption and cover
   // the words he changed himself, and the words and chords he typed in for a song, stand nowhere else: they go along with the take
-  if (s.ed || s.reel || /^avaz-/.test(s.f || '')) m.text = s.b.map(r => r.x).filter(Boolean).join('\n\n').slice(0, 2400);
+  if (s.ed || s.reel || s.pg || /^avaz-/.test(s.f || '')) m.text = s.b.map(r => r.x).filter(Boolean).join('\n\n').slice(0, 2400);
   return m;
 }
 async function startRec() {
@@ -771,7 +777,7 @@ async function sendTake() {
   const meta = {v: 1, app: 'tapagh-cam', k: (script && script.k) || '', t: (script && script.t) || '', p: (script && script.p) || '', f: (script && script.f) || '',
     seconds: Math.round(t.secs || 0), w: canCanvas ? (t.src && t.src.out || [OUT_W])[0] : null, h: canCanvas ? (t.src && t.src.out || [0, OUT_H])[1] : null, src: t.src || null, sentAt: new Date().toISOString()};
   const m = about(script) || {};
-  ['ver', 'ed', 'reel', 'text'].forEach(x => { if (m[x]) meta[x] = m[x]; });
+  ['ver', 'ed', 'reel', 'text', 'pg', 'pn', 'at', 'cap', 'cover'].forEach(x => { if (m[x]) meta[x] = m[x]; });
   const style = String((ls.get('tapagh.cam.style', {}) || {})[t.id] || '').trim();   // «مدلِ ادیت»: what he wrote or picked under the send button
   if (style) meta.style = style.slice(0, 160);
   const song = (ls.get('tapagh.cam.song', {}) || {})[t.id];   // «آهنگ»: the reel's own song under his voice, louder, softer or none

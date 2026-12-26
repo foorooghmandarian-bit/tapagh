@@ -2,9 +2,10 @@
    «Ketab male khodme mikhad jahaye mohemesho bkhonam khob», «Eyne ketabo hmontoo benevis»: it shows the card's passage word for word, read out of HIS OWN file of that book, without asking him for anything: own.py opens the
    file out of his Drive in his own workbench at Composio (the sign-in of the part «لینک», the same door as in duo/give.js) and gives back the paragraphs. Where this device has no sign-in, or the book is not found, he can pick the
    file himself; then it is read here in the browser. Once he has used it, the passages of the cards that follow come by themselves.
+   «Farsi bde chera english an»: it stands there in Persian, sentence by sentence (own.py's farsi(): the machine translator of his workbench, asked when he opens a card and for the one card after it); the English is behind a button.
    No text of the books is on the site: AT says where a passage begins and ends (a few words that stand only once in the book), IN which of its sentences are the tinted ones on the card (number of words and a checksum).
    Both are made by kt/own/make.py out of the card's EXACT sentences; a new set of cards needs its lines here, and a card without them simply has no «عینِ کتاب».
-   What was read stays on this device (IndexedDB tapagh-own, one entry per card). «به فارسی» under a piece opens Google Translate with that piece. */
+   What was read and translated stays on this device (IndexedDB tapagh-own, one entry per card). Where no translation comes, the English stands there and «به فارسی» under a piece opens Google Translate with that piece. */
 (() => {
 'use strict';
 const AT = {
@@ -103,99 +104,99 @@ minutes21: [['one promising way of', 'the couples in this']],
 feet: [['i asked you to guess'], ['most individuals start their'], ['we tend to turn toward', 'recently i was with']]
 };
 const IN = {
-masks2: [[13, '1022zz2'], [2, 'bq5vtg'], [5, '1m09vn'], [4, '1t1fce'], [5, 'ye2xud'], [11, '1dagmsr'], [5, 'qnonc7']],
-midnight2: [[11, 'hs5cr5'], [11, '1b9urw'], [14, '1po4i1k'], [12, 'qeuhkg'], [14, 'apmuit']],
-fault22: [[11, '2mjx3c'], [1, 'ppm55w'], [9, '1xsjuu2'], [5, '1a6s45m'], [8, '13lq0j'], [5, '4cf1p3'], [6, '14op0pw'], [6, '16bs88a'], [12, '6sku2e']],
-priority22: [[7, '13uujxe'], [4, '16ig9w5'], [13, 'jod687'], [5, '1ujyltl'], [7, '1lcoro9'], [3, 'r1jllg'], [5, 'c9q9kw']],
-attention22: [[11, '10sq6i5'], [9, 'mwlhji'], [8, '1a08ema'], [10, 'dnjx6s'], [12, 'hi8w5p'], [11, '1gkcc8k'], [5, '15mrw16']],
-behind22: [[3, '9ieh4d'], [9, 'gmmskl'], [7, '1j3wqhr'], [17, 't6db0t'], [4, '1nrduoy'], [3, '1fw14pu'], [6, 'frvzpp'], [4, '12qux8k']],
-boredom222: [[9, 'ok0z1h'], [13, 't7pgzl'], [10, '1j39fk5'], [11, '1t8vk31'], [7, '1bpu9ji'], [11, '10p28l5']],
-ghosted22: [[6, 'm8vi3t'], [4, 'wgorij'], [11, 'gvwsdw'], [8, '17yjexd'], [11, '1t97vay'], [8, 'iugjd2'], [11, '1m2qp0v'], [9, 'scrw1h'], [11, '11s4hd2']],
-limits22: [[9, '1ab714a'], [14, '122dfb4'], [9, '16re8g3'], [12, '1tef128'], [11, '1xzbbpl'], [10, '1ab4zmu']],
-amends22: [[12, '13gk9ih'], [7, '19l35n7'], [11, 'vuy0el'], [12, 'q2zatu'], [14, '7df4wm'], [11, '1m25jj7']],
-enough222: [[12, '1p4q9qq'], [9, '1lbqt72'], [11, '5uhlsi'], [10, 'mnbrqs'], [13, 'ehu7k2'], [12, '1ws8r3'], [12, 'n0meya']],
-helper22: [[8, 'fmoxqd'], [6, '1k68c6l'], [5, 'lsmbyy'], [13, '10b98d1'], [9, '1k531y2'], [11, 'i3snnt'], [12, 'edj8rg'], [8, '1xuedxy'], [12, 'filcvy'], [7, 'nz7d7h'], [10, '1tuh1zt']],
-beneath22: [[11, 'qzr5l0'], [15, 'wqm52b'], [6, '1osau61'], [8, '3yw7do'], [9, 'hfpcgq'], [8, 'bodbz3']],
-corner22: [[9, '6gwpau'], [13, '809mm0'], [8, 'om1uej'], [5, '1qht5ol'], [5, 'r9xjic'], [9, 'jwgotb'], [7, '1s14quw']],
-repair322: [[7, '1kyjfyh'], [9, 'ewmefb'], [5, 'gtcjgo'], [12, '1cl6ryk'], [12, '1lfckev'], [10, '1nh75tv']],
-disclose22: [[7, 'f7bsin'], [11, 'qcmk2w'], [7, 'u50sr0'], [10, '1e4pb2s'], [8, '4pebyn'], [11, 'yq78ia'], [13, 'pd9kxm']],
-alone22: [[11, 'tfk76t'], [12, 'ugedl3'], [11, 'sd553t'], [13, '12c1lco'], [8, '1m5y23v'], [12, '1u2aqu']],
-ifonly22: [[6, '1pr2a6z'], [13, '5ch11j'], [14, '10gmf1r'], [9, '1nhz9oj'], [11, 'xa1lnv'], [6, '1kl14h5']],
-agenda22: [[10, '1977trs'], [11, 'g6c6mm'], [8, 'a6zdvj'], [6, '1lv3jfd'], [15, 'wllxs6'], [5, '1urycg1'], [9, '1bjkt09']],
-silver22: [[13, '15zeybn'], [7, 'wq8y6r'], [13, 'wvggwo'], [11, 'dag6q2'], [6, '140if26']],
-familiar22: [[13, '19xfvsk'], [8, '1tmg5u9'], [10, '1wdguw6'], [5, 'bdz6t6'], [6, 'rfvtyx'], [6, '1tc9msg'], [5, 'vrrlr9'], [9, '1kig0r2'], [6, '1lyzfak'], [13, '5z1uso'], [14, '1be4o44']],
-joy22: [[5, '11rx7vu'], [12, '1xkyg0d'], [8, 'dzf5tl'], [6, 'r01yl9'], [5, '1nizggg'], [10, 'kgelbg'], [8, 'o1i6x6']],
-imprint22: [[7, '1td9lp5'], [12, '1a15xz1'], [9, '1ahym6'], [6, 's0rkem'], [13, 'ue4tik'], [6, '1nk85vn'], [11, 'p7vuqp']],
-overlap22: [[14, 'so9syl'], [11, '1m2qp0v'], [9, '55vrmr'], [11, 'u9gyss'], [7, '19m4vxu'], [10, 'inyxhy'], [10, 'nj0ovm']],
-resolved22: [[12, 'ex1zzv'], [11, 'xatlje'], [5, 'la8ihy'], [4, 'e81hqc'], [8, '5468ru'], [7, 'n5e1la'], [13, 'gwy4cr']],
-distance22: [[5, '1ilpt7p'], [4, '8e5jwy'], [13, '154am98'], [5, '3pxjqd'], [11, '1bdgclu'], [9, '1y0szqa'], [8, 'ntda2x'], [7, 'nqiur']],
-rescue22: [[7, '1jwh7og'], [11, '1ot7mem'], [7, '1en6dd8'], [12, 'qhpfeg'], [15, '55w41h'], [10, 'dz68gs'], [6, 'jwpkx4'], [7, 'n4o7yn']],
-retired22: [[8, '1yjxlrg'], [14, '10mc5m9'], [11, '1jh2ren'], [5, '5oupir'], [12, '1stsouz'], [5, 'uf69sp'], [4, 'vc3dyg']],
-horseplay22: [[9, 'n0xj0r'], [6, 'zglpga'], [10, '244a2m'], [13, 'g6wezs'], [6, 'gsn4f5'], [12, '1n5mkns']],
-drift22: [[14, '1p1f3cf'], [7, 'lqk1dg'], [7, '146ktho'], [8, '197a8pb'], [5, '1o08tiu'], [10, '24zhag'], [13, '1wp5gta'], [9, '1p6onds'], [14, '1g4m5r5'], [12, '1p2juxu']],
-retry22: [[10, 'dhw5k0'], [10, '1aj72zw'], [5, '3pq2xe'], [10, '1xq6fax'], [7, '1okrt0t'], [14, '1e313wm'], [10, '1veiphk'], [11, '10ui5z5'], [9, '1qqc0a4']],
-footsteps22: [[7, '5cbtkm'], [5, 'lnialy'], [4, '1kix05u'], [7, '16csmgg'], [6, 'qrwnpn'], [8, '1xtyigo'], [10, '15flad9'], [11, 'i3snnt'], [14, '1q3eck7'], [8, 's3c60m']],
-insurance22: [[7, '3blzia'], [6, '435s08'], [8, 'basu64'], [8, 't8pwk5'], [15, '12o0jpq'], [9, '1igs664'], [14, '9erbbk']],
-unseen22: [[8, 'ovi7qc'], [8, '1syy237'], [3, '12pg4be'], [8, 'xx1ya6'], [9, 'lm9fkw'], [12, 'gmzagq'], [7, '9g2z99']],
-blank22: [[7, '1f8t53z'], [7, '1vgxzeb'], [7, '16gfdsy'], [12, '2jmcfx'], [10, '1g45nfv'], [7, 'qt2rn1'], [11, '15n3kzx']],
-agreement22: [[2, '1x31882'], [7, '1ffnuox'], [4, 'ez536q'], [5, 'fk5l7o'], [9, '1c97t6g'], [8, '1h0w055']],
-solitude22: [[14, '13qcxy9'], [10, 'vkfara'], [8, 'qmfi2d'], [8, '146no1k'], [11, 'p784f'], [9, 'z2h7cb'], [14, '1jlx6mg']],
-map22: [[11, '8ntiqs'], [9, '16nbeor'], [13, '123omiz'], [9, '1mnl38f'], [14, 'cq0g0x'], [10, '1cair8d']],
-crying22: [[7, 'qpka00'], [9, '1ky3d0e'], [7, 'v0yan2'], [4, '15ednfa'], [11, '1dacvxh'], [11, '182jqdc'], [11, '1lfvnyx'], [9, 'rlrzn6'], [5, '151wvkj'], [6, '1m4u64f']],
-undone22: [[9, '1ipplsk'], [8, 'vzpbhw'], [4, 'yzsmlr'], [13, '1lsk5c7'], [4, 'lgzgn'], [3, 'u0cfy3'], [6, 'nbcuuu'], [15, '1blx4li'], [7, '1uxhqbi']],
-grades22: [[10, '106lm7s'], [9, 'c17axg'], [14, '1qrgxvd'], [13, 'ehu7k2'], [6, 'arn9k0'], [7, '1l0a1fg'], [5, 'eabtpj']],
-silence222: [[6, 'lhmlpf'], [12, 'lj1bw3'], [15, '1tl8bay'], [8, 'c1z9uk'], [7, '10i8u88'], [11, 'gt095g'], [5, 'q3k5lc']],
-cynic22: [[6, '1h1r2io'], [11, 'rp28ih'], [10, 'oaj0d1'], [14, 'rfbrlz'], [10, '95ulzc']],
-letthem22: [[8, 'mx0eas'], [9, 'ku1ylr'], [5, '16wmiw0'], [7, '17449f7'], [6, '1wim2bo'], [6, '16jdsre'], [11, '1c8srt4'], [9, 'yelrxv']],
-mirror22: [[6, 'sojqjt'], [6, '1crk5bl'], [12, '11fwo6l'], [7, 'qge6gl'], [5, 'yhziei'], [12, '1otie58'], [9, '14dstgc'], [10, 'yeqjwf']],
-firsts22: [[7, 'y3nffc'], [11, '1xdoxjt'], [13, 'l8b9ug'], [5, 'qndg1r'], [11, 'iw7nh4'], [7, '1lucuxu']],
-saturday22: [[13, 'dn1eiu'], [14, '1c3lw2r'], [7, 'chx2z4'], [9, 'c42exb'], [8, '5urix'], [5, '42lo18'], [7, 's6w1yv']],
-guard22: [[8, '1a1nszq'], [14, '1x2so28'], [14, '1adz9ty'], [7, '1s1fpog'], [12, '15kii92'], [7, '2sdnqr'], [5, '1965s8k']],
-doorway22: [[9, '10o2gap'], [5, 'ml9hmh'], [13, 'uw21ui'], [6, '1mwy82j'], [12, 'wi2jhe'], [6, '1nzpib3'], [3, '18fikaj']],
-advice222: [[7, '1ru63zu'], [9, 'p2y9w9'], [10, 'a2jvdg'], [12, '1fxqf6q'], [11, '1aou986'], [5, '9eky2l']],
-handoff22: [[8, 'd1yy8f'], [9, 'hmpefm'], [14, 'ypz051'], [9, 'ulkeic'], [10, 'rvthsz'], [12, 'kgt7ge'], [13, 'li1a0c']],
-sabotage22: [[7, '1mhendb'], [5, '4nu144'], [15, '1htul6c'], [8, 'cu784o'], [6, '113u5ng'], [11, '1eya3n7'], [6, '18hfewe'], [6, '6fd2xw']],
-suspicion22: [[8, 'bvykeg'], [9, 'q3fa8j'], [8, '1fbyul1'], [6, 'f6r3xi'], [4, '16xyiwm'], [12, 'nfgouu'], [6, 'c7qqxr'], [12, '1r42gi1']],
-silence322: [[8, '1meotzv'], [9, 'zxsuh5'], [8, 'mmdh2j'], [14, 'y5m6bs'], [11, 'o9dei3'], [12, '1vzl4d3']],
-gratitude22: [[8, '1oykamc'], [12, 'r751zk'], [9, '1ka7pay'], [5, '10ezdv'], [6, '149oqiq'], [8, '1f5ob49']],
-apart22: [[3, '14zfo0o'], [8, '1ck4twk'], [6, 'z3jxge'], [6, 'c1r8w9'], [13, 'y121mr'], [9, 'j8qcw8']],
-bundling22: [[7, 'tfppvn'], [11, '1988kti'], [10, 'ryyxdb'], [6, 'rb5chm'], [8, 'iz2b5q'], [8, '1wjpver'], [4, '1p78cxm']],
-movie22: [[9, '1m1ertq'], [12, 'ane5l4'], [10, 'nvh2t7'], [12, '6ftvnu'], [14, '818gs5'], [4, '197gbmv'], [10, '5dwal0']],
-recall22: [[8, 'bw819j'], [8, '1m4pcg8'], [9, '1j8ih6'], [11, 'blrr6j'], [4, 'pzaydk'], [8, '1cbga62']],
-detour22: [[6, 'cu07bm'], [6, 'kl1yxz'], [5, '1puj6r1'], [16, 'au3pvh'], [5, '16ckj2s'], [10, '4ifo1x']],
-canceled22: [[10, '1b6hd50'], [6, '1t1og2d'], [6, 'f8gio3'], [8, 'p7ayk0'], [11, '1iec2oi'], [13, '1lz80np'], [13, '1pks5wb']],
-shark22: [[7, '92gq1m'], [10, '18k4a25'], [10, '11u4am6'], [8, '1oze51'], [9, '13ybblh'], [4, '6lwkt4']],
-pushback222: [[11, '17uuezv'], [10, '6r9e1y'], [8, '13u0v1s'], [9, '1mcmqsl'], [13, 'jmktpr'], [14, '12lwlo2']],
-positive22: [[13, '1jq9rby'], [3, 'xl8tmj'], [14, '1sacmj9'], [14, 'n77i0u'], [13, 'wtl1kb'], [5, '1n68j8c']],
-lying22: [[14, 'acr6rb'], [14, 'b1wb1u'], [6, 'v2iayk'], [6, '1o6ankw'], [9, '138hxu8'], [7, '160b9bx'], [9, 'td95gn'], [5, 'wfu1ms'], [5, 'zrpbao'], [4, 'rbsrr9']],
-adviser22: [[8, '185fgb0'], [15, 'cr1fid'], [6, 'a1y44y'], [6, 't2couj'], [6, '1bq3t6y'], [7, '1bufd26'], [10, '1wbm1kx'], [15, '1fvy3dv'], [6, '164hjow']],
-control322: [[11, '1fsl39z'], [7, '8ogqnl'], [8, 'llrxan'], [8, '58dj64'], [10, '1d9b49f'], [7, '3kk5t6'], [10, '1t37ri5']],
-nostalgia22: [[11, '1s7366p'], [9, '4ssnth'], [9, 'obxg20'], [13, 'aj26ws'], [13, '1nxsora'], [10, 'yx9fs6'], [9, '16fjq2e']],
-secret22: [[16, 'jg774f'], [12, '3ggw4u'], [9, '7c0mdl'], [11, '1j88tfp'], [7, 'zh2ht4'], [9, 'oqzzvs'], [12, '1wmeddf'], [7, '153z92a']],
-sorry22: [[9, 'dz1r3j'], [13, 'a1hk2e'], [14, '1ul0jeu'], [4, '125sjbw'], [5, '1uzybzu'], [11, 'uykcev'], [9, 'qa09lq']],
-gossip22: [[13, 'p60o6z'], [12, '1s0jfnm'], [7, '1scvron'], [5, '1in5tw1'], [7, 'xv183t'], [6, 'yf9hu6'], [7, 'xtxsh8']],
-signpost22: [[8, 'vifb9'], [8, '187218t'], [13, 'gyt8lz'], [15, 'lof13q'], [14, '1a8qao'], [12, '1ax1cic'], [10, '1iozra5']],
-complain22: [[12, '1p9krv6'], [5, 'l4c7tf'], [10, '1te6139'], [8, '23gihp'], [10, 'lafhfy'], [6, '1wfusm3'], [8, 'gi0kpx'], [12, 'aph9gv']],
-habituate22: [[7, '1bq71i4'], [10, '17hr5u5'], [9, '75lk9'], [12, 'hrty3w'], [14, '1gsm57p'], [14, '1l6h0cl'], [7, '6mijk0'], [10, 'cyuwwr']],
-memory22: [[14, '1ysnggj'], [11, '1p8jxuu'], [11, 'wqru7y'], [14, 'qmn5d3'], [5, '12c3uq5'], [9, '1r6emew'], [11, 'yghtbg']],
-setback22: [[5, 'hjkly4'], [9, 'jmmp5f'], [9, '188no3w'], [3, 'ch0l9a'], [5, '19oocmh'], [9, '1ax6yz4'], [4, '1p1n9c'], [11, 's02m96'], [14, 'sknqcc'], [8, '11s4do7']],
-replaced22: [[10, '1i6ybug'], [14, '1xep1xx'], [10, 'j487ar'], [7, 'jjrdia'], [6, 'mnebco'], [14, 'nvuvr4'], [17, '1z0ic59'], [6, 'f89v4b']],
-splinter22: [[12, 'ytck3v'], [7, '1ih7mpb'], [9, 'ln2vu3'], [13, '2nb46o'], [9, 't7qmq0'], [9, 've379a'], [10, 'ks4jtc']],
-streak22: [[7, 'ehu7ow'], [7, '1vppnpy'], [8, '8qof36'], [12, 'ziz917'], [6, 'nmpu3z'], [7, 'tyn3lr']],
-separate22: [[10, 'xj4bfc'], [11, 'mp07sp'], [5, '135s818'], [7, '4d5vvl'], [12, '1mrc6j6'], [9, '1c8bqbt'], [6, 'v09xtu']],
-reminder22: [[6, '15eofek'], [5, '13jbd1i'], [5, '17ixua9'], [7, 'n21ugm'], [11, 'f72tt6'], [13, '1as9zfz']],
-wardrobe: [[7, 'g41emk'], [11, 'po7c0w'], [11, '1ks33mf'], [4, '1t6q3ox'], [5, '1kqgj5p'], [11, '3pv0b3']],
-hug: [[6, 'aljpt1'], [5, 'b24cwe'], [12, '1f9w89y'], [12, '5th0k'], [11, 'o02afk'], [6, '1l2ls3y'], [3, '6dvgy1'], [7, '1kblkgg'], [13, '1ayxgkn']],
-sorryyou: [[9, '15m5sah'], [5, '1cb14st'], [12, 'abhv3s'], [10, '1inssxn'], [8, 'lv7xmf'], [8, '1kn9de8'], [10, '1mqey9i']],
-stranger: [[9, '13t3rod'], [9, '1tf37sy'], [3, '14zfo0o'], [8, '1obrkma'], [11, '8z8s51'], [6, '1yp4xeo'], [6, '1jn1e7k']],
-changehim: [[14, '1au13tx'], [8, '141sigs'], [5, 'z8eqn0'], [6, 'ymen65'], [10, 'tqin17'], [7, '1m87mrl'], [3, '19qkoep']],
-child8: [[6, '1rsuhvt'], [4, 'xj7s46'], [7, '1h9owdd'], [8, 'vqe2on'], [8, '1715ysv'], [8, '8ebfnj'], [11, '10tyqss']],
-narcex: [[7, '1ppvvqu'], [10, 'xrd288'], [8, 'eqapvo'], [8, 'zx6e6q'], [9, '14jvr7z'], [8, '14qu5a0'], [8, 'jat42h']],
-yesbut: [[14, 'pkm3hw'], [13, '1tdz531'], [7, 'pw552g'], [8, '1whzlgu'], [5, '1nadqaa'], [4, 'ejs95x']],
-imago: [[7, '1fx4p6h'], [12, '1677kw4'], [7, '15youoh'], [14, 'ub266r'], [11, 'gqptfv'], [12, 'kixdhy']],
-chase: [[13, '1n81h2w'], [9, '39viuo'], [12, '1dxihav'], [13, 'hhj8ym'], [8, '1sw1iuq'], [5, '150fu5r'], [5, '1ppttc3']],
-minutes21: [[11, 'yilcm3'], [13, 'ni1400'], [9, 'khyiry'], [5, 'wtufdv'], [7, 'hp790e'], [7, '6itv1t']],
-feet: [[5, '1bbbur3'], [7, '37zgxs'], [10, '1kpbsuu'], [11, '1ffsdrt'], [8, '1hjndz1'], [7, 'l76un'], [9, '1q53rbj']]
+masks2: [[13, '1022zz2', 0], [2, 'bq5vtg', 1], [5, '1m09vn'], [4, '1t1fce'], [5, 'ye2xud', 3], [11, '1dagmsr', 4], [5, 'qnonc7', 5]],
+midnight2: [[11, 'hs5cr5', 0], [11, '1b9urw', 1], [14, '1po4i1k', 2], [12, 'qeuhkg', 3], [14, 'apmuit', 4]],
+fault22: [[11, '2mjx3c'], [1, 'ppm55w'], [9, '1xsjuu2', 1], [5, '1a6s45m', 2], [8, '13lq0j', 3], [5, '4cf1p3', 4], [6, '14op0pw', 5], [6, '16bs88a', 6], [12, '6sku2e', 7]],
+priority22: [[7, '13uujxe', 0], [4, '16ig9w5', 1], [13, 'jod687', 2], [5, '1ujyltl', 3], [7, '1lcoro9', 4], [3, 'r1jllg', 6], [5, 'c9q9kw', 7]],
+attention22: [[11, '10sq6i5', 0], [9, 'mwlhji', 1], [8, '1a08ema', 2], [10, 'dnjx6s', 3], [12, 'hi8w5p', 4], [11, '1gkcc8k', 5], [5, '15mrw16', 6]],
+behind22: [[3, '9ieh4d', 0], [9, 'gmmskl', 1], [7, '1j3wqhr', 2], [17, 't6db0t', 3], [4, '1nrduoy', 4], [3, '1fw14pu', 5], [6, 'frvzpp', 6], [4, '12qux8k', 7]],
+boredom222: [[9, 'ok0z1h', 0], [13, 't7pgzl', 1], [10, '1j39fk5', 2], [11, '1t8vk31', 3], [7, '1bpu9ji', 4], [11, '10p28l5', 5]],
+ghosted22: [[6, 'm8vi3t', 0], [4, 'wgorij', 1], [11, 'gvwsdw', 2], [8, '17yjexd', 4], [11, '1t97vay', 5], [8, 'iugjd2', 6], [11, '1m2qp0v', 7], [9, 'scrw1h', 8], [11, '11s4hd2', 9]],
+limits22: [[9, '1ab714a', 0], [14, '122dfb4', 1], [9, '16re8g3', 2], [12, '1tef128', 3], [11, '1xzbbpl', 4], [10, '1ab4zmu', 5]],
+amends22: [[12, '13gk9ih', 0], [7, '19l35n7', 1], [11, 'vuy0el', 2], [12, 'q2zatu', 3], [14, '7df4wm', 4], [11, '1m25jj7', 6]],
+enough222: [[12, '1p4q9qq', 0], [9, '1lbqt72', 1], [11, '5uhlsi', 2], [10, 'mnbrqs', 3], [13, 'ehu7k2', 4], [12, '1ws8r3', 5], [12, 'n0meya', 7]],
+helper22: [[8, 'fmoxqd', 0], [6, '1k68c6l', 1], [5, 'lsmbyy', 2], [13, '10b98d1', 3], [9, '1k531y2', 4], [11, 'i3snnt', 5], [12, 'edj8rg', 6], [8, '1xuedxy', 7], [12, 'filcvy', 8], [7, 'nz7d7h', 9], [10, '1tuh1zt', 10]],
+beneath22: [[11, 'qzr5l0', 0], [15, 'wqm52b', 1], [6, '1osau61', 3], [8, '3yw7do', 4], [9, 'hfpcgq', 5], [8, 'bodbz3', 6]],
+corner22: [[9, '6gwpau', 0], [13, '809mm0', 1], [8, 'om1uej', 2], [5, '1qht5ol', 3], [5, 'r9xjic', 4], [9, 'jwgotb', 5], [7, '1s14quw', 6]],
+repair322: [[7, '1kyjfyh', 0], [9, 'ewmefb', 1], [5, 'gtcjgo', 2], [12, '1cl6ryk', 3], [12, '1lfckev', 4], [10, '1nh75tv', 5]],
+disclose22: [[7, 'f7bsin', 0], [11, 'qcmk2w', 1], [7, 'u50sr0', 2], [10, '1e4pb2s', 4], [8, '4pebyn', 5], [11, 'yq78ia', 6], [13, 'pd9kxm', 7]],
+alone22: [[11, 'tfk76t', 0], [12, 'ugedl3', 1], [11, 'sd553t', 2], [13, '12c1lco', 3], [8, '1m5y23v', 4], [12, '1u2aqu', 5]],
+ifonly22: [[6, '1pr2a6z', 0], [13, '5ch11j', 1], [14, '10gmf1r', 2], [9, '1nhz9oj', 3], [11, 'xa1lnv', 4], [6, '1kl14h5', 5]],
+agenda22: [[10, '1977trs', 0], [11, 'g6c6mm', 1], [8, 'a6zdvj', 2], [6, '1lv3jfd', 3], [15, 'wllxs6', 4], [5, '1urycg1', 5], [9, '1bjkt09', 6]],
+silver22: [[13, '15zeybn', 0], [7, 'wq8y6r', 1], [13, 'wvggwo', 2], [11, 'dag6q2', 3], [6, '140if26', 4]],
+familiar22: [[13, '19xfvsk', 0], [8, '1tmg5u9', 1], [10, '1wdguw6', 2], [5, 'bdz6t6', 3], [6, 'rfvtyx', 4], [6, '1tc9msg'], [5, 'vrrlr9'], [9, '1kig0r2', 6], [6, '1lyzfak', 7], [13, '5z1uso', 8], [14, '1be4o44', 9]],
+joy22: [[5, '11rx7vu', 0], [12, '1xkyg0d', 1], [8, 'dzf5tl', 2], [6, 'r01yl9', 3], [5, '1nizggg', 4], [10, 'kgelbg', 5], [8, 'o1i6x6', 7]],
+imprint22: [[7, '1td9lp5', 0], [12, '1a15xz1', 1], [9, '1ahym6', 2], [6, 's0rkem', 3], [13, 'ue4tik', 5], [6, '1nk85vn', 6], [11, 'p7vuqp', 7]],
+overlap22: [[14, 'so9syl', 0], [11, '1m2qp0v', 1], [9, '55vrmr', 2], [11, 'u9gyss', 3], [7, '19m4vxu', 4], [10, 'inyxhy', 5], [10, 'nj0ovm', 6]],
+resolved22: [[12, 'ex1zzv', 0], [11, 'xatlje', 1], [5, 'la8ihy', 2], [4, 'e81hqc', 3], [8, '5468ru', 4], [7, 'n5e1la', 5], [13, 'gwy4cr', 6]],
+distance22: [[5, '1ilpt7p'], [4, '8e5jwy'], [13, '154am98', 1], [5, '3pxjqd', 2], [11, '1bdgclu', 4], [9, '1y0szqa', 5], [8, 'ntda2x', 6], [7, 'nqiur', 7]],
+rescue22: [[7, '1jwh7og', 0], [11, '1ot7mem', 1], [7, '1en6dd8', 2], [12, 'qhpfeg', 3], [15, '55w41h', 4], [10, 'dz68gs', 5], [6, 'jwpkx4', 6], [7, 'n4o7yn', 7]],
+retired22: [[8, '1yjxlrg', 0], [14, '10mc5m9', 1], [11, '1jh2ren', 2], [5, '5oupir', 3], [12, '1stsouz', 4], [5, 'uf69sp', 6], [4, 'vc3dyg', 7]],
+horseplay22: [[9, 'n0xj0r', 0], [6, 'zglpga', 1], [10, '244a2m', 2], [13, 'g6wezs', 3], [6, 'gsn4f5', 4], [12, '1n5mkns', 5]],
+drift22: [[14, '1p1f3cf', 0], [7, 'lqk1dg'], [7, '146ktho'], [8, '197a8pb'], [5, '1o08tiu'], [10, '24zhag', 3], [13, '1wp5gta', 4], [9, '1p6onds', 5], [14, '1g4m5r5', 6], [12, '1p2juxu', 7]],
+retry22: [[10, 'dhw5k0', 0], [10, '1aj72zw', 1], [5, '3pq2xe', 2], [10, '1xq6fax', 3], [7, '1okrt0t', 4], [14, '1e313wm', 5], [10, '1veiphk', 6], [11, '10ui5z5', 7], [9, '1qqc0a4', 8]],
+footsteps22: [[7, '5cbtkm', 0], [5, 'lnialy'], [4, '1kix05u'], [7, '16csmgg', 2], [6, 'qrwnpn', 3], [8, '1xtyigo', 4], [10, '15flad9', 5], [11, 'i3snnt', 6], [14, '1q3eck7', 7], [8, 's3c60m', 8]],
+insurance22: [[7, '3blzia', 0], [6, '435s08', 1], [8, 'basu64', 2], [8, 't8pwk5', 3], [15, '12o0jpq', 4], [9, '1igs664', 5], [14, '9erbbk', 6]],
+unseen22: [[8, 'ovi7qc', 0], [8, '1syy237', 1], [3, '12pg4be', 2], [8, 'xx1ya6', 3], [9, 'lm9fkw', 4], [12, 'gmzagq', 5], [7, '9g2z99', 7]],
+blank22: [[7, '1f8t53z', 0], [7, '1vgxzeb', 1], [7, '16gfdsy', 2], [12, '2jmcfx', 3], [10, '1g45nfv', 4], [7, 'qt2rn1', 5], [11, '15n3kzx', 6]],
+agreement22: [[2, '1x31882', 0], [7, '1ffnuox', 1], [4, 'ez536q', 2], [5, 'fk5l7o', 3], [9, '1c97t6g', 4], [8, '1h0w055', 5]],
+solitude22: [[14, '13qcxy9', 0], [10, 'vkfara', 1], [8, 'qmfi2d', 2], [8, '146no1k', 3], [11, 'p784f', 4], [9, 'z2h7cb', 5], [14, '1jlx6mg', 6]],
+map22: [[11, '8ntiqs', 0], [9, '16nbeor', 1], [13, '123omiz', 2], [9, '1mnl38f', 3], [14, 'cq0g0x', 4], [10, '1cair8d', 5]],
+crying22: [[7, 'qpka00', 0], [9, '1ky3d0e', 1], [7, 'v0yan2', 2], [4, '15ednfa', 3], [11, '1dacvxh', 4], [11, '182jqdc', 5], [11, '1lfvnyx', 6], [9, 'rlrzn6', 7], [5, '151wvkj', 8], [6, '1m4u64f', 9]],
+undone22: [[9, '1ipplsk', 0], [8, 'vzpbhw', 1], [4, 'yzsmlr', 2], [13, '1lsk5c7', 3], [4, 'lgzgn', 4], [3, 'u0cfy3', 5], [6, 'nbcuuu', 6], [15, '1blx4li', 7], [7, '1uxhqbi', 8]],
+grades22: [[10, '106lm7s', 0], [9, 'c17axg', 1], [14, '1qrgxvd', 2], [13, 'ehu7k2', 3], [6, 'arn9k0', 4], [7, '1l0a1fg', 5], [5, 'eabtpj', 6]],
+silence222: [[6, 'lhmlpf', 0], [12, 'lj1bw3', 1], [15, '1tl8bay', 2], [8, 'c1z9uk', 3], [7, '10i8u88', 4], [11, 'gt095g', 5], [5, 'q3k5lc', 6]],
+cynic22: [[6, '1h1r2io', 0], [11, 'rp28ih', 1], [10, 'oaj0d1', 2], [14, 'rfbrlz', 3], [10, '95ulzc', 4]],
+letthem22: [[8, 'mx0eas', 0], [9, 'ku1ylr', 1], [5, '16wmiw0', 2], [7, '17449f7', 3], [6, '1wim2bo', 4], [6, '16jdsre', 5], [11, '1c8srt4', 6], [9, 'yelrxv', 7]],
+mirror22: [[6, 'sojqjt', 0], [6, '1crk5bl', 1], [12, '11fwo6l', 2], [7, 'qge6gl', 3], [5, 'yhziei', 4], [12, '1otie58', 5], [9, '14dstgc', 6], [10, 'yeqjwf', 7]],
+firsts22: [[7, 'y3nffc', 0], [11, '1xdoxjt', 1], [13, 'l8b9ug', 2], [5, 'qndg1r', 3], [11, 'iw7nh4', 4], [7, '1lucuxu', 5]],
+saturday22: [[13, 'dn1eiu', 0], [14, '1c3lw2r', 1], [7, 'chx2z4', 2], [9, 'c42exb', 3], [8, '5urix', 4], [5, '42lo18', 5], [7, 's6w1yv', 7]],
+guard22: [[8, '1a1nszq', 0], [14, '1x2so28', 1], [14, '1adz9ty', 2], [7, '1s1fpog', 3], [12, '15kii92', 4], [7, '2sdnqr', 5], [5, '1965s8k', 6]],
+doorway22: [[9, '10o2gap', 0], [5, 'ml9hmh', 1], [13, 'uw21ui', 2], [6, '1mwy82j', 3], [12, 'wi2jhe', 4], [6, '1nzpib3', 5], [3, '18fikaj', 6]],
+advice222: [[7, '1ru63zu', 0], [9, 'p2y9w9', 1], [10, 'a2jvdg', 2], [12, '1fxqf6q', 3], [11, '1aou986', 4], [5, '9eky2l', 5]],
+handoff22: [[8, 'd1yy8f', 0], [9, 'hmpefm', 1], [14, 'ypz051', 2], [9, 'ulkeic', 3], [10, 'rvthsz', 4], [12, 'kgt7ge', 5], [13, 'li1a0c', 6]],
+sabotage22: [[7, '1mhendb', 0], [5, '4nu144', 1], [15, '1htul6c', 2], [8, 'cu784o', 3], [6, '113u5ng', 4], [11, '1eya3n7', 5], [6, '18hfewe', 6], [6, '6fd2xw', 7]],
+suspicion22: [[8, 'bvykeg', 0], [9, 'q3fa8j', 1], [8, '1fbyul1', 2], [6, 'f6r3xi'], [4, '16xyiwm'], [12, 'nfgouu', 4], [6, 'c7qqxr', 5], [12, '1r42gi1', 6]],
+silence322: [[8, '1meotzv', 0], [9, 'zxsuh5', 1], [8, 'mmdh2j', 2], [14, 'y5m6bs', 3], [11, 'o9dei3', 4], [12, '1vzl4d3', 5]],
+gratitude22: [[8, '1oykamc', 0], [12, 'r751zk', 1], [9, '1ka7pay', 2], [5, '10ezdv', 3], [6, '149oqiq', 5], [8, '1f5ob49', 6]],
+apart22: [[3, '14zfo0o', 0], [8, '1ck4twk', 1], [6, 'z3jxge', 2], [6, 'c1r8w9', 3], [13, 'y121mr', 4], [9, 'j8qcw8', 6]],
+bundling22: [[7, 'tfppvn', 0], [11, '1988kti', 1], [10, 'ryyxdb', 2], [6, 'rb5chm', 3], [8, 'iz2b5q', 4], [8, '1wjpver'], [4, '1p78cxm']],
+movie22: [[9, '1m1ertq', 0], [12, 'ane5l4', 1], [10, 'nvh2t7', 2], [12, '6ftvnu', 3], [14, '818gs5', 4], [4, '197gbmv', 5], [10, '5dwal0', 6]],
+recall22: [[8, 'bw819j', 0], [8, '1m4pcg8', 1], [9, '1j8ih6', 2], [11, 'blrr6j', 3], [4, 'pzaydk', 4], [8, '1cbga62', 5]],
+detour22: [[6, 'cu07bm', 0], [6, 'kl1yxz', 1], [5, '1puj6r1', 2], [16, 'au3pvh', 3], [5, '16ckj2s', 4], [10, '4ifo1x', 5]],
+canceled22: [[10, '1b6hd50', 0], [6, '1t1og2d', 1], [6, 'f8gio3', 2], [8, 'p7ayk0', 3], [11, '1iec2oi', 4], [13, '1lz80np', 5], [13, '1pks5wb', 6]],
+shark22: [[7, '92gq1m', 0], [10, '18k4a25', 1], [10, '11u4am6', 2], [8, '1oze51', 3], [9, '13ybblh', 4], [4, '6lwkt4', 5]],
+pushback222: [[11, '17uuezv', 0], [10, '6r9e1y', 1], [8, '13u0v1s', 2], [9, '1mcmqsl', 3], [13, 'jmktpr', 5], [14, '12lwlo2', 6]],
+positive22: [[13, '1jq9rby', 0], [3, 'xl8tmj', 1], [14, '1sacmj9', 2], [14, 'n77i0u', 3], [13, 'wtl1kb', 4], [5, '1n68j8c', 5]],
+lying22: [[14, 'acr6rb', 0], [14, 'b1wb1u', 1], [6, 'v2iayk', 2], [6, '1o6ankw', 3], [9, '138hxu8', 4], [7, '160b9bx', 5], [9, 'td95gn', 6], [5, 'wfu1ms', 7], [5, 'zrpbao', 8], [4, 'rbsrr9', 9]],
+adviser22: [[8, '185fgb0', 0], [15, 'cr1fid', 1], [6, 'a1y44y', 2], [6, 't2couj'], [6, '1bq3t6y'], [7, '1bufd26', 4], [10, '1wbm1kx', 5], [15, '1fvy3dv', 6], [6, '164hjow', 7]],
+control322: [[11, '1fsl39z', 0], [7, '8ogqnl', 1], [8, 'llrxan', 2], [8, '58dj64', 3], [10, '1d9b49f', 4], [7, '3kk5t6', 5], [10, '1t37ri5', 6]],
+nostalgia22: [[11, '1s7366p', 0], [9, '4ssnth', 1], [9, 'obxg20', 2], [13, 'aj26ws', 3], [13, '1nxsora', 4], [10, 'yx9fs6', 5], [9, '16fjq2e', 6]],
+secret22: [[16, 'jg774f', 0], [12, '3ggw4u', 1], [9, '7c0mdl', 2], [11, '1j88tfp', 3], [7, 'zh2ht4'], [9, 'oqzzvs'], [12, '1wmeddf', 5], [7, '153z92a', 6]],
+sorry22: [[9, 'dz1r3j', 0], [13, 'a1hk2e', 1], [14, '1ul0jeu', 2], [4, '125sjbw', 3], [5, '1uzybzu', 4], [11, 'uykcev', 5], [9, 'qa09lq', 6]],
+gossip22: [[13, 'p60o6z', 0], [12, '1s0jfnm', 1], [7, '1scvron', 2], [5, '1in5tw1', 3], [7, 'xv183t', 4], [6, 'yf9hu6', 5], [7, 'xtxsh8', 6]],
+signpost22: [[8, 'vifb9', 0], [8, '187218t', 1], [13, 'gyt8lz', 2], [15, 'lof13q', 3], [14, '1a8qao', 4], [12, '1ax1cic', 5], [10, '1iozra5', 6]],
+complain22: [[12, '1p9krv6', 0], [5, 'l4c7tf', 1], [10, '1te6139', 2], [8, '23gihp', 3], [10, 'lafhfy', 4], [6, '1wfusm3', 5], [8, 'gi0kpx', 6], [12, 'aph9gv', 7]],
+habituate22: [[7, '1bq71i4', 0], [10, '17hr5u5', 1], [9, '75lk9', 2], [12, 'hrty3w', 3], [14, '1gsm57p', 4], [14, '1l6h0cl', 5], [7, '6mijk0', 6], [10, 'cyuwwr', 7]],
+memory22: [[14, '1ysnggj', 0], [11, '1p8jxuu', 1], [11, 'wqru7y', 2], [14, 'qmn5d3', 3], [5, '12c3uq5', 4], [9, '1r6emew', 5], [11, 'yghtbg', 6]],
+setback22: [[5, 'hjkly4'], [9, 'jmmp5f'], [9, '188no3w', 1], [3, 'ch0l9a', 2], [5, '19oocmh'], [9, '1ax6yz4'], [4, '1p1n9c', 4], [11, 's02m96', 5], [14, 'sknqcc', 6], [8, '11s4do7', 7]],
+replaced22: [[10, '1i6ybug', 0], [14, '1xep1xx', 1], [10, 'j487ar', 2], [7, 'jjrdia', 3], [6, 'mnebco', 4], [14, 'nvuvr4', 5], [17, '1z0ic59', 6], [6, 'f89v4b', 7]],
+splinter22: [[12, 'ytck3v', 0], [7, '1ih7mpb', 1], [9, 'ln2vu3', 2], [13, '2nb46o', 3], [9, 't7qmq0', 4], [9, 've379a', 5], [10, 'ks4jtc', 6]],
+streak22: [[7, 'ehu7ow', 0], [7, '1vppnpy', 1], [8, '8qof36', 2], [12, 'ziz917', 3], [6, 'nmpu3z', 4], [7, 'tyn3lr', 5]],
+separate22: [[10, 'xj4bfc', 0], [11, 'mp07sp', 1], [5, '135s818', 2], [7, '4d5vvl', 3], [12, '1mrc6j6', 4], [9, '1c8bqbt', 5], [6, 'v09xtu', 6]],
+reminder22: [[6, '15eofek', 0], [5, '13jbd1i', 1], [5, '17ixua9', 2], [7, 'n21ugm', 3], [11, 'f72tt6', 4], [13, '1as9zfz', 5]],
+wardrobe: [[7, 'g41emk', 0], [11, 'po7c0w', 1], [11, '1ks33mf', 2], [4, '1t6q3ox', 3], [5, '1kqgj5p', 4], [11, '3pv0b3', 5]],
+hug: [[6, 'aljpt1'], [5, 'b24cwe'], [12, '1f9w89y', 1], [12, '5th0k', 2], [11, 'o02afk', 3], [6, '1l2ls3y', 5], [3, '6dvgy1', 6], [7, '1kblkgg', 7], [13, '1ayxgkn', 8]],
+sorryyou: [[9, '15m5sah', 0], [5, '1cb14st', 1], [12, 'abhv3s', 2], [10, '1inssxn', 4], [8, 'lv7xmf', 5], [8, '1kn9de8', 6], [10, '1mqey9i', 7]],
+stranger: [[9, '13t3rod', 0], [9, '1tf37sy', 1], [3, '14zfo0o', 2], [8, '1obrkma', 3], [11, '8z8s51', 4], [6, '1yp4xeo', 5], [6, '1jn1e7k', 6]],
+changehim: [[14, '1au13tx', 0], [8, '141sigs'], [5, 'z8eqn0'], [6, 'ymen65', 2], [10, 'tqin17', 3], [7, '1m87mrl', 4], [3, '19qkoep', 5]],
+child8: [[6, '1rsuhvt', 0], [4, 'xj7s46', 1], [7, '1h9owdd', 2], [8, 'vqe2on', 3], [8, '1715ysv', 5], [8, '8ebfnj', 6], [11, '10tyqss', 7]],
+narcex: [[7, '1ppvvqu', 0], [10, 'xrd288', 1], [8, 'eqapvo', 2], [8, 'zx6e6q', 4], [9, '14jvr7z', 5], [8, '14qu5a0', 7], [8, 'jat42h', 8]],
+yesbut: [[14, 'pkm3hw', 0], [13, '1tdz531', 1], [7, 'pw552g', 2], [8, '1whzlgu', 3], [5, '1nadqaa', 5], [4, 'ejs95x', 6]],
+imago: [[7, '1fx4p6h', 0], [12, '1677kw4', 1], [7, '15youoh', 2], [14, 'ub266r', 3], [11, 'gqptfv', 4], [12, 'kixdhy', 6]],
+chase: [[13, '1n81h2w', 0], [9, '39viuo', 1], [12, '1dxihav', 2], [13, 'hhj8ym', 3], [8, '1sw1iuq', 4], [5, '150fu5r', 5], [5, '1ppttc3', 7]],
+minutes21: [[11, 'yilcm3', 0], [13, 'ni1400', 1], [9, 'khyiry', 2], [5, 'wtufdv', 3], [7, 'hp790e', 4], [7, '6itv1t', 5]],
+feet: [[5, '1bbbur3', 0], [7, '37zgxs', 1], [10, '1kpbsuu', 2], [11, '1ffsdrt', 4], [8, '1hjndz1', 5], [7, 'l76un', 6], [9, '1q53rbj', 7]]
 };
 const PDF = ['chase'];   // his copy of these is a PDF: the card gives the words to search for in it
 const BOOK = {masks2: 0, midnight2: 1, fault22: 2, priority22: 3, attention22: 4, behind22: 5, boredom222: 6, ghosted22: 7, limits22: 8, amends22: 9, enough222: 10, helper22: 0, beneath22: 2, corner22: 3, repair322: 4, disclose22: 5, alone22: 6, ifonly22: 7, agenda22: 8, silver22: 9, familiar22: 0, joy22: 3, imprint22: 4, overlap22: 7, resolved22: 8, distance22: 9, rescue22: 0, retired22: 3, horseplay22: 8, drift22: 9, retry22: 10, footsteps22: 0, insurance22: 2, unseen22: 3, blank22: 4, agreement22: 5, solitude22: 6, map22: 7, crying22: 8, undone22: 9, grades22: 10, silence222: 11, cynic22: 12, letthem22: 13, mirror22: 14, firsts22: 15, saturday22: 16, guard22: 17, doorway22: 18, advice222: 19, handoff22: 1, sabotage22: 11, suspicion22: 12, silence322: 13, gratitude22: 14, apart22: 15, bundling22: 16, movie22: 17, recall22: 18, detour22: 19, canceled22: 11, shark22: 12, pushback222: 13, positive22: 14, lying22: 15, adviser22: 16, control322: 17, nostalgia22: 18, secret22: 1, sorry22: 11, gossip22: 12, signpost22: 13, complain22: 14, habituate22: 15, memory22: 18, setback22: 1, replaced22: 11, splinter22: 15, streak22: 16, separate22: 1, reminder22: 16, wardrobe: 20, hug: 21, sorryyou: 22, stranger: 23, changehim: 24, child8: 25, narcex: 26, yesbut: 27, imago: 28, chase: 29, minutes21: 30, feet: 31};   // which book a card is from
@@ -213,10 +214,12 @@ const CSS = `
 .own .o-pick input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;font-size:0}
 .own .o-pick:focus-within{outline:3px solid currentColor;outline-offset:2px}
 .own .o-pick[aria-disabled=true]{opacity:.6;pointer-events:none}
+.own .o-tx p{margin:0 0 .85em;font-size:clamp(17px,4.5vw,19.5px);line-height:2.05}
+.own .o-tx p[lang=en]{direction:ltr;text-align:left}
 .own .o-en{direction:ltr;text-align:left;font:400 clamp(16.5px,4.3vw,18.5px)/1.75 Georgia,"Times New Roman",serif}
 .own .o-en p{margin:0 0 .8em}
 .own mark{background:color-mix(in srgb,currentColor 17%,transparent);color:inherit;border-radius:4px;padding:.1em .15em;-webkit-box-decoration-break:clone;box-decoration-break:clone}
-.own .o-fa{display:inline-flex;align-items:center;min-height:42px;margin:0 0 22px;padding:0 15px;border:1.5px solid currentColor;border-radius:99px;color:inherit;font-size:14px;line-height:1.5;font-weight:800;text-decoration:none;white-space:nowrap;touch-action:manipulation}
+.own .o-fa{display:inline-flex;align-items:center;min-height:42px;margin:0 0 22px;padding:0 15px;border:1.5px solid currentColor;border-radius:99px;background:none;color:inherit;font-family:inherit;font-size:14px;line-height:1.5;font-weight:800;text-decoration:none;white-space:nowrap;cursor:pointer;touch-action:manipulation}
 .own .o-fa:focus-visible,.own .o-find:focus-visible{outline:3px solid currentColor;outline-offset:2px}
 .own .o-act{margin:0 0 6px;background:var(--k);color:var(--c);border-color:var(--k)}
 .own .o-wait{display:flex;align-items:center;gap:12px;margin:0 0 12px;font-size:15.5px;line-height:1.95}
@@ -394,7 +397,7 @@ async function run(code) {   // a few lines in a room of their own over there; t
     try {
       if (!hello) hello = (async () => { await post({jsonrpc: '2.0', id: ++rid, method: 'initialize', params: {protocolVersion: '2025-06-18', capabilities: {}, clientInfo: {name: 'foorooghmand-app', version: '1.0'}}}); await post({jsonrpc: '2.0', method: 'notifications/initialized'}).catch(() => {}); })();
       try { await hello; } catch (e) { hello = null; throw e; }
-      const wrapped = "import base64 as _ob\n_ok = {'run_composio_tool': run_composio_tool}\nexec(_ob.b64decode('" + b64(code) + "').decode(), _ok)\n_ok['OUT']";
+      const wrapped = "import base64 as _ob\n_ok = {'run_composio_tool': run_composio_tool, 'invoke_llm': invoke_llm}\nexec(_ob.b64decode('" + b64(code) + "').decode(), _ok)\n_ok['OUT']";
       const r = JSON.stringify(await post({jsonrpc: '2.0', id: ++rid, method: 'tools/call', params: {name: 'COMPOSIO_REMOTE_WORKBENCH', arguments: {code_to_execute: wrapped, thought: 'Open his own book at one place'}}}));
       const m = r.match(/LK1:([A-Za-z0-9+/=]*):LK2/);
       if (!m) throw oops('answer', r.slice(0, 400));
@@ -407,31 +410,54 @@ async function run(code) {   // a few lines in a room of their own over there; t
   }
 }
 let prog = '';
-const way = {};   // books on their way, so that none is asked for twice
+async function over(what, a) {   // one of the two jobs of own.py: give (the passages) or farsi (their translation)
+  if (!prog) {
+    try { const r = await fetch('own.py?v=0e1c5353'); if (!r.ok) throw Error(r.status); prog = await r.text(); } catch (e) { throw oops('net', e && e.message); }
+    if (!/^def give\(A\)/m.test(prog)) { prog = ''; throw oops('page'); }
+  }
+  const o = await run(prog + '\nOUT = ' + what + "(json.loads(base64.b64decode('" + b64(JSON.stringify(a)) + "').decode()))");
+  if (o.err) throw oops(o.err, o.say);
+  return o;
+}
+const way = {}, turn = {};   // what is on its way, so that nothing is asked for twice
 function fromDrive(id) {   // the passages of all cards of this card's book, out of the file in his Drive
   const n = BOOK[id];
   return way[n] = way[n] || (async () => {
-    if (!prog) {
-      try { const r = await fetch('own.py?v=98a0031c'); if (!r.ok) throw Error(r.status); prog = await r.text(); } catch (e) { throw oops('net', e && e.message); }
-      if (!/^def give\(A\)/m.test(prog)) { prog = ''; throw oops('page'); }
-    }
     const at = {};
     Object.keys(BOOK).forEach(i => { if (BOOK[i] === n && !PDF.includes(i)) at[i] = AT[i]; });
-    const o = await run(prog + "\nOUT = give(json.loads(base64.b64decode('" + b64(JSON.stringify({find: FIND[n], at})) + "').decode()))");
-    if (o.err) throw oops(o.err, o.say);
-    for (const i of Object.keys(o.cards)) if (AT[i]) await keep(i, {at: JSON.stringify(AT[i]), parts: o.cards[i]});
+    const o = await over('give', {find: FIND[n], at});
+    for (const i of Object.keys(o.cards)) if (AT[i] && !((await had(i)) || {}).fa) await keep(i, {at: JSON.stringify(AT[i]), parts: o.cards[i]});
     store.set(USED, 1);
   })().finally(() => { delete way[n]; });
 }
-let going = false;
-async function rest(o) {   // the other cards, quietly, one book after the other
+function toFarsi(id) {   // one card's passage in Persian; its tinted sentences go marked, with the Persian they have on the card
+  return turn[id] = turn[id] || (async () => {
+    const v = await had(id), own = typeof EXACT === 'undefined' ? {} : EXACT[id] || {}, S = [...new Set([...(own.me || []), ...(own.book || [])])], k = [];
+    const p = v.parts.flat().map(t => {
+      let o = '', at = 0;
+      for (const [a, z, in1] of spans(t, id)) { in1.forEach(([x, y, n]) => { if (S[n]) k.push([t.slice(x, y), S[n]]); }); o += t.slice(at, a) + '⟦' + t.slice(a, z) + '⟧'; at = z; }
+      return o + t.slice(at);
+    });
+    const o = await over('farsi', {p, k});
+    if (!Array.isArray(o.fa) || o.fa.length !== p.length) throw oops('fa');
+    let i = 0;
+    await keep(id, {at: v.at, parts: v.parts, fa: v.parts.map(ps => ps.map(() => o.fa[i++]))});
+  })().finally(() => { delete turn[id]; });
+}
+let going = false, reads = '';
+const lost = new Set();
+async function rest(o, now) {   // quietly, one after the other: the card after the one he reads, in Persian too; then the English of the others
+  if (now) reads = now;
   if (going || !held()) return;
   going = true;
   try {
-    for (const id of o.ids()) {
+    for (;;) {
+      const ids = o.ids().filter(id => AT[id] && !PDF.includes(id) && !lost.has(id)), next = ids[ids.indexOf(reads) + 1], v = next && await had(next);
+      let id = next, job = !next ? null : !v ? fromDrive : !v.fa ? toFarsi : null;
+      if (!job) for (const x of ids) if (!(await had(x))) { id = x; job = fromDrive; break; }
+      if (!job) break;
       while (o.busy() || document.hidden) await sleep(4000);
-      if (!AT[id] || PDF.includes(id) || await had(id)) continue;
-      try { await fromDrive(id); } catch (e) { if (!/^(none|open)$/.test(e.code || '')) break; }
+      try { await job(id); if (!(await had(id))) lost.add(id); } catch (e) { if (!/^(none|open|fa)$/.test(e.code || '')) break; lost.add(id); }
     }
   } finally { going = false; }
 }
@@ -443,17 +469,24 @@ function sum(words) {
   for (let i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 16777619) >>> 0;
   return h.toString(36);
 }
-function para(text, id) {   // one paragraph, with the card's tinted sentences tinted here too
-  const T = [], p = el('p');
+function spans(text, id) {   // where the card's tinted sentences stand in a paragraph: [from, to, [[from, to, which of the card's sentences], …]]
+  const T = [], hit = [], one = [];
   text.replace(/[\p{L}\p{N}]+/gu, (w, i) => { T.push([i, i + w.length, w.toLowerCase()]); return w; });
-  const hit = [];
-  for (const [n, h] of IN[id] || []) for (let i = 0; i + n <= T.length; i++) if (sum(T.slice(i, i + n).map(t => t[2])) === h) hit.push([T[i][0], T[i + n - 1][1]]);
+  for (const [n, h, k] of IN[id] || []) for (let i = 0; i + n <= T.length; i++) if (sum(T.slice(i, i + n).map(t => t[2])) === h) hit.push([T[i][0], T[i + n - 1][1], k]);
   hit.sort((a, b) => a[0] - b[0] || a[1] - b[1]);
-  const one = [];   // two that overlap become one
-  hit.forEach(h => { const l = one[one.length - 1]; if (l && h[0] <= l[1]) l[1] = Math.max(l[1], h[1]); else one.push(h.slice()); });
+  hit.forEach(h => { const l = one[one.length - 1]; if (l && h[0] <= l[1]) { l[1] = Math.max(l[1], h[1]); l[2].push(h); } else one.push([h[0], h[1], [h]]); });   // two that overlap become one
+  return one;
+}
+function para(text, id) {
+  const p = el('p');
   let at = 0;
-  for (const [a, z] of one) { p.append(text.slice(at, a), el('mark', '', text.slice(a, z))); at = z; }
+  for (const [a, z] of spans(text, id)) { p.append(text.slice(at, a), el('mark', '', text.slice(a, z))); at = z; }
   p.append(text.slice(at));
+  return p;
+}
+function farsi(t) {   // a translated paragraph; ⟦ ⟧ are the tinted sentences
+  const p = el('p');
+  if (/^[^⟦⟧]*(⟦[^⟦⟧]+⟧[^⟦⟧]*)*$/.test(t)) t.split(/[⟦⟧]/).forEach((x, i) => { if (x) p.append(i % 2 ? el('mark', '', x) : x); }); else p.textContent = t.replace(/[⟦⟧]/g, '');
   return p;
 }
 function piece(ps, id) {
@@ -467,8 +500,29 @@ function piece(ps, id) {
   box.append(en, go);
   return box;
 }
-function text(box, id, v) {
-  box.replaceChildren(el('p', 'o-say', 'این عینِ متنِ خودِ کتابه، از رو فایلِ خودت تو درایو. جمله‌های رنگی همونایی‌ان که تو متنِ کارت هم هستن. «به فارسی» ترجمه‌ی گوگلِ همون تیکه رو باز می‌کنه.'));
+const TINT = ' جمله‌های رنگی همونایی‌ان که تو متنِ کارت هم هستن.';
+function text(box, id, v, eng) {   // the passage in Persian, or in the book's own English
+  const b = el('button', 'o-fa', eng ? 'فارسیش رو نشون بده' : 'انگلیسیش رو نشون بده');
+  b.type = 'button';
+  b.addEventListener('click', () => { text(box, id, v, !eng); });
+  box.replaceChildren(el('p', 'o-say', (eng ? 'این عینِ متنِ انگلیسیِ خودِ کتابه، از رو فایلِ خودت.' : 'این متنِ خودِ کتابه، جمله به جمله، از رو فایلِ خودت. ترجمه‌ش کارِ مترجمِ ماشینیه.') + TINT), b);
+  v.parts.forEach((ps, i) => {
+    if (i) box.append(el('hr', 'o-gap'));
+    const d = el('div', eng ? 'o-en' : 'o-tx');
+    if (eng) d.lang = 'en';
+    ps.forEach((p, j) => {
+      const t = eng ? '' : v.fa[i][j], x = t ? farsi(t) : para(p, id);
+      if (!eng && !t) x.lang = 'en';
+      d.append(x);
+    });
+    box.append(d);
+  });
+}
+function english(box, id, v, note, act) {   // no translation came: the English, in pieces that Google can translate
+  const b = el('button', 'btn o-act', act[0]);
+  b.type = 'button';
+  b.addEventListener('click', act[1]);
+  box.replaceChildren(el('p', 'o-say', note), b, el('p', 'o-small', 'تا اون موقع این عینِ متنِ انگلیسیِ خودِ کتابه. «به فارسی» ترجمه‌ی گوگلِ همون تیکه رو باز می‌کنه.'));
   v.parts.forEach((ps, i) => {
     if (i) box.append(el('hr', 'o-gap'));
     let now = [];   // pieces short enough for one look and one translation
@@ -485,7 +539,7 @@ function finds(box, id) {
     box.append(b);
   });
 }
-function ask(box, c, note, act) {
+function ask(box, c, o, note, act) {
   if (note) box.replaceChildren(el('p', 'o-say', note)); else box.replaceChildren();
   if (act) { const b = el('button', 'btn o-act', act[0]); b.type = 'button'; b.addEventListener('click', act[1]); box.append(b, el('p', 'o-small', 'یا فایلِ کتاب رو خودت بده:')); }
   if (PDF.includes(c.id)) {
@@ -512,41 +566,60 @@ function ask(box, c, note, act) {
       await new Promise(r => setTimeout(r, 30));
       try { got.push(...await readBook(files[i])); } catch (e) { bad++; }
     }
-    const v = await had(c.id);
-    if (v) { text(box, c.id, v); return; }
-    ask(box, c, typeof DecompressionStream === 'undefined' ? 'مرورگرت قدیمیه و نمی‌تونه کتاب رو باز کنه. به‌روزش کن و دوباره امتحان کن.'
+    if (await had(c.id)) { open(c, box, o); return; }
+    ask(box, c, o, typeof DecompressionStream === 'undefined' ? 'مرورگرت قدیمیه و نمی‌تونه کتاب رو باز کنه. به‌روزش کن و دوباره امتحان کن.'
       : bad === files.length ? 'این فایل باز نشد. فایلِ EPUBِ خودِ کتاب رو بده:'
       : got.length ? (files.length > 1 ? 'کتابِ این کارت توشون نبود، ولی متنِ ' : 'این فایل کتابِ این کارت نبود، ولی متنِ ') + fa(got.length) + ' تا کارتِ دیگه درست شد. کتابِ این یکی اینه:'
       : 'این فایل کتابِ این کارت نبود. کتابش اینه:');
   });
 }
 async function open(c, box, o) {
-  const here = () => box.isConnected && box.dataset.c === c.id;
+  const here = () => box.isConnected && box.dataset.c === c.id, wait = t => {
+    if (!here()) return;
+    const w = el('p', 'o-wait');
+    w.setAttribute('role', 'status');
+    w.append(el('i'), el('span', '', t));
+    box.replaceChildren(w);
+  };
   box.dataset.c = c.id;
-  let v = await had(c.id);
-  if (v) { text(box, c.id, v); rest(o); return; }
-  if (PDF.includes(c.id)) { ask(box, c); return; }
+  let v = await had(c.id), err = null;
+  if (v && v.fa) { text(box, c.id, v); rest(o, c.id); return; }
+  if (PDF.includes(c.id)) { ask(box, c, o); return; }
   const sign = ['وصلش کن', async () => {
     if (o.holding()) { o.toast('یه ضبط هنوز نرفته تو درایو؛ اول اونو بفرست.', 4200); return; }
     try { await connect(); } catch (e) { o.toast(navigator.onLine ? 'وصل نشد. از بخشِ «لینک» وصلش کن، بعد برگرد همین‌جا.' : 'اینترنت قطعه. وصل که شد دوباره بزن.', 5000); }
-  }];
+  }], again = ['دوباره', () => open(c, box, o)];
   const LOGGED = 'این دستگاه هنوز به حسابِ Composio وصل نیست. یه بار وصلش کن، از اون به بعد متنِ کتابا خودش از درایوت میاد.';
-  if (!held()) { ask(box, c, LOGGED, sign); return; }
-  const w = el('p', 'o-wait');
-  w.setAttribute('role', 'status');
-  w.append(el('i'), el('span', '', 'دارم کتاب رو از درایوت باز می‌کنم. چند ثانیه طول می‌کشه.'));
-  box.replaceChildren(w);
-  let err = null;
-  try { await fromDrive(c.id); } catch (e) { err = e; console.warn('own', e && e.code, e && e.message); }
-  v = await had(c.id);
-  if (v) { if (here()) text(box, c.id, v); rest(o); return; }
-  if (!here()) return;
-  const k = err && err.code, again = ['دوباره', () => open(c, box, o)];
-  if (k === 'login') ask(box, c, LOGGED, sign);
-  else if (k === 'none') ask(box, c, 'این کتاب تو درایوی که این‌جا وصله پیدا نشد. فایلش رو خودت انتخاب کن:');
-  else if (k === 'drive') ask(box, c, 'درایوت به این حسابِ Composio وصل نیست. فایلِ کتاب رو خودت انتخاب کن:');
-  else if (k === 'net' || k === 'busy') ask(box, c, navigator.onLine ? 'الان جواب نداد. یه بارِ دیگه بزن.' : 'اینترنت قطعه. وصل که شد دوباره بزن.', again);
-  else ask(box, c, 'این بار باز نشد. یه بارِ دیگه بزن.', again);
+  if (!v) {
+    if (!held()) { ask(box, c, o, LOGGED, sign); return; }
+    wait('دارم کتاب رو از درایوت باز می‌کنم. چند ثانیه طول می‌کشه.');
+    try { await fromDrive(c.id); } catch (e) { err = e; console.warn('own', e && e.code, e && e.message); }
+    v = await had(c.id);
+    if (!v) {
+      if (!here()) return;
+      const k = err && err.code;
+      if (k === 'login') ask(box, c, o, LOGGED, sign);
+      else if (k === 'none') ask(box, c, o, 'این کتاب تو درایوی که این‌جا وصله پیدا نشد. فایلش رو خودت انتخاب کن:');
+      else if (k === 'drive') ask(box, c, o, 'درایوت به این حسابِ Composio وصل نیست. فایلِ کتاب رو خودت انتخاب کن:');
+      else if (k === 'net' || k === 'busy') ask(box, c, o, navigator.onLine ? 'الان جواب نداد. یه بارِ دیگه بزن.' : 'اینترنت قطعه. وصل که شد دوباره بزن.', again);
+      else ask(box, c, o, 'این بار باز نشد. یه بارِ دیگه بزن.', again);
+      return;
+    }
+  }
+  const NOFA = 'این دستگاه به حسابِ Composio وصل نیست و فارسیش بدونِ اون نمیاد. یه بار وصلش کن.';
+  if (!v.fa) {
+    if (!held()) { english(box, c.id, v, NOFA, sign); return; }
+    wait('دارم به فارسی برش می‌گردونم. ده، پونزده ثانیه طول می‌کشه.');
+    err = null;
+    try { await toFarsi(c.id); } catch (e) { err = e; console.warn('own fa', e && e.code, e && e.message); }
+    v = await had(c.id);
+  }
+  if (here()) {
+    if (v.fa) text(box, c.id, v);
+    else if (err && err.code === 'login') english(box, c.id, v, NOFA, sign);
+    else english(box, c.id, v, navigator.onLine ? 'فارسیش این بار نیومد. یه بارِ دیگه بزن.' : 'اینترنت قطعه و فارسیش نیومد. وصل که شد دوباره بزن.', again);
+  }
+  rest(o, c.id);
 }
 window.KetabOwn = {
   has: id => !!AT[id],

@@ -159,7 +159,7 @@ body.docked .feed{padding-bottom:calc(var(--dock,0px) + 8px)}
 
 <script src="../cam/shape.js?v=20261225b"></script>
 <script src="../cam/model.js?v=20261225e"></script>
-<script src="own.js?v=20261226a"></script>
+<script src="own.js?v=20261226b"></script>
 <script>
 (() => {
 'use strict';
@@ -7384,6 +7384,8 @@ function build(c, i) {
   return s;
 }
 
+// what own.js has to know of this page: the cards on it, whether he is recording, whether a take still waits here
+const OWN = {ids: () => shownCards().map(c => c.id), busy: () => making(), holding: () => holding(), toast: (m, ms) => toast(m, ms)};
 const feed = $('feed');
 const rest = el('section', 'restore');   // at the end of the feed: the cards he deleted on this phone, to bring back
 rest.id = 'restore';
@@ -7410,6 +7412,7 @@ function deal() {
   deck.forEach(c => { paintHook(c); paintText(c); paintDone(c); });
   paintRestore();
   paintMore();
+  if (window.KetabOwn) KetabOwn.ready(OWN);
 }
 deal();
 
@@ -7547,7 +7550,7 @@ feed.addEventListener('click', async e => {
     if (s.dataset.view === 'own') return;
     if (busyWith(c)) { toast('تا ضبطِ این کارت تموم نشده، متنش عوض نمی‌شه.', 3600); return; }
     view(c, 'own');
-    KetabOwn.show(c, s.querySelector('.own'));
+    KetabOwn.show(c, s.querySelector('.own'), OWN);
   } else if (a === 'hook') {
     state.hook[c.id] = (hookIdx(c) + 1) % c.hooks.length;
     save();

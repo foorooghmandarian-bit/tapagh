@@ -1,6 +1,6 @@
 # «عینِ کتاب», the part that runs in his own workbench at Composio with his own sign-in (own.js sends it there): it opens HIS OWN book out of his Drive and gives back the paragraphs of the places that a card asks for.
-# give({'find': how the file's name begins, 'at': {card: [[first words, last words], …]}}) -> {'cards': {card: [[paragraph, …], …]}} or {'err': 'none' | 'open'}. Nothing is written anywhere.
-import base64, html, io, json, re, time, urllib.request, zipfile, zlib
+# give({'find': how the file's name begins, 'at': {card: [[first words, last words], …]}}) -> {'cards': {card: [[paragraph, …], …]}} or {'err': 'none' (no such file) | 'open' (not readable) | 'drive' (no Drive in this sign-in)}. Nothing is written anywhere.
+import base64, html, io, json, re, urllib.request, zipfile, zlib
 def dig(o, key):   # the first value under this name, however deep it lies
     if isinstance(o, dict):
         if o.get(key): return o[key]
@@ -10,13 +10,22 @@ def dig(o, key):   # the first value under this name, however deep it lies
             v = dig(x, key)
             if v: return v
     return None
-def tool(slug, a):
-    last = ''
-    for k in range(4):
-        r, e = run_composio_tool(slug, a, **({'account': 'main'} if k % 2 else {}))   # the Drive of this sign-in; where it has more than one, the one he calls main
-        if not e: return r.get('data', r) if isinstance(r, dict) else r
-        last = str(e); time.sleep(k)
-    raise RuntimeError(f'{slug}: {last[:200]}')
+def tool(slug, a, acc=None):
+    r, e = run_composio_tool(slug, a, **({'account': acc} if acc else {}))
+    if e: raise RuntimeError(str(e)[:600])
+    return r.get('data', r) if isinstance(r, dict) else r
+def look(name):   # the files whose name begins so, and the Drive they are in: the one of this sign-in; where it has more than one, all of them in turn
+    q = name.replace("'", "\\'"); todo = [None, 'main']; seen = []; err = ''; clean = False
+    while todo:
+        acc = todo.pop(0)
+        if acc in seen: continue
+        seen.append(acc)
+        try: f = [x for x in (dig(tool('GOOGLEDRIVE_FIND_FILE', {'q': f"name contains '{q}' and mimeType = 'application/epub+zip' and trashed = false", 'pageSize': 10, 'fields': 'files(id,name,size)'}, acc), 'files') or []) if x.get('name', '').startswith(name)]
+        except Exception as e: err = str(e); todo += re.findall(r'googledrive_[\w-]+', err); continue
+        clean = True
+        if f: return f, acc
+    if not clean: raise RuntimeError(err)
+    return [], None
 BLOCK = r'(?i)</?(?:p|h[1-6]|li|ul|ol|dl|dt|dd|blockquote|div|table|tr|td|th|pre|figure|figcaption|section|article|aside|header|footer|main|nav|body)\b[^>]*>'
 def paras(h):
     h = re.sub(r'\s+', ' ', re.sub(r'(?is)<!--.*?-->|<(script|style|title)\b[^>]*/>|<(script|style|head)\b.*?</\2\s*>', ' ', h))
@@ -45,12 +54,13 @@ def cut(P, F, at):   # from the paragraph with the first words to the one with t
         out.append(P[i:j + 1])
     return out
 def give(A):
-    name = A['find'].replace("'", "\\'"); got = {}
-    f = [x for x in (dig(tool('GOOGLEDRIVE_FIND_FILE', {'q': f"name contains '{name}' and mimeType = 'application/epub+zip' and trashed = false", 'pageSize': 10, 'fields': 'files(id,name,size)'}), 'files') or []) if x.get('name', '').startswith(A['find'])]
+    got = {}
+    try: f, acc = look(A['find'])
+    except Exception as e: return pack({'err': 'drive', 'say': str(e)[:300]})
     if not f: return pack({'err': 'none'})
     for x in f[:3]:
-        try: P = [p for h in pages(urllib.request.urlopen(dig(tool('GOOGLEDRIVE_DOWNLOAD_FILE', {'fileId': x['id']}), 's3url'), timeout=90).read()) for p in paras(h)]
-        except (zipfile.BadZipFile, KeyError, TypeError): continue
+        try: P = [p for h in pages(urllib.request.urlopen(dig(tool('GOOGLEDRIVE_DOWNLOAD_FILE', {'fileId': x['id']}, acc), 's3url'), timeout=90).read()) for p in paras(h)]
+        except Exception: continue
         F = [flat(p) for p in P]
         for i, at in A['at'].items():
             v = None if i in got else cut(P, F, at)

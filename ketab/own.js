@@ -1,5 +1,7 @@
 /* «عینِ کتاب», the third text of a book card. His words, 26 Dec 2026: «Eynan benevis baba … man mikham bakhshaye ketab ro balad bshm eynan».
-   It shows the card's passage word for word, read out of HIS OWN file of that book (he picks it once from his Drive; it is read in the browser and nothing is sent anywhere).
+   «Ketab male khodme mikhad jahaye mohemesho bkhonam khob», «Eyne ketabo hmontoo benevis»: it shows the card's passage word for word, read out of HIS OWN file of that book, without asking him for anything: own.py opens the
+   file out of his Drive in his own workbench at Composio (the sign-in of the part «لینک», the same door as in duo/give.js) and gives back the paragraphs. Where this device has no sign-in, or the book is not found, he can pick the
+   file himself; then it is read here in the browser. Once he has used it, the passages of the cards that follow come by themselves.
    No text of the books is on the site: AT says where a passage begins and ends (a few words that stand only once in the book), IN which of its sentences are the tinted ones on the card (number of words and a checksum).
    Both are made by kt/own/make.py out of the card's EXACT sentences; a new set of cards needs its lines here, and a card without them simply has no «عینِ کتاب».
    What was read stays on this device (IndexedDB tapagh-own, one entry per card). «به فارسی» under a piece opens Google Translate with that piece. */
@@ -196,6 +198,8 @@ minutes21: [[11, 'yilcm3'], [13, 'ni1400'], [9, 'khyiry'], [5, 'wtufdv'], [7, 'h
 feet: [[5, '1bbbur3'], [7, '37zgxs'], [10, '1kpbsuu'], [11, '1ffsdrt'], [8, '1hjndz1'], [7, 'l76un'], [9, '1q53rbj']]
 };
 const PDF = ['chase'];   // his copy of these is a PDF: the card gives the words to search for in it
+const BOOK = {masks2: 0, midnight2: 1, fault22: 2, priority22: 3, attention22: 4, behind22: 5, boredom222: 6, ghosted22: 7, limits22: 8, amends22: 9, enough222: 10, helper22: 0, beneath22: 2, corner22: 3, repair322: 4, disclose22: 5, alone22: 6, ifonly22: 7, agenda22: 8, silver22: 9, familiar22: 0, joy22: 3, imprint22: 4, overlap22: 7, resolved22: 8, distance22: 9, rescue22: 0, retired22: 3, horseplay22: 8, drift22: 9, retry22: 10, footsteps22: 0, insurance22: 2, unseen22: 3, blank22: 4, agreement22: 5, solitude22: 6, map22: 7, crying22: 8, undone22: 9, grades22: 10, silence222: 11, cynic22: 12, letthem22: 13, mirror22: 14, firsts22: 15, saturday22: 16, guard22: 17, doorway22: 18, advice222: 19, handoff22: 1, sabotage22: 11, suspicion22: 12, silence322: 13, gratitude22: 14, apart22: 15, bundling22: 16, movie22: 17, recall22: 18, detour22: 19, canceled22: 11, shark22: 12, pushback222: 13, positive22: 14, lying22: 15, adviser22: 16, control322: 17, nostalgia22: 18, secret22: 1, sorry22: 11, gossip22: 12, signpost22: 13, complain22: 14, habituate22: 15, memory22: 18, setback22: 1, replaced22: 11, splinter22: 15, streak22: 16, separate22: 1, reminder22: 16, wardrobe: 20, hug: 21, sorryyou: 22, stranger: 23, changehim: 24, child8: 25, narcex: 26, yesbut: 27, imago: 28, chase: 29, minutes21: 30, feet: 31};   // which book a card is from
+const FIND = ['Fawning Why the Need to Please Makes Us Lose Ourselves--and', 'The Emotional Lives of Teenagers Raising Connected,', 'Guilt Free Reclaiming Your Life from Unreasonable', 'Mattering The Secret to Building a Life of Deep Connection', 'The Good Life Lessons from the World', 'Validation How the Skill Set That Revolutionized Psychology', 'The Joy of Solitude How to Reconnect with Yourself in an', 'The Grieving Brain (Mary-Frances OConnor)', 'Raising an Emotionally Intelligent Child (John Gottman,', 'The Power of Regret - How Looking Backward Moves Us Forward', 'The Perfection Trap The Power of Good Enough in a World', 'Too Sensitive Rejection, Resilience, and the Science of', 'Hope for Cynics The Surprising Science of Human Goodness', 'The Let Them Theory (Mel Robbins, Sawyer Robbins)', 'Toxic Positivity (Whitney Goodman)', 'Look Again The Power of Noticing What Was Always There', 'How To Change The Science Of Getting From Where You Are To', 'Addicted to Anxiety How to Break the Habit (Owen O', 'Why We Remember Unlocking Memory', 'Hidden Potential The Science of Achieving Greater Things', 'How to Not Die Alone The Surprising Science That Will Help', 'Passionate Marriage Keeping Love and Intimacy Alive in', 'Why Won', 'Mating in Captivity Unlocking Erotic Intelligence (Esther', 'The Lies We Tell Ourselves How to Face the Truth, Accept', 'Us (Terrence Real)', 'Psychobabble Viral Mental Health Myths the Truths to Set', 'Games People Play - The Basic Handbook of Transactional', 'Getting the Love You Want A Guide for Couples Third Edition', 'The Erotic Mind Unlocking the Inner Sources of Passion and', 'The All-Or-Nothing Marriage (Eli J. Finkel)', 'What Every BODY is Saying (Joe Navarro Marvin Karlins)'];   // how that book's file is called in his Drive
 const LIB = ['wardrobe', 'hug', 'sorryyou', 'stranger', 'changehim', 'child8', 'yesbut', 'imago', 'chase', 'minutes21', 'feet'];   // the book lies in his Drive folder library; every other one in the folder reel book inside it
 const fa = n => String(n).replace(/[0-9]/g, d => '۰۱۲۳۴۵۶۷۸۹'[d]);
 const CSS = `
@@ -214,6 +218,10 @@ const CSS = `
 .own mark{background:color-mix(in srgb,currentColor 17%,transparent);color:inherit;border-radius:4px;padding:.1em .15em;-webkit-box-decoration-break:clone;box-decoration-break:clone}
 .own .o-fa{display:inline-flex;align-items:center;min-height:42px;margin:0 0 22px;padding:0 15px;border:1.5px solid currentColor;border-radius:99px;color:inherit;font-size:14px;line-height:1.5;font-weight:800;text-decoration:none;white-space:nowrap;touch-action:manipulation}
 .own .o-fa:focus-visible,.own .o-find:focus-visible{outline:3px solid currentColor;outline-offset:2px}
+.own .o-act{margin:0 0 6px;background:var(--k);color:var(--c);border-color:var(--k)}
+.own .o-wait{display:flex;align-items:center;gap:12px;margin:0 0 12px;font-size:15.5px;line-height:1.95}
+.own .o-wait i{flex:none;width:22px;height:22px;border:3px solid color-mix(in srgb,currentColor 30%,transparent);border-top-color:currentColor;border-radius:50%;animation:o-turn 1s linear infinite}
+@keyframes o-turn{to{transform:rotate(1turn)}}
 .own .o-gap{margin:4px 0 20px;border:0;border-top:1.5px solid color-mix(in srgb,currentColor 35%,transparent)}
 .own .o-find{display:block;max-width:100%;min-height:44px;margin:0 0 10px;padding:8px 15px;border:1.5px solid currentColor;border-radius:14px;background:none;color:inherit;font:700 15.5px/1.5 Georgia,serif;direction:ltr;text-align:left;touch-action:manipulation}`;
 function el(t, c, x) { const e = document.createElement(t); if (c) e.className = c; if (x !== undefined) e.textContent = x; return e; }
@@ -313,6 +321,121 @@ async function readBook(file) {   // the cards whose passage stands in this book
   return got;
 }
 
+/* ---------- his own workbench: the same door and the same sign-in as «لینک» ---------- */
+const KEYS = 'tapagh.link.key', ASKED = 'tapagh.link.ask', APPID = 'tapagh.link.app', USED = 'tapagh.own.used';
+const MCP = 'https://connect.composio.dev/mcp', AUTH = 'https://connect.composio.dev/oauth/authorize', LOGIN = 'https://login.composio.dev/oauth2/', BACK = new URL('../link/', location.href).href;   // the sign-in comes back to «لینک», which is known there already
+const store = {
+  get(k, d) { try { const v = localStorage.getItem(k); return v === null ? d : JSON.parse(v); } catch (e) { return d; } },
+  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+};
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+const bin = a => btoa(String.fromCharCode(...a)), b64 = s => { const a = new TextEncoder().encode(s); let o = ''; for (let i = 0; i < a.length; i += 8190) o += bin(a.subarray(i, i + 8190)); return o; };
+const urlsafe = s => s.replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''), random = n => urlsafe(bin(crypto.getRandomValues(new Uint8Array(n))));
+const oops = (code, message) => ({code, message: String(message || '')});
+const held = () => { const k = store.get(KEYS, null); return k && typeof k === 'object' && (k.a || k.ck) ? k : null; };
+function hold(j, c, r) { store.set(KEYS, {a: j.access_token, r: j.refresh_token || r || '', e: Date.now() + (Number(j.expires_in) || 300) * 1000, c, at: Date.now()}); }
+async function ask4(path, body, json) {
+  const r = await fetch(LOGIN + path, {method: 'POST', headers: {'Content-Type': json ? 'application/json' : 'application/x-www-form-urlencoded'}, body: json ? JSON.stringify(body) : new URLSearchParams(body)});
+  const j = await r.json().catch(() => null);
+  if (!r.ok || !j) throw oops('refused', (j && (j.error_description || j.error)) || r.status);
+  return j;
+}
+async function connect() {
+  let id = store.get(APPID, '');
+  if (typeof id !== 'string' || !id) {
+    id = (await ask4('register', {client_name: 'Foorooghmand app', redirect_uris: [BACK], grant_types: ['authorization_code', 'refresh_token'], response_types: ['code'], token_endpoint_auth_method: 'none', application_type: 'web'}, true)).client_id;
+    if (!id) throw oops('refused', 'no id');
+    store.set(APPID, id);
+  }
+  const v = random(48), s = random(18), h = urlsafe(bin(new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(v)))));
+  store.set(ASKED, {v, s, id, at: Date.now()});
+  (window.top || window).location.assign(AUTH + '?' + new URLSearchParams({response_type: 'code', client_id: id, redirect_uri: BACK, code_challenge: h, code_challenge_method: 'S256', state: s, scope: 'openid profile email offline_access', resource: MCP}));
+}
+async function renew(was) {   // one tab at a time, also with the tabs of «لینک»: the ticket for a new key can be used only once
+  const go = async () => {
+    const k = held();
+    if (!k || !k.r) return false;
+    if (k.a !== was) return true;
+    try { hold(await ask4('token', {grant_type: 'refresh_token', refresh_token: k.r, client_id: k.c, resource: MCP}), k.c, k.r); return true; }
+    catch (e) {
+      if (!e.code) { try { await fetch('https://connect.composio.dev/.well-known/oauth-protected-resource', {cache: 'no-store'}); } catch (x) { throw oops('net'); } }
+      store.set(KEYS, null);
+      return false;
+    }
+  };
+  return navigator.locks ? navigator.locks.request('tapagh.link', go) : go();
+}
+let sid = '', hello = null, rid = 0;
+async function post(msg, again) {
+  let k = held();
+  if (!k) throw oops('login');
+  if (k.a && k.e - Date.now() < 60000) { if (!(await renew(k.a))) throw oops('login'); k = held(); }
+  const h = {'Content-Type': 'application/json', Accept: 'application/json, text/event-stream', 'MCP-Protocol-Version': '2025-06-18'};
+  if (k.ck) h['x-consumer-api-key'] = k.ck; else h.Authorization = 'Bearer ' + k.a;
+  if (sid) h['Mcp-Session-Id'] = sid;
+  const stop = new AbortController(), late = setTimeout(() => stop.abort(), 175000);
+  let r, t;
+  try { r = await fetch(MCP, {method: 'POST', headers: h, body: JSON.stringify(msg), signal: stop.signal}); t = await r.text(); } catch (e) { throw oops('net', e && e.message); } finally { clearTimeout(late); }
+  if (r.status === 401 || r.status === 403) { if (!again && k.a && await renew(k.a)) return post(msg, true); if (k.ck) store.set(KEYS, null); throw oops('login', t); }
+  if (r.status === 404 && sid) { sid = ''; hello = null; throw oops('session'); }
+  if (r.status === 429) throw oops('busy');
+  if (!r.ok) throw oops('http', r.status + ' ' + t.slice(0, 160));
+  sid = r.headers.get('mcp-session-id') || sid;
+  if (msg.id === undefined) return null;
+  let m = null;
+  const look1 = x => { try { const j = JSON.parse(x); if (j && j.id === msg.id) m = j; } catch (e) {} };
+  if (/^\s*\{/.test(t)) look1(t); else t.split(/\r?\n\r?\n/).forEach(ev => look1(ev.split(/\r?\n/).filter(l => l.startsWith('data:')).map(l => l.slice(5)).join('\n')));
+  if (!m) throw oops('empty', t.slice(0, 160));
+  if (m.error) throw oops('rpc', m.error.message);
+  return m.result;
+}
+async function run(code) {   // a few lines in a room of their own over there; the answer comes back between two marks
+  for (let n = 0; ; n++) {
+    try {
+      if (!hello) hello = (async () => { await post({jsonrpc: '2.0', id: ++rid, method: 'initialize', params: {protocolVersion: '2025-06-18', capabilities: {}, clientInfo: {name: 'foorooghmand-app', version: '1.0'}}}); await post({jsonrpc: '2.0', method: 'notifications/initialized'}).catch(() => {}); })();
+      try { await hello; } catch (e) { hello = null; throw e; }
+      const wrapped = "import base64 as _ob\n_ok = {'run_composio_tool': run_composio_tool}\nexec(_ob.b64decode('" + b64(code) + "').decode(), _ok)\n_ok['OUT']";
+      const r = JSON.stringify(await post({jsonrpc: '2.0', id: ++rid, method: 'tools/call', params: {name: 'COMPOSIO_REMOTE_WORKBENCH', arguments: {code_to_execute: wrapped, thought: 'Open his own book at one place'}}}));
+      const m = r.match(/LK1:([A-Za-z0-9+/=]*):LK2/);
+      if (!m) throw oops('answer', r.slice(0, 400));
+      const a = Uint8Array.from(atob(m[1]), c => c.charCodeAt(0));
+      return JSON.parse(await new Response(new Blob([a]).stream().pipeThrough(new DecompressionStream('deflate'))).text());
+    } catch (e) {
+      if (n >= 2 || !/^(net|session|busy|http|empty)$/.test(e.code || '')) throw e;
+      await sleep(1500 * (n + 1));
+    }
+  }
+}
+let prog = '';
+const way = {};   // books on their way, so that none is asked for twice
+function fromDrive(id) {   // the passages of all cards of this card's book, out of the file in his Drive
+  const n = BOOK[id];
+  return way[n] = way[n] || (async () => {
+    if (!prog) {
+      try { const r = await fetch('own.py?v=7cad1c6f'); if (!r.ok) throw Error(r.status); prog = await r.text(); } catch (e) { throw oops('net', e && e.message); }
+      if (!/^def give\(A\)/m.test(prog)) { prog = ''; throw oops('page'); }
+    }
+    const at = {};
+    Object.keys(BOOK).forEach(i => { if (BOOK[i] === n && !PDF.includes(i)) at[i] = AT[i]; });
+    const o = await run(prog + "\nOUT = give(json.loads(base64.b64decode('" + b64(JSON.stringify({find: FIND[n], at})) + "').decode()))");
+    if (o.err) throw oops(o.err, o.say);
+    for (const i of Object.keys(o.cards)) if (AT[i]) await keep(i, {at: JSON.stringify(AT[i]), parts: o.cards[i]});
+    store.set(USED, 1);
+  })().finally(() => { delete way[n]; });
+}
+let going = false;
+async function rest(o) {   // the other cards, quietly, one book after the other
+  if (going || !held()) return;
+  going = true;
+  try {
+    for (const id of o.ids()) {
+      while (o.busy() || document.hidden) await sleep(4000);
+      if (!AT[id] || PDF.includes(id) || await had(id)) continue;
+      try { await fromDrive(id); } catch (e) { if (!/^(none|open)$/.test(e.code || '')) break; }
+    }
+  } finally { going = false; }
+}
+
 /* ---------- on the card ---------- */
 function sum(words) {
   const s = words.join(' ');
@@ -345,7 +468,7 @@ function piece(ps, id) {
   return box;
 }
 function text(box, id, v) {
-  box.replaceChildren(el('p', 'o-say', 'این عینِ متنِ خودِ کتابه، از رو فایلِ خودت. جمله‌های رنگی همونایی‌ان که تو متنِ کارت هم هستن. «به فارسی» ترجمه‌ی گوگلِ همون تیکه رو باز می‌کنه.'));
+  box.replaceChildren(el('p', 'o-say', 'این عینِ متنِ خودِ کتابه، از رو فایلِ خودت تو درایو. جمله‌های رنگی همونایی‌ان که تو متنِ کارت هم هستن. «به فارسی» ترجمه‌ی گوگلِ همون تیکه رو باز می‌کنه.'));
   v.parts.forEach((ps, i) => {
     if (i) box.append(el('hr', 'o-gap'));
     let now = [];   // pieces short enough for one look and one translation
@@ -362,8 +485,9 @@ function finds(box, id) {
     box.append(b);
   });
 }
-function ask(box, c, note) {
+function ask(box, c, note, act) {
   if (note) box.replaceChildren(el('p', 'o-say', note)); else box.replaceChildren();
+  if (act) { const b = el('button', 'btn o-act', act[0]); b.type = 'button'; b.addEventListener('click', act[1]); box.append(b, el('p', 'o-small', 'یا فایلِ کتاب رو خودت بده:')); }
   if (PDF.includes(c.id)) {
     box.append(el('p', 'o-say', 'فایلِ این کتاب پی‌دی‌افه و این‌جا باز نمی‌شه. خودت بازش کن و اینا رو توش سرچ کن. روشون بزنی کپی می‌شن:'));
     finds(box, c.id);
@@ -396,15 +520,41 @@ function ask(box, c, note) {
       : 'این فایل کتابِ این کارت نبود. کتابش اینه:');
   });
 }
+async function open(c, box, o) {
+  const here = () => box.isConnected && box.dataset.c === c.id;
+  box.dataset.c = c.id;
+  let v = await had(c.id);
+  if (v) { text(box, c.id, v); rest(o); return; }
+  if (PDF.includes(c.id)) { ask(box, c); return; }
+  const sign = ['وصلش کن', async () => {
+    if (o.holding()) { o.toast('یه ضبط هنوز نرفته تو درایو؛ اول اونو بفرست.', 4200); return; }
+    try { await connect(); } catch (e) { o.toast(navigator.onLine ? 'وصل نشد. از بخشِ «لینک» وصلش کن، بعد برگرد همین‌جا.' : 'اینترنت قطعه. وصل که شد دوباره بزن.', 5000); }
+  }];
+  const LOGGED = 'این دستگاه هنوز به حسابِ Composio وصل نیست. یه بار وصلش کن، از اون به بعد متنِ کتابا خودش از درایوت میاد.';
+  if (!held()) { ask(box, c, LOGGED, sign); return; }
+  const w = el('p', 'o-wait');
+  w.setAttribute('role', 'status');
+  w.append(el('i'), el('span', '', 'دارم کتاب رو از درایوت باز می‌کنم. چند ثانیه طول می‌کشه.'));
+  box.replaceChildren(w);
+  let err = null;
+  try { await fromDrive(c.id); } catch (e) { err = e; console.warn('own', e && e.code, e && e.message); }
+  v = await had(c.id);
+  if (v) { if (here()) text(box, c.id, v); rest(o); return; }
+  if (!here()) return;
+  const k = err && err.code, again = ['دوباره', () => open(c, box, o)];
+  if (k === 'login') ask(box, c, LOGGED, sign);
+  else if (k === 'none') ask(box, c, 'این کتاب تو درایوی که این‌جا وصله پیدا نشد. فایلش رو خودت انتخاب کن:');
+  else if (k === 'drive') ask(box, c, 'درایوت به این حسابِ Composio وصل نیست. فایلِ کتاب رو خودت انتخاب کن:');
+  else if (k === 'net' || k === 'busy') ask(box, c, navigator.onLine ? 'الان جواب نداد. یه بارِ دیگه بزن.' : 'اینترنت قطعه. وصل که شد دوباره بزن.', again);
+  else ask(box, c, 'این بار باز نشد. یه بارِ دیگه بزن.', again);
+}
 window.KetabOwn = {
   has: id => !!AT[id],
   box() {
     if (!document.getElementById('ownCss')) { const s = el('style'); s.id = 'ownCss'; s.textContent = CSS; document.head.append(s); }
     return el('div', 'own');
   },
-  async show(c, box) {
-    const v = await had(c.id);
-    if (v) text(box, c.id, v); else ask(box, c);
-  }
+  show: open,   // (card, its place, {ids(), busy(), holding(), toast()})
+  ready(o) { if (store.get(USED, 0)) setTimeout(() => rest(o), 5000); }   // he uses it: the cards on the page get their passages by themselves
 };
 })();

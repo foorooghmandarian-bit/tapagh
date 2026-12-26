@@ -6,9 +6,10 @@
 (() => {
 'use strict';
 const KEY = 'tapagh.cam.style', SKEY = 'tapagh.cam.song';
-/* name, what it looks like, an example of his own on Instagram, and whether it is built anew each time (then the edit takes longer). The same names stand in the kit's references/styles.md */
+/* name, what it looks like, an example of his own (a reel on Instagram, or the whole link of a film in his Drive), and whether it is built anew each time (then the edit takes longer). The same names stand in the kit's references/styles.md */
 const STYLES = [
-  ['ساده', 'خودتی، با سؤالِ دایرکتی، کارتای پژوهش و زیرنویس.', 'DhLPIdmN6ZB'],
+  ['ساده', 'اتاقت تاریک می‌شه و سؤالِ ویدیو و پژوهش‌ها بزرگ پشتِ سرت نوشته می‌شن.', 'https://drive.google.com/file/d/1VRREfFRFvTiPmBigBlSrPSfgmWN8_PA7/view'],
+  ['سیروس', 'صورتت بزرگه، اتاق تاریک و گرمه و حرفات تو یه باکسِ مشکی میاد.', 'https://drive.google.com/file/d/1fkny2fAsI7sGOvx3m8rkep2Wn1MXTHg3/view'],
   ['سلطانی', 'کاغذِ خاکستری، آبی و سیاه، با تیکه‌هایی از نقاشیای قدیمی.', 'DhWLMpdyLyJ'],
   ['ری‌اکشن', 'ویدیویی که دادی از اول تا آخر رو صفحه‌ست، یا زیرِ خودته یا کلِ صفحه رو گرفته.', 'DhXvzXNAMNq'],
   ['دفترچه', 'آدمک‌ها رو کاغذِ دفترن، با یه قصه‌ی پیوسته.', 'DhBZqC6NW8x'],
@@ -78,7 +79,7 @@ function paint(el) {
   h.dataset.n = now; h.textContent = ''; h.hidden = !x;
   if (x) {
     h.append(x[1] + (x[3] ? ' از نو ساخته می‌شه، پس بیشتر طول می‌کشه.' : ''));
-    if (x[2]) { const a = document.createElement('a'); a.href = 'https://www.instagram.com/reel/' + x[2] + '/'; a.target = '_blank'; a.rel = 'noopener'; a.textContent = 'نمونه‌ش'; h.append(' ', a); }
+    if (x[2]) { const a = document.createElement('a'); a.href = /^https:/.test(x[2]) ? x[2] : 'https://www.instagram.com/reel/' + x[2] + '/'; a.target = '_blank'; a.rel = 'noopener'; a.textContent = 'نمونه‌ش'; h.append(' ', a); }
   }
   dispatchEvent(new Event('resize'));   // the bar or the sheet around it has another height now
 }
@@ -98,7 +99,7 @@ function at(el, id, name) {
   el.classList.add('mdl'); el.dataset.take = id; el.hidden = false; el.textContent = '';
   const i = document.createElement('input');
   i.type = 'text'; i.dir = 'auto'; i.autocomplete = 'off'; i.enterKeyHint = 'done'; i.maxLength = 160; i.value = get(id);
-  i.placeholder = 'مدلِ ادیت، اگه خواستی (مثلاً سلطانی)'; i.setAttribute('aria-label', 'مدلِ ادیت، اگه خواستی');
+  i.placeholder = /^page-/.test(String(name || '')) ? 'مدلِ ادیت؛ خالی باشه، سیروس می‌شه' : 'مدلِ ادیت، اگه خواستی (مثلاً سلطانی)';   // the takes of «پیج‌ها» are made in the look «سیروس» («fln hamaro sabke cyrus edit bzn», 26 Dec 2026) i.setAttribute('aria-label', 'مدلِ ادیت، اگه خواستی');
   const c = document.createElement('div'); c.className = 'mch'; c.setAttribute('role', 'group'); c.setAttribute('aria-label', 'مدل‌های ادیت');
   NAMES.forEach(n => { const b = document.createElement('button'); b.type = 'button'; b.textContent = n; c.append(b); });
   i.addEventListener('input', () => { set(id, i.value); paint(el); });

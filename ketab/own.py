@@ -79,8 +79,9 @@ HOW = """You are the translator in a reader's app. The reader is a Persian psych
 """
 def farsi(A):   # {'p': [paragraph, …], 'k': [[English of a tinted sentence, its Persian on the card], …]} -> {'fa': [paragraph or '', …]}
     from concurrent.futures import ThreadPoolExecutor
-    P = A['p']; got = [''] * len(P); bag = [[]]
+    P = A['p']; got = ['' if re.search(r'[A-Za-z]', p) else p for p in P]; bag = [[]]   # a line to write on, a number: as it is
     for i, p in enumerate(P):   # portions of some 450 words, all asked at once
+        if got[i]: continue
         if bag[-1] and sum(len(P[k].split()) for k in bag[-1]) + len(p.split()) > 450: bag.append([])
         bag[-1].append(i)
     def fits(p, t):
@@ -94,10 +95,10 @@ def farsi(A):   # {'p': [paragraph, …], 'k': [[English of a tinted sentence, i
         for m in re.finditer(r'(?m)^\s*(\d+)\s*\|\s*(.+?)\s*$', t or ''):
             i = int(m[1])
             if i in ids and not got[i] and fits(P[i], m[2]): got[i] = m[2]
-    with ThreadPoolExecutor(6) as x: list(x.map(lambda ids: ask(ids, 'low'), bag))
+    with ThreadPoolExecutor(6) as x: list(x.map(lambda ids: ask(ids, 'low'), [b for b in bag if b]))
     for k in range(2):   # what did not come, or came crooked, once more and in small portions
         left = [i for i in range(len(P)) if not got[i]]
         if not left: break
         with ThreadPoolExecutor(6) as x: list(x.map(lambda ids: ask(ids, 'medium'), [left[j:j + 3] for j in range(0, len(left), 3)]))
-    return pack({'fa': got} if any(got) else {'err': 'fa'})
+    return pack({'fa': got} if sum(map(bool, got)) * 10 >= len(got) * 9 else {'err': 'fa'})   # a line or two may stay English, not more
 def pack(o): return 'LK1:' + base64.b64encode(zlib.compress(json.dumps(o, ensure_ascii=False, separators=(',', ':')).encode(), 9)).decode() + ':LK2'

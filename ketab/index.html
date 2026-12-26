@@ -159,6 +159,7 @@ body.docked .feed{padding-bottom:calc(var(--dock,0px) + 8px)}
 
 <script src="../cam/shape.js?v=20261225b"></script>
 <script src="../cam/model.js?v=20261225e"></script>
+<script src="own.js?v=20261226a"></script>
 <script>
 (() => {
 'use strict';
@@ -7302,6 +7303,19 @@ function para(p, own) {
   e.append(p.slice(at));
   return e;
 }
+function paintVer(c) {
+  const s = node(c), own = s.dataset.view === 'own', b = onBook(c), o = s.querySelector('[data-a="ver-own"]');
+  s.querySelector('[data-a="ver-me"]').setAttribute('aria-pressed', String(!own && !b));
+  s.querySelector('[data-a="ver-book"]').setAttribute('aria-pressed', String(!own && b));
+  if (o) o.setAttribute('aria-pressed', String(own));
+}
+// what the card shows: the text to record (''), the caption ('cap') or the book's own passage ('own')
+function view(c, v) {
+  const s = node(c);
+  if (v) s.dataset.view = v; else delete s.dataset.view;
+  s.querySelector('[data-a="cap"]').textContent = v === 'cap' ? 'متن' : 'کپشن';
+  paintVer(c);
+}
 function paintText(c) {
   const s = node(c), b = onBook(c), vb = s.querySelector('[data-a="ver-book"]');
   const own = exactOf(c);
@@ -7310,8 +7324,7 @@ function paintText(c) {
   const q = s.querySelector('.dmq'), d = b && DM[c.id];
   q.hidden = !d;
   if (d) q.replaceChildren(el('b', '', 'دایرکتی که ریل باهاش شروع می‌شه'), ...d.t.split('|').map(x => el('p', '', x.trim())));
-  s.querySelector('[data-a="ver-me"]').setAttribute('aria-pressed', String(!b));
-  vb.setAttribute('aria-pressed', String(b));
+  paintVer(c);
   vb.disabled = !bookOf(c);
   vb.textContent = bookOf(c) ? 'فقط کتاب' : 'فقط کتاب · به‌زودی';
   s.querySelector('.len').textContent = 'حدودِ ' + fa(secs(c)) + ' ثانیه';
@@ -7349,6 +7362,8 @@ function build(c, i) {
   ver.setAttribute('role', 'group');
   ver.setAttribute('aria-label', 'کدوم متن');
   ver.append(btn('', 'ver-me', 'متنِ من'), btn('', 'ver-book', 'فقط کتاب'));
+  const own = window.KetabOwn && KetabOwn.has(c.id) ? KetabOwn.box() : '';   // own.js: the passage word for word, out of his own file of the book; to read, not to record
+  if (own) ver.append(btn('', 'ver-own', 'عینِ کتاب'));
   const txt = el('div', 'txt');   // filled by paintText: the text he picked for this card
   const cap = el('div', 'cap');
   cap.append(el('p', '', c.cap), el('p', 'tags', c.tags), btn('btn', 'copy', 'کپیِ کپشن و هشتگ‌ها'));
@@ -7363,7 +7378,7 @@ function build(c, i) {
   const key = el('p', 'key');   // shown by paintText when the text has sentences of the book itself
   key.append(el('mark', '', 'جمله‌های رنگی'), ' عینِ جمله‌های خودِ کتابن.');
   key.hidden = true;
-  col.append(head, ver, dmq, el('h2', 'hook'), key, txt, el('p', 'src', c.src), cap, acts);
+  col.append(head, ver, dmq, el('h2', 'hook'), key, txt, own, el('p', 'src', c.src), cap, acts);
   s.append(col);
   if (state.gone[c.id]) s.hidden = true;
   return s;
@@ -7521,21 +7536,25 @@ feed.addEventListener('click', async e => {
     del(c);
   } else if (a === 'ver-me' || a === 'ver-book') {
     const want = a === 'ver-book';
+    if (s.dataset.view === 'own') view(c, '');
     if (want === onBook(c)) return;
     if (want && !bookOf(c)) { toast('نسخه‌ی «فقط کتاب»ِ این کارت هنوز آماده نیست.'); return; }
     if (busyWith(c)) { toast('تا ضبطِ این کارت تموم نشده، متنش عوض نمی‌شه.', 3600); return; }
     if (want) state.ver[c.id] = 'book'; else delete state.ver[c.id];
     save();
     paintText(c);
+  } else if (a === 'ver-own') {
+    if (s.dataset.view === 'own') return;
+    if (busyWith(c)) { toast('تا ضبطِ این کارت تموم نشده، متنش عوض نمی‌شه.', 3600); return; }
+    view(c, 'own');
+    KetabOwn.show(c, s.querySelector('.own'));
   } else if (a === 'hook') {
     state.hook[c.id] = (hookIdx(c) + 1) % c.hooks.length;
     save();
     if (onBook(c)) paintText(c);
     paintHook(c);
   } else if (a === 'cap') {
-    const on = s.dataset.view !== 'cap';
-    if (on) s.dataset.view = 'cap'; else delete s.dataset.view;
-    b.textContent = on ? 'متن' : 'کپشن';
+    view(c, s.dataset.view !== 'cap' ? 'cap' : '');
   } else if (a === 'copy') {
     toast(await copy(c.cap + '\n\n' + c.tags) ? 'کپی شد.' : 'کپی نشد؛ متن رو با انگشت انتخاب کن.');
   } else if (a === 'rec') {
@@ -7758,6 +7777,7 @@ async function letGo(u) {
 // sure: he has just said «باشه» to the take before it going
 async function record(c, sure) {
   if (busy || full) return;
+  if (node(c).dataset.view === 'own') view(c, '');   // what is read out is the card's own text
   if (live && live.phase === 'err') live = null;
   busy = true;
   try {

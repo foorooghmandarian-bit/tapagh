@@ -412,7 +412,7 @@ function fromDrive(id) {   // the passages of all cards of this card's book, out
   const n = BOOK[id];
   return way[n] = way[n] || (async () => {
     if (!prog) {
-      try { const r = await fetch('own.py?v=7cad1c6f'); if (!r.ok) throw Error(r.status); prog = await r.text(); } catch (e) { throw oops('net', e && e.message); }
+      try { const r = await fetch('own.py?v=98a0031c'); if (!r.ok) throw Error(r.status); prog = await r.text(); } catch (e) { throw oops('net', e && e.message); }
       if (!/^def give\(A\)/m.test(prog)) { prog = ''; throw oops('page'); }
     }
     const at = {};

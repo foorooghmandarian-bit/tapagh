@@ -15,13 +15,14 @@ def tool(slug, a, acc=None):
     if e: raise RuntimeError(str(e)[:600])
     return r.get('data', r) if isinstance(r, dict) else r
 def look(name):   # the files whose name begins so, and the Drive they are in: the one of this sign-in; where it has more than one, all of them in turn
-    q = name.replace("'", "\\'"); todo = [None, 'main']; seen = []; err = ''; clean = False
+    one = lambda x: re.sub(r'\s+', ' ', x or '').strip()   # some file names have two spaces where the book has a colon
+    name = one(name); q = name.replace("'", "\\'"); todo = [None, 'main']; seen = []; err = ''; clean = False
     while todo:
         acc = todo.pop(0)
         if acc in seen: continue
         seen.append(acc)
-        try: f = [x for x in (dig(tool('GOOGLEDRIVE_FIND_FILE', {'q': f"name contains '{q}' and mimeType = 'application/epub+zip' and trashed = false", 'pageSize': 10, 'fields': 'files(id,name,size)'}, acc), 'files') or []) if x.get('name', '').startswith(name)]
-        except Exception as e: err = str(e); todo += re.findall(r'googledrive_[\w-]+', err); continue
+        try: f = [x for x in (dig(tool('GOOGLEDRIVE_FIND_FILE', {'q': f"name contains '{q}' and mimeType = 'application/epub+zip' and trashed = false", 'pageSize': 10, 'fields': 'files(id,name,size)'}, acc), 'files') or []) if one(x.get('name')).startswith(name)]
+        except Exception as e: err = str(e); todo += re.findall(r'googledrive_[\w-]+', err) + re.findall(r'- \\?"([^"\\]+)\\?"', err); continue
         clean = True
         if f: return f, acc
     if not clean: raise RuntimeError(err)

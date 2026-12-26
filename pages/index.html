@@ -142,7 +142,14 @@ body.docked .feed{padding-bottom:calc(var(--dock,0px) + 8px)}
 .tone{margin:0;font-size:14.5px;line-height:1.9;opacity:.86}
 .from{margin:4px 0 0;font-size:13.5px;line-height:1.9;opacity:.88}
 .from a{color:inherit;text-decoration:underline;text-underline-offset:3px;display:inline-block;padding:4px 0}
-.card[data-view="cap"] .from{display:none}
+.reel{margin:0 0 18px}
+.reel .from{margin:0}
+.reel .two{display:flex;flex-wrap:wrap;gap:8px;margin:7px 0 0}
+.reel .btn{min-height:44px;color:inherit;text-decoration:none}
+.reel .tip{margin:10px 0 0;font-size:14px;line-height:1.85;font-weight:600}
+.reel .tip bdi{-webkit-user-select:all;user-select:all;overflow-wrap:anywhere}
+.reel .tip .nb{white-space:nowrap}
+.card[data-view="cap"] .reel{display:none}
 .txt .part{display:table;margin:1.5em 0 .7em;padding:3px 12px 4px;border-radius:99px;background:rgba(0,0,0,.26);color:#fff;font-size:12.5px;line-height:1.8;font-weight:600;user-select:none}
 .txt .part:first-child{margin-top:0}
 .to{margin:18px 0 0;padding:12px 14px 13px;border-radius:16px;background:rgba(255,255,255,.08)}
@@ -1186,6 +1193,7 @@ function edit(c) {   // null = close the box
 }
 const TICK = '<i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.6 4.6L19 7.6"/></svg></i>';
 const seen = v => v >= 1e6 ? fa((v / 1e6).toFixed(1)).replace('.', '٫').replace('٫۰', '') + ' میلیون' : fa(Math.round(v / 1000)) + ' هزار';   // 2,053,356 → «۲٫۱ میلیون»
+const WORDS = 'https://www.revid.ai/tools/instagram-transcript';   // a free page that writes out everything said in a public reel of up to two minutes; the page takes no link in its address, so the tap copies it
 const rowsOf = c => [...document.querySelectorAll('.toc li[data-id="' + c.id + '"]')];
 function build(c) {
   const s = el('section', 'card');
@@ -1216,10 +1224,16 @@ function build(c) {
   if (c.dm) dmq.append(el('b', '', 'پیامی که داری جوابش رو می‌دی'), ...c.dm.t.split('|').map(x => el('p', '', x.trim())));
   const src = el('p', 'src', c.src ? 'پشتش: ' + c.src : '');
   src.hidden = !c.src;
-  const from = el('p', 'from');   // the English reel this text comes out of
-  from.hidden = !c.rl;
-  if (c.rl) { const h = el('bdi', '', '@' + c.rl.by), a = el('a', '', 'ببینش'); h.dir = 'ltr'; a.href = c.rl.url; a.target = '_blank'; a.rel = 'noopener noreferrer'; from.append('از روی ریلِ ', h, ' · ' + seen(c.rl.v) + ' بازدید · ', a); }
-  col.append(head, dmq, el('h2', 'hook'), txt, src, from, cap, acts);
+  const reel = el('div', 'reel');   // the English reel this text comes out of: its video, and its own words for him to analyse (above the first sentence, so a take scrolls past it)
+  reel.hidden = !c.rl;
+  if (c.rl) {
+    const from = el('p', 'from'), h = el('bdi', '', '@' + c.rl.by), two = el('div', 'two'), tip = el('p', 'tip');
+    h.dir = 'ltr'; from.append('از روی ریلِ ', h, ' · ' + seen(c.rl.v) + ' بازدید');
+    [['btn out', 'ببینش', c.rl.url], ['btn out words', 'متنِ کاملش', WORDS]].forEach(([k, t, u]) => { const a = el('a', k, t); a.href = u; a.target = '_blank'; a.rel = 'noopener noreferrer'; two.append(a); });
+    tip.hidden = true;
+    reel.append(from, two, tip);
+  }
+  col.append(head, dmq, reel, el('h2', 'hook'), txt, src, cap, acts);
   s.append(col);
   s.hidden = true;   // shown by show()
   return s;
@@ -1387,6 +1401,9 @@ function toast(msg, ms) {
 }
 async function copy(text) {
   try { await navigator.clipboard.writeText(text); return true; } catch (e) {}
+  return copyNow(text);
+}
+function copyNow(text) {   // done before the tap itself ends, for a tap that also opens another page
   try {
     const ta = el('textarea');
     ta.value = text;
@@ -1435,6 +1452,15 @@ $('undoBtn').addEventListener('click', () => {
 
 feed.addEventListener('click', async e => {
   if (e.target.closest('a.out') && making()) { e.preventDefault(); toast('وسطِ ضبطی؛ اول «تموم» رو بزن.', 3600); return; }
+  const w = e.target.closest('a.words');
+  if (w) {   // «متنِ کاملش»: the reel's link goes with him to the page that writes its words out
+    const c = byId(w.closest('.card').id.slice(2)), tip = w.closest('.reel').querySelector('.tip'), link = el('bdi', '', c.rl.url);
+    link.dir = 'ltr';
+    if (copyNow(c.rl.url)) tip.replaceChildren('لینکِ ریل کپی شد. تو صفحه‌ای که باز شد بچسبونش و ', el('bdi', 'nb', 'Get Transcript'), ' رو بزن تا همه‌ی حرفاش کلمه‌به‌کلمه بیاد.');
+    else tip.replaceChildren('لینک خودش کپی نشد. اینو کپی کن و تو صفحه‌ای که باز شد بچسبون: ', link);
+    tip.hidden = false;
+    return;
+  }
   const b = e.target.closest('button[data-a]');
   if (!b) return;
   if (b.dataset.a === 'restore-all') { bringBack(CARDS.filter(c => 'p:' + c.p.id === view && state.gone[c.id])); toast('همه‌ی کارت‌های این پیج برگشتن.'); return; }

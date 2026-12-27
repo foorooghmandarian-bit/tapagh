@@ -8,7 +8,7 @@
 const KEY = 'tapagh.cam.style', SKEY = 'tapagh.cam.song';
 /* name, what it looks like, an example of his own (a reel on Instagram, or the whole link of a film in his Drive), and whether it is built anew each time (then the edit takes longer). The same names stand in the kit's references/styles.md */
 const STYLES = [
-  ['ساده', 'اتاقت تاریک می‌شه و سؤالِ ویدیو و پژوهش‌ها بزرگ پشتِ سرت نوشته می‌شن.', 'https://drive.google.com/file/d/1VRREfFRFvTiPmBigBlSrPSfgmWN8_PA7/view'],
+  ['ساده', 'صورتت همون‌جوری که گرفتی می‌مونه، دورِ تصویر یکم مشکی می‌شه و پژوهش‌ها بالای سرت میان.', 'https://drive.google.com/file/d/150LyYpOk7p14c1xJx2Vg29kYlhFq8mnq/view'],
   ['خیلی ساده', 'صورتت بزرگه، اتاق تاریک و گرمه و حرفات تو یه باکسِ مشکی میاد.', 'https://drive.google.com/file/d/1fkny2fAsI7sGOvx3m8rkep2Wn1MXTHg3/view'],
   ['سلطانی', 'کاغذِ خاکستری، آبی و سیاه، با تیکه‌هایی از نقاشیای قدیمی.', 'DhWLMpdyLyJ'],
   ['ری‌اکشن', 'ویدیویی که دادی از اول تا آخر رو صفحه‌ست، یا زیرِ خودته یا کلِ صفحه رو گرفته.', 'DhXvzXNAMNq'],

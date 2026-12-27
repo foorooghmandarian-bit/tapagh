@@ -60,6 +60,7 @@ body.has-tray .parts{bottom:calc(var(--bar) + var(--sab) + var(--tray,56px))}
 .tray .say{flex:0 1 auto;display:flex;align-items:center;gap:8px;min-height:44px;padding:0 4px;border:0;background:none;text-align:start;font-size:14.5px;font-weight:600;line-height:1.5;color:#e9ecf2}
 .tray .say u{text-decoration:none;color:#9fc4ff;white-space:nowrap}
 .tray .go,.sheet .go{flex:none;min-height:42px;padding:0 18px;border:0;border-radius:99px;background:#ffb020;color:#171308;font-weight:800;font-size:14.5px;white-space:nowrap}
+.tray .del{flex:none;min-height:42px;padding:0 13px;border:1.5px solid #8a3b41;border-radius:99px;background:none;color:#ffa9ad;font-weight:700;font-size:14.5px;white-space:nowrap}
 .tray .line{position:absolute;inset-inline:0;top:-1px;height:3px;background:#2f3643;overflow:hidden}
 .tray .line i{display:block;height:100%;width:0;background:#ffb020;transition:width .4s ease}
 .sheet{position:fixed;inset:0;z-index:7;display:flex;flex-direction:column;background:var(--bg);padding:var(--sat) env(safe-area-inset-right,0px) var(--sab) env(safe-area-inset-left,0px)}
@@ -100,7 +101,7 @@ body.has-tray .parts{bottom:calc(var(--bar) + var(--sab) + var(--tray,56px))}
 <button type="button" data-p="pod" style="--a:#17887f"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="2.8" width="6" height="11.2" rx="3"/><path d="M5.2 11.2a6.8 6.8 0 0 0 13.6 0M12 18v3.2"/></svg></span><span>پادکست</span><i class="dot" hidden></i></button>
 </nav>
 <!-- tray -->
-<section class="tray" id="tray" aria-label="ضبطای نفرستاده" hidden><div class="line" id="trLine" hidden><i id="trFill"></i></div><button type="button" class="say" id="trSay" aria-haspopup="dialog"><span id="trText" role="status"></span><u id="trSee">ببینشون</u></button><button type="button" class="go" id="trGo">همه رو بفرست</button></section>
+<section class="tray" id="tray" aria-label="ضبطای نفرستاده" hidden><div class="line" id="trLine" hidden><i id="trFill"></i></div><button type="button" class="say" id="trSay" aria-haspopup="dialog"><span id="trText" role="status"></span><u id="trSee">ببینشون</u></button><button type="button" class="go" id="trGo">همه رو بفرست</button><button type="button" class="del" id="trDel" hidden>پاکش کن</button></section>
 <section class="sheet" id="trSheet" role="dialog" aria-modal="true" aria-labelledby="trHead" hidden><header><h2 id="trHead">ضبطای نفرستاده</h2><button type="button" class="go" id="trAll">همه رو بفرست</button><button type="button" class="x" id="trX">بستن</button></header><div class="list"><div class="in" id="trList"></div></div></section>
 <!-- tray end -->
 <p class="toast" id="toast" role="status" aria-live="polite"></p>
@@ -326,7 +327,7 @@ const erase = id => cam('readwrite', tx => { tx.objectStore('takes').delete(id);
 // what the parts have in their own hands: a take that waits for «بفرست» in a part's dock, and those on their way behind it
 function held() {
   const o = {live: [], jobs: []};
-  PARTS.forEach(p => { const w = win(p); try { const h = w && w.__appTakes && w.__appTakes(); if (h) { if (h.live) o.live.push({id: h.live, p, send: h.send}); o.jobs.push(...h.jobs); } } catch (e) {} });
+  PARTS.forEach(p => { const w = win(p); try { const h = w && w.__appTakes && w.__appTakes(); if (h) { if (h.live) o.live.push({id: h.live, p, send: h.send, toss: h.toss}); o.jobs.push(...h.jobs); } } catch (e) {} });
   return o;
 }
 async function look() {
@@ -526,6 +527,10 @@ function paintTray() {
     $('trSee').hidden = moving;
     $('trLine').hidden = !moving;
     $('trGo').hidden = !go;
+    const one = !moving && idle.length === 1 ? idle[0].id : '';   // «بغلِ دکمه‌ی بفرستش یه دکمه‌ی پاکش کنم باشه» (27 Dec 2026): one take goes from here, several open the list, where each has its own
+    $('trDel').hidden = moving || !idle.length;
+    $('trDel').dataset.id = one;
+    if (!one || sure !== one) tell($('trDel'), one ? 'پاکش کن' : 'پاک کن');
     tell($('trGo'), go);
   }
   if (!$('trSheet').hidden) paintSheet(h);
@@ -571,6 +576,25 @@ function paintSheet(h) {
     if (x.dataset.v !== info + st) { x.dataset.v = info + st; x.textContent = info + ' · '; const b = document.createElement('b'); b.textContent = st; x.append(b); }
   });
 }
+let sure = '';
+// one take is erased from this browser: the first tap asks, the second one within four seconds does it
+async function wipe(t, b) {
+  if (sure !== t.id) { sure = t.id; b.textContent = b.id === 'trDel' ? 'مطمئنی؟' : 'مطمئنی؟ برنمی‌گرده'; setTimeout(() => { if (sure === t.id) { sure = ''; if (b.isConnected) b.textContent = 'پاکش کن'; } }, 4000); return; }
+  sure = '';
+  const h = held();
+  const hands = h.live.find(k => k.id === t.id && k.toss);   // it waits in a part's own dock: that part lets it go
+  if (hands) await hands.toss();
+  else if (h.jobs.indexOf(t.id) >= 0 || h.live.some(k => k.id === t.id)) { toast('این ضبط الان تو بخشِ خودش بازه؛ همون‌جا «پاکش کن» رو بزن.', 4200); return; }
+  await erase(t.id);
+  takes = takes.filter(k => k.id !== t.id);
+  line = line.filter(k => k !== t.id);
+  batch = batch.filter(k => k !== t.id);
+  store.set(QUEUE, queued().filter(k => k !== t.id));
+  store.set('tapagh.cam.hold', (store.get('tapagh.cam.hold', []) || []).filter(k => k !== t.id));
+  PARTS.forEach(p => { const w = win(p); try { if (w && w.__appSent) w.__appSent(); } catch (er) {} });
+  toast('پاکش کردم.', 2500);
+  paintTray();
+}
 function openSheet() { sheetKey = ''; $('trList').textContent = ''; $('trSheet').hidden = false; paintTray(); $('trX').focus({preventScroll: true}); back(); }
 function closeSheet() { $('trSheet').hidden = true; $('trList').querySelectorAll('video').forEach(shut); $('trList').textContent = ''; sheetKey = ''; back(); }
 function shut(v) { try { v.pause(); URL.revokeObjectURL(v.src); } catch (e) {} v.remove(); }
@@ -579,7 +603,7 @@ $('trX').addEventListener('click', closeSheet);
 const idleIds = () => { const h = held(); return takes.filter(t => h.jobs.indexOf(t.id) < 0 && line.indexOf(t.id) < 0).map(t => t.id); };
 $('trGo').addEventListener('click', () => { if (trouble && !job) { tries = 0; next = 0; trouble = ''; tick(); return; } sendThese(idleIds()); });
 $('trAll').addEventListener('click', () => sendThese(idleIds()));
-let sure = '';
+$('trDel').addEventListener('click', () => { const t = takes.find(k => k.id === $('trDel').dataset.id); if (t) wipe(t, $('trDel')); else openSheet(); });
 $('trList').addEventListener('click', async e => {
   const b = e.target.closest('button'), x = e.target.closest('.take'), t = x && takes.find(k => k.id === x.dataset.id);
   if (!b || !t) return;
@@ -599,18 +623,7 @@ $('trList').addEventListener('click', async e => {
     l.href = u; l.download = t.name; document.body.append(l); l.click(); l.remove();
     setTimeout(() => URL.revokeObjectURL(u), 120000);
   } else if (a === 'drop') {
-    if (sure !== t.id) { sure = t.id; b.textContent = 'مطمئنی؟ برنمی‌گرده'; setTimeout(() => { if (sure === t.id) { sure = ''; if (b.isConnected) b.textContent = 'پاکش کن'; } }, 4000); return; }
-    sure = '';
-    const h = held();
-    if (h.jobs.indexOf(t.id) >= 0 || h.live.some(k => k.id === t.id)) { toast('این ضبط الان تو بخشِ خودش بازه؛ همون‌جا «دوباره» رو بزن.', 4200); return; }
-    await erase(t.id);
-    takes = takes.filter(k => k.id !== t.id);
-    line = line.filter(k => k !== t.id);
-    batch = batch.filter(k => k !== t.id);
-    store.set(QUEUE, queued().filter(k => k !== t.id));
-    store.set('tapagh.cam.hold', (store.get('tapagh.cam.hold', []) || []).filter(k => k !== t.id));
-    PARTS.forEach(p => { const w = win(p); try { if (w && w.__appSent) w.__appSent(); } catch (er) {} });
-    paintTray();
+    wipe(t, b);
   }
 });
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('trSheet').hidden) { e.preventDefault(); closeSheet(); } });

@@ -122,6 +122,7 @@ body:has(.fr.mini[data-film=side]) :is(.feed,.read){left:calc(var(--ftw,290px) +
 .dbtns{display:flex;flex-wrap:wrap;gap:8px}
 .dbtn{min-height:42px;padding:0 15px;border-radius:99px;border:1.5px solid rgba(255,255,255,.5);background:none;color:#fff;font-size:14px;line-height:1.5;font-weight:800;white-space:nowrap;touch-action:manipulation;-webkit-appearance:none;appearance:none}
 .dbtn.stop{background:var(--rec);border-color:var(--rec)}
+.dbtn.del{border-color:#ff8f8f;color:#ffb4b4}
 .dbtn.ok{background:#fff;color:#0d0f13;border-color:#fff}
 .dbtn:focus-visible{outline:3px solid #fff;outline-offset:2px}
 /* one question before a new take takes the place of an old one */
@@ -1001,6 +1002,14 @@ function lookAt() {
   bar(true, 'برگشت');
   paint();
 }
+async function toss() {   // «پاکش کن» beside «بفرست»: this take goes for good, and nothing new is recorded
+  const u = live;
+  if (!waiting() || asking || busy) return;
+  if (!(await ask('این ضبط پاک بشه؟ دیگه برنمی‌گرده.')) || live !== u || !waiting()) return;
+  await letGo(u);
+  toast('پاکش کردم.', 2500);
+  refreshLeft();
+}
 async function again() {
   const u = live;
   if (!waiting() || asking || busy) return;
@@ -1248,6 +1257,7 @@ function paintLive() {
       if (u.kept) add('ok', 'close', 'باشه');
       else if (u.noInbox) add('ok', 'save', 'ذخیره تو گوشی');
       else add('ok', 'send', 'بفرست برای ادیت');
+      if (!u.kept) add('del', 'toss', 'پاکش کن');   // «بغلِ دکمه‌ی بفرستش یه دکمه‌ی پاکش کنم باشه», 27 Dec 2026
       add('', 'look', 'ببینمش');
       add('', 'again', 'دوباره');
     } else if (u.phase === 'err') {
@@ -1363,6 +1373,7 @@ $('dock').addEventListener('click', e => {
   else if (a === 'send') send();
   else if (a === 'save') keep();
   else if (a === 'look') lookAt();
+  else if (a === 'toss') toss();
   else if (a === 'again') again();
   else if (a === 'close') closeLive();
   else if (a === 'retry') { const c = u.card; live = null; record(c); }
@@ -1392,7 +1403,7 @@ window.addEventListener('popstate', () => {
 });
 /* for the one app: what is going on here, what its back button does here (dry: only says whether there is anything), and a second tap on this part's own button */
 /* for the app's one list of takes: what this page has in its own hands now; and a call when a take of this page has gone from that list */
-window.__appTakes = () => ({live: waiting() && live.take ? live.take.id : '', jobs: jobs.filter(u => u.take).map(u => u.take.id), send() { if (waiting()) send(); }});
+window.__appTakes = () => ({live: waiting() && live.take ? live.take.id : '', jobs: jobs.filter(u => u.take).map(u => u.take.id), send() { if (waiting()) send(); }, async toss() { if (waiting()) await letGo(live); }});
 window.__appSent = () => { refreshLeft(); };
 window.__appState = () => {
   const s = full && full.phase === 'full' ? st(full) : null;

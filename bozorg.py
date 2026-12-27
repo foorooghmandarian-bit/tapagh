@@ -3,9 +3,9 @@
 #   python3 bozorg.py            all parts          python3 bozorg.py ketab link            only these
 import re, sys, os
 HERE = os.path.dirname(os.path.abspath(__file__)) + '/'
-PARTS = ['ketab', 'video', 'khalaghiat', 'link', 'sher', 'avaz', 'duo']
+PARTS = ['ketab', 'video', 'khalaghiat', 'link', 'sher', 'avaz', 'duo', 'pod']   # pod = the podcast page, the first page of the site
 A, Z = '/* bozorg: larger writing, wider boxes (bozorg.py) */', '/* bozorg end */'
-CALM = re.compile(r'\.pill|\.undo|\.toast|\.bar\b|\.dock|\.drow|\.dbtn|\.ask|\.cov|\.stick|\.type|\.part\b|\.up\b')   # the buttons that stand in one row, and drawn covers: only a little, or as they are
+CALM = re.compile(r'\.pill|\.undo|\.toast|\.bar\b|\.dock|\.drow|\.dbtn|\.ask|\.cov|\.stick|\.type|\.part\b|\.up\b|\.sz\b|\.g3|\.nav3|\.key\b|\.clock|kbd')   # the buttons that stand in one row, and drawn covers: only a little, or as they are
 def grow(n, calm=False):
     if calm: return n + 1 if n < 17 else n
     if n < 14: return n + 1.75
@@ -44,7 +44,15 @@ OWN = {
 .toc small{font-size:15px}''',
 'link': '''.give .gin{padding-inline:max(11px,2.8vw)}
 #jobs b,#pages b,#lasts b{font-size:19px}''',
-'duo': '''.rcol{padding-inline:max(11px,2.8vw)}''',
+'duo': '''.rcol{padding-inline:max(11px,2.8vw)}
+.wrap{padding-inline:10px}
+.give{padding-inline:13px}
+textarea{padding-inline:12px}''',
+'pod': '''.in{padding-inline:11px}
+.script-body{padding-inline:max(12px,calc(50% - 360px))}
+.rows .t{font-size:19.5px;-webkit-line-clamp:3}
+.sheet{padding-inline:12px}
+.sheet textarea{font-size:20px;line-height:1.85}''',
 # «پیج‌ها» is built by its own maker, which calls larger() itself with these: the box that holds a reel's words goes from edge to edge of the phone
 'pages': '''.reel .orig,.tie,.tie.up{margin-inline:calc(-1*max(11px,2.8vw));padding-inline:max(13px,3.4vw);border-radius:0}
 .reel .orig{padding-block:16px 20px}
@@ -73,6 +81,6 @@ def larger(t, own=''):   # the whole page in, the whole page out
     return t[:i] + css.rstrip('\n') + '\n' + block(css[k:], own) + t[j:]
 if __name__ == '__main__':
     for p in sys.argv[1:] or PARTS:
-        f = HERE + p + '/index.html'; t = open(f, encoding='utf8').read(); n = larger(t, OWN.get(p, ''))
+        f = HERE + ('' if p == 'pod' else p + '/') + 'index.html'; t = open(f, encoding='utf8').read(); n = larger(t, OWN.get(p, ''))
         if n != t: open(f, 'w', encoding='utf8').write(n)
         print(p, 'larger' if n != t else 'as it was')

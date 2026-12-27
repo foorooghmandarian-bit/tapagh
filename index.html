@@ -258,6 +258,74 @@ body[data-view=rec] .toast{bottom:auto;top:max(60px,env(safe-area-inset-top,0px)
 @media (max-width:365px){.g3{grid-template-columns:70px 1fr 70px;gap:7px}.g3 .y{font-size:21px;gap:8px}.nav3 .key{font-size:14px}.lead .o{gap:13px}.all{padding-inline-start:9px}}
 @media (max-height:560px){.key.main{min-height:58px}.g3 .key{min-height:60px}.g3 .side{flex-direction:row;gap:5px}#wave{height:66px}.script-body{padding-top:10px}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+/* bozorg: larger writing, wider boxes (bozorg.py) */
+body{font-size:18.25px}
+.bk{font-size:17.25px}
+.pill{font-size:15px}
+.big{font-size:clamp(30.24px,8.29vw,38.08px)}
+.say{font-size:17.75px}
+.h{font-size:22.5px}
+.h small{font-size:16.25px}
+span.cov{font-size:24px}
+.lead .cov{font-size:44px}
+.lead .w{font-size:16.75px}
+.lead .t{font-size:clamp(25px,7.12vw,31.25px)}
+.lead .m{font-size:16.75px}
+.go{font-size:22.5px}
+.lead .more{font-size:16.75px}
+.rows .t{font-size:20.62px}
+.rows .w{font-size:16.25px}
+.all{font-size:16.25px}
+.rows.s .cov{font-size:19px}
+.show .cov{font-size:38px}
+.show h1{font-size:clamp(25.76px,7.17vw,33.6px)}
+.show p{font-size:17.25px}
+.eps .n{font-size:23.75px}
+.fold{font-size:21.25px}
+.note{font-size:17.25px}
+.st{font-size:15.25px}
+.rh .cov{font-size:16px}
+.rh p{font-size:16.75px}
+.sz button:first-child{font-size:21px}
+.sz button:last-child{font-size:15px}
+.script-body .end{font-size:17.25px}
+.readout{font-size:17.25px}
+.clock{font-size:18px}
+.sample-tag{font-size:14.75px}
+.info{font-size:16.75px}
+.steps{font-size:18.25px}
+.key{font-size:17px}
+.key.main{font-size:22px}
+.g3 .side{font-size:15.5px}
+.g3 .y{font-size:24px}
+.nav3 .key{font-size:16px}
+.banner p{font-size:17.75px}
+.fin h1{font-size:32.48px}
+.fin p{font-size:18.25px}
+.send{font-size:17.75px}
+.send .key{font-size:15.5px}
+.nxt small{font-size:16.25px}
+.nxt b{font-size:22.5px}
+.switch-row small{font-size:16.75px}
+.seg span{font-size:17.25px}
+.field label{font-size:16.75px}
+.key-out small{font-size:14.5px}
+.link-btn{font-size:17.25px}
+.sheet h2{font-size:23.52px}
+.kbd-help h3{font-size:17px}
+.kbd-help dl{font-size:15.5px}
+.toast{font-size:16px}
+@media (max-width:365px){.g3 .y{font-size:21px}}
+@media (max-width:365px){.nav3 .key{font-size:15px}}
+.col{padding-inline:max(11px,2.8vw)}
+.txt p,.cap p,.own{line-height:1.95}
+.own{padding-inline:11px}
+.in{padding-inline:11px}
+.script-body{padding-inline:max(12px,calc(50% - 360px))}
+.rows .t{font-size:19.5px;-webkit-line-clamp:3}
+.sheet{padding-inline:12px}
+.sheet textarea{font-size:20px;line-height:1.85}
+/* bozorg end */
 </style>
 </head>
 <body data-state="idle" data-view="home">
@@ -388,7 +456,7 @@ window.__say = (msg, ms, label, run) => {
   if (ms !== 0) sayTimer = setTimeout(() => t.classList.remove('on'), ms || 3500);
 };
 
-let size = Number(lsGet(SIZE, 21)) || 21;
+let size = Number(lsGet(SIZE, 25)) || 25;
 function applySize(){ $('scriptBody').style.setProperty('--script-size', size + 'px'); }
 
 function render(){

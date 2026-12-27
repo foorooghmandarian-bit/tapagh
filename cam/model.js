@@ -37,7 +37,9 @@ function keep(key, id, v) {   // the last sixty takes, no more
 }
 const raw = id => { const v = id ? all(KEY)[id] : ''; return typeof v === 'string' ? v : ''; };   // what he sees in the box
 /* what goes along with the take. «خیلی ساده» is his name for the Cyrus look («sabke cyrus khoobe esme sabkesho bzrim kheili sade», 26 Dec 2026): the other name goes with it, so that nobody takes it for «ساده» with a wish */
-const get = id => raw(id).replace(/^\s*خیلی[\s\u200c]*ساده(?!\s*\()/, 'خیلی ساده (سیروس)');
+const get = (id, name) => raw(id).trim().replace(/^خیلی[\s\u200c]*ساده(?!\s*\()/, 'خیلی ساده (سیروس)') || usual(name);
+/* what a take is made in when he names nothing: «hrchi video omad aval sade edit mizni mizari to page e marboot be khodesh» (27 Dec 2026, 16:42), said about the pages and the texts of his books */
+const usual = name => /^(page|ketab|reel)-/.test(String(name || '')) ? 'ساده' : '';
 const set = (id, text) => { if (id) keep(KEY, id, String(text || '').replace(/\s+/g, ' ').slice(0, 160)); };
 const song = id => { const v = id ? all(SKEY)[id] : ''; return LOUD.some(x => x[0] === v) ? v : ''; };
 const setSong = (id, v) => { if (id) keep(SKEY, id, LOUD.some(x => x[0] === v) ? v : ''); };
@@ -101,7 +103,8 @@ function at(el, id, name) {
   el.classList.add('mdl'); el.dataset.take = id; el.hidden = false; el.textContent = '';
   const i = document.createElement('input');
   i.type = 'text'; i.dir = 'auto'; i.autocomplete = 'off'; i.enterKeyHint = 'done'; i.maxLength = 160; i.value = raw(id);
-  i.placeholder = /^page-/.test(String(name || '')) ? 'مدلِ ادیت؛ خالی باشه، «خیلی ساده» می‌شه' : 'مدلِ ادیت، اگه خواستی (مثلاً سلطانی)';   // the takes of «پیج‌ها» are made in the Cyrus look («fln hamaro sabke cyrus edit bzn», 26 Dec 2026) i.setAttribute('aria-label', 'مدلِ ادیت، اگه خواستی');
+  i.placeholder = usual(name) ? 'مدلِ ادیت؛ خالی باشه، «ساده» می‌شه' : 'مدلِ ادیت، اگه خواستی (مثلاً سلطانی)';
+  i.setAttribute('aria-label', 'مدلِ ادیت، اگه خواستی');
   const c = document.createElement('div'); c.className = 'mch'; c.setAttribute('role', 'group'); c.setAttribute('aria-label', 'مدل‌های ادیت');
   NAMES.forEach(n => { const b = document.createElement('button'); b.type = 'button'; b.textContent = n; c.append(b); });
   i.addEventListener('input', () => { set(id, i.value); paint(el); });

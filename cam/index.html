@@ -188,7 +188,7 @@ body.recording .ctl .shp,body.recording .ctl .trn{visibility:hidden}
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script src="shape.js?v=20261225b"></script>
-<script src="model.js?v=20261226b"></script>
+<script src="model.js?v=20261227a"></script>
 <script>
 (() => {
 'use strict';
@@ -781,7 +781,7 @@ async function sendTake() {
     seconds: Math.round(t.secs || 0), w: canCanvas ? (t.src && t.src.out || [OUT_W])[0] : null, h: canCanvas ? (t.src && t.src.out || [0, OUT_H])[1] : null, src: t.src || null, sentAt: new Date().toISOString()};
   const m = about(script) || {};
   ['ver', 'ed', 'reel', 'pv', 'sr', 'part', 'book', 'text', 'pg', 'pn', 'at', 'cap', 'cover'].forEach(x => { if (m[x]) meta[x] = m[x]; });
-  const style = String((window.EditModel ? EditModel.get(t.id) : (ls.get('tapagh.cam.style', {}) || {})[t.id]) || '').trim();   // «مدلِ ادیت»: what he wrote or picked under the send button
+  const style = String((window.EditModel ? EditModel.get(t.id, meta.f || meta.k) : (ls.get('tapagh.cam.style', {}) || {})[t.id]) || '').trim();   // «مدلِ ادیت»: what he wrote or picked under the send button
   if (style) meta.style = style.slice(0, 160);
   const song = (ls.get('tapagh.cam.song', {}) || {})[t.id];   // «آهنگ»: the reel's own song under his voice, louder, softer or none
   if (/^(louder|softer|none)$/.test(song || '')) meta.song = song;

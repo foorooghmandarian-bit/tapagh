@@ -388,7 +388,7 @@ async function sendOne(t) {
     if (!st || !st.uid || st.parts !== parts || st.size !== total || !Array.isArray(st.got)) st = {uid: 'v' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7), parts, size: total, got: []};
     const f = String(t.name || '').replace(/-\d{4}-\d{4}\.[a-z0-9]+$/i, ''), p = partOf(t), m = t.m || {k: f, f, t: '', p: p ? p.n : ''}, out = (t.src && t.src.out) || [null, null];
     const meta = {v: 1, app: 'tapagh-cam', k: m.k || f, t: m.t || '', p: m.p || '', f: m.f || f, seconds: Math.round(t.secs || 0), w: out[0], h: out[1], src: t.src || null, sentAt: new Date().toISOString()};
-    ['ver', 'ed', 'reel', 'text', 'pg', 'pn', 'at', 'cap', 'cover'].forEach(x => { if (m[x]) meta[x] = m[x]; });
+    ['ver', 'ed', 'reel', 'pv', 'sr', 'part', 'book', 'text', 'pg', 'pn', 'at', 'cap', 'cover'].forEach(x => { if (m[x]) meta[x] = m[x]; });
     const style = String((window.EditModel ? EditModel.get(t.id) : (store.get('tapagh.cam.style', {}) || {})[t.id]) || '').trim();   // «مدلِ ادیت»: what he wrote or picked under the send button
     if (style) meta.style = style.slice(0, 160);
     const song = (store.get('tapagh.cam.song', {}) || {})[t.id];   // «آهنگ»: the reel's own song under his voice, louder, softer or none

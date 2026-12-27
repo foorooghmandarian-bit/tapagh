@@ -5,6 +5,9 @@
    «Farsi bde chera english an»: it stands there in Persian, sentence by sentence (own.py's farsi(): the machine translator of his workbench, asked when he opens a card and for the one card after it); the English is behind a button.
    No text of the books is on the site: AT says where a passage begins and ends (a few words that stand only once in the book), IN which of its sentences are the tinted ones on the card (number of words and a checksum).
    Both are made by kt/own/make.py out of the card's EXACT sentences; a new set of cards needs its lines here, and a card without them simply has no «عینِ کتاب».
+   «Ghesmate eyne matne ketab chera enghad toolanie? Nemishe eyne matne ketabo ro bebori hey ta mese matnaye reel e mon dar biad ama taghiresh nadi?» (28 Dec 2026): for each of a card's two reels CUT says which of the book's sentences
+   stay (runs of words, by their number and a checksum), in the book's own order and without a changed word; that is what stands there first, the whole passage is behind a button. A card without a line in CUT shows the whole passage.
+   CUT is made by own/cutmake.py out of a list of sentence numbers.
    What was read and translated stays on this device (IndexedDB tapagh-own, one entry per card). Where no translation comes, the English stands there and «به فارسی» under a piece opens Google Translate with that piece. */
 (() => {
 'use strict';
@@ -200,6 +203,11 @@ feet: [[5, '1bbbur3', 0], [7, '37zgxs', 1], [10, '1kpbsuu', 2], [11, '1ffsdrt', 
 };
 const PDF = ['chase'];   // his copy of these is a PDF: the card gives the words to search for in it
 const BOOK = {masks2: 0, midnight2: 1, fault22: 2, priority22: 3, attention22: 4, behind22: 5, boredom222: 6, ghosted22: 7, limits22: 8, amends22: 9, enough222: 10, helper22: 0, beneath22: 2, corner22: 3, repair322: 4, disclose22: 5, alone22: 6, ifonly22: 7, agenda22: 8, silver22: 9, familiar22: 0, joy22: 3, imprint22: 4, overlap22: 7, resolved22: 8, distance22: 9, rescue22: 0, retired22: 3, horseplay22: 8, drift22: 9, retry22: 10, footsteps22: 0, insurance22: 2, unseen22: 3, blank22: 4, agreement22: 5, solitude22: 6, map22: 7, crying22: 8, undone22: 9, grades22: 10, silence222: 11, cynic22: 12, letthem22: 13, mirror22: 14, firsts22: 15, saturday22: 16, guard22: 17, doorway22: 18, advice222: 19, handoff22: 1, sabotage22: 11, suspicion22: 12, silence322: 13, gratitude22: 14, apart22: 15, bundling22: 16, movie22: 17, recall22: 18, detour22: 19, canceled22: 11, shark22: 12, pushback222: 13, positive22: 14, lying22: 15, adviser22: 16, control322: 17, nostalgia22: 18, secret22: 1, sorry22: 11, gossip22: 12, signpost22: 13, complain22: 14, habituate22: 15, memory22: 18, setback22: 1, replaced22: 11, splinter22: 15, streak22: 16, separate22: 1, reminder22: 16, wardrobe: 20, hug: 21, sorryyou: 22, stranger: 23, changehim: 24, child8: 25, narcex: 26, yesbut: 27, imago: 28, chase: 29, minutes21: 30, feet: 31};   // which book a card is from
+const CUT = {
+crying22: [[[[53,'1uj61pj']],[[42,'sv7e8a']]], [[[85,'ct8t0c']],[[23,'1tfc2ly'],[62,'1pbcdby']]]],
+silence222: [[[[26,'cgqrp7']],[[106,'11zr4cl']]], [[[46,'1jrduil']],[[5,'15ssgog']],[[5,'1dgf7mg']],[[5,'kajdq7']],[[5,'1xh64u4']],[[5,'ll9we9']],[[32,'13ckp75'],[18,'o0p8j8']],[[28,'1tznpi9'],[27,'1ud0z1s']]]],
+saturday22: [[[[27,'1fougmn']],[[37,'1xa67an']],[[34,'lnj1o9']]], [[[23,'1656x']],[[30,'w4mwv8']],[[62,'p6uud2'],[9,'14rh9d5']],[[72,'1ywwohd']]]]
+};
 const FIND = ['Fawning Why the Need to Please Makes Us Lose Ourselves--and', 'The Emotional Lives of Teenagers Raising Connected,', 'Guilt Free Reclaiming Your Life from Unreasonable', 'Mattering The Secret to Building a Life of Deep Connection', 'The Good Life Lessons from the World', 'Validation How the Skill Set That Revolutionized Psychology', 'The Joy of Solitude How to Reconnect with Yourself in an', 'The Grieving Brain (Mary-Frances OConnor)', 'Raising an Emotionally Intelligent Child (John Gottman,', 'The Power of Regret - How Looking Backward Moves Us Forward', 'The Perfection Trap The Power of Good Enough in a World', 'Too Sensitive Rejection, Resilience, and the Science of', 'Hope for Cynics The Surprising Science of Human Goodness', 'The Let Them Theory (Mel Robbins, Sawyer Robbins)', 'Toxic Positivity (Whitney Goodman)', 'Look Again The Power of Noticing What Was Always There', 'How To Change The Science Of Getting From Where You Are To', 'Addicted to Anxiety How to Break the Habit (Owen O', 'Why We Remember Unlocking Memory', 'Hidden Potential The Science of Achieving Greater Things', 'How to Not Die Alone The Surprising Science That Will Help', 'Passionate Marriage Keeping Love and Intimacy Alive in', 'Why Won', 'Mating in Captivity Unlocking Erotic Intelligence (Esther', 'The Lies We Tell Ourselves How to Face the Truth, Accept', 'Us (Terrence Real)', 'Psychobabble Viral Mental Health Myths the Truths to Set', 'Games People Play - The Basic Handbook of Transactional', 'Getting the Love You Want A Guide for Couples Third Edition', 'The Erotic Mind Unlocking the Inner Sources of Passion and', 'The All-Or-Nothing Marriage (Eli J. Finkel)', 'What Every BODY is Saying (Joe Navarro Marvin Karlins)'];   // how that book's file is called in his Drive
 const LIB = ['wardrobe', 'hug', 'sorryyou', 'stranger', 'changehim', 'child8', 'yesbut', 'imago', 'chase', 'minutes21', 'feet'];   // the book lies in his Drive folder library; every other one in the folder reel book inside it
 const fa = n => String(n).replace(/[0-9]/g, d => '۰۱۲۳۴۵۶۷۸۹'[d]);
@@ -221,6 +229,8 @@ const CSS = `
 .own mark{background:color-mix(in srgb,currentColor 17%,transparent);color:inherit;border-radius:4px;padding:.1em .15em;-webkit-box-decoration-break:clone;box-decoration-break:clone}
 .own .o-fa{display:inline-flex;align-items:center;min-height:42px;margin:0 0 22px;padding:0 15px;border:1.5px solid currentColor;border-radius:99px;background:none;color:inherit;font-family:inherit;font-size:14px;line-height:1.5;font-weight:800;text-decoration:none;white-space:nowrap;cursor:pointer;touch-action:manipulation}
 .own .o-fa:focus-visible,.own .o-find:focus-visible{outline:3px solid currentColor;outline-offset:2px}
+.own .o-row{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 22px}
+.own .o-row .o-fa{margin:0}
 .own .o-act{margin:0 0 6px;background:var(--k);color:var(--c);border-color:var(--k)}
 .own .o-wait{display:flex;align-items:center;gap:12px;margin:0 0 12px;font-size:15.5px;line-height:1.95}
 .own .o-wait i{flex:none;width:22px;height:22px;border:3px solid color-mix(in srgb,currentColor 30%,transparent);border-top-color:currentColor;border-radius:50%;animation:o-turn 1s linear infinite}
@@ -319,7 +329,7 @@ async function readBook(file) {   // the cards whose passage stands in this book
   const F = P.map(flat), got = [];
   for (const id of Object.keys(AT)) {
     const parts = cut(P, F, AT[id]);
-    if (parts) { await keep(id, {at: JSON.stringify(AT[id]), parts}); got.push(id); }
+    if (parts) { await keep(id, {...(await had(id) || {}), at: JSON.stringify(AT[id]), parts}); got.push(id); }
   }
   return got;
 }
@@ -412,7 +422,7 @@ async function run(code) {   // a few lines in a room of their own over there; t
 let prog = '';
 async function over(what, a) {   // one of the two jobs of own.py: give (the passages) or farsi (their translation)
   if (!prog) {
-    try { const r = await fetch('own.py?v=5faa3bbf'); if (!r.ok) throw Error(r.status); prog = await r.text(); } catch (e) { throw oops('net', e && e.message); }
+    try { const r = await fetch('own.py?v=4008cd4b'); if (!r.ok) throw Error(r.status); prog = await r.text(); } catch (e) { throw oops('net', e && e.message); }
     if (!/^def give\(A\)/m.test(prog)) { prog = ''; throw oops('page'); }
   }
   const o = await run(prog + '\nOUT = ' + what + "(json.loads(base64.b64decode('" + b64(JSON.stringify(a)) + "').decode()))");
@@ -426,34 +436,63 @@ function fromDrive(id) {   // the passages of all cards of this card's book, out
     const at = {};
     Object.keys(BOOK).forEach(i => { if (BOOK[i] === n && !PDF.includes(i)) at[i] = AT[i]; });
     const o = await over('give', {find: FIND[n], at});
-    for (const i of Object.keys(o.cards)) if (AT[i] && !((await had(i)) || {}).fa) await keep(i, {at: JSON.stringify(AT[i]), parts: o.cards[i]});
+    for (const i of Object.keys(o.cards)) if (AT[i] && !(await had(i))) await keep(i, {at: JSON.stringify(AT[i]), parts: o.cards[i]});
     store.set(USED, 1);
   })().finally(() => { delete way[n]; });
 }
-function toFarsi(id) {   // one card's passage in Persian; its tinted sentences go marked, with the Persian they have on the card
-  return turn[id] = turn[id] || (async () => {
-    const v = await had(id), own = typeof EXACT === 'undefined' ? {} : EXACT[id] || {}, S = [...new Set([...(own.me || []), ...(own.book || [])])], k = [];
-    const p = v.parts.flat().map(t => {
+let exact = () => null;   // the page's own list of the sentences that it took from the book (id -> {me, book}); the page hands it over with show() and ready()
+function words(t) { const T = []; t.replace(/[\p{L}\p{N}]+/gu, (w, i) => { T.push([i, i + w.length, w.toLowerCase()]); return w; }); return T; }
+const cutKey = (id, k) => CUT[id] && CUT[id][k - 1] ? JSON.stringify(CUT[id][k - 1]) : '';
+function short(v, id, k) {   // what is left of the passage for this reel, word for word: ['a paragraph', …]; null = no cut for it, or his file reads differently
+  if (!cutKey(id, k)) return null;
+  const P = v.parts.flat().map(t => [t, words(t)]);
+  const run = ([n, h]) => {
+    for (const [t, T] of P) for (let i = 0; i + n <= T.length; i++) if (sum(T.slice(i, i + n).map(w => w[2])) === h) {
+      let x = T[i][0], y = T[i + n - 1][1];
+      while (x > 0 && /[“‘"'([]/.test(t[x - 1])) x--;
+      while (y < t.length && /[.,!?…:;"”’')\]]/.test(t[y])) y++;
+      return t.slice(x, y);
+    }
+    return '';
+  };
+  const out = CUT[id][k - 1].map(p => p.map(run));
+  return out.flat().includes('') ? null : out.map(p => p.join(' '));
+}
+const inFa = (v, id, k) => { const x = v && v.short && v.short[k]; return x && x.c === cutKey(id, k) ? x.fa : null; };   // its translation, made for this very cut
+function toFarsi(id, k) {   // the passage in Persian (k: only what is left of it for this reel); the sentences that stand on the card go marked, with the Persian they have there
+  const job = id + '/' + (k || 0);
+  return turn[job] = turn[job] || (async () => {
+    const v = await had(id), cut = k ? short(v, id, k) : null, own = exact(id) || {}, S = [...new Set([...(own.me || []), ...(own.book || [])])], known = [];
+    const p = (cut || v.parts.flat()).map(t => {
       let o = '', at = 0;
-      for (const [a, z, in1] of spans(t, id)) { in1.forEach(([x, y, n]) => { if (S[n]) k.push([t.slice(x, y), S[n]]); }); o += t.slice(at, a) + '⟦' + t.slice(a, z) + '⟧'; at = z; }
+      for (const [a, z, in1] of spans(t, id)) { in1.forEach(([x, y, n]) => { if (S[n]) known.push([t.slice(x, y), S[n]]); }); o += t.slice(at, a) + '⟦' + t.slice(a, z) + '⟧'; at = z; }
       return o + t.slice(at);
     });
-    const o = await over('farsi', {p, k});
+    const o = await over('farsi', {p, k: known, ...(cut ? {short: 1} : {})});
     if (!Array.isArray(o.fa) || o.fa.length !== p.length) throw oops('fa');
+    const now = await had(id) || v;   // the other reel's may have come meanwhile
     let i = 0;
-    await keep(id, {at: v.at, parts: v.parts, fa: v.parts.map(ps => ps.map(() => o.fa[i++]))});
-  })().finally(() => { delete turn[id]; });
+    await keep(id, cut ? {...now, short: {...now.short, [k]: {c: cutKey(id, k), fa: o.fa}}} : {...now, fa: v.parts.map(ps => ps.map(() => o.fa[i++]))});
+  })().finally(() => { delete turn[job]; });
 }
 let going = false, reads = '';
 const lost = new Set();
-async function rest(o, now) {   // quietly, one after the other: the card after the one he reads, in Persian too; then the English of the others
+const lacks = async id => {   // what a card still needs before he opens it: the passage, or the Persian of what he would see first
+  const v = await had(id);
+  if (!v) return fromDrive;
+  if (!CUT[id]) return v.fa ? null : toFarsi;
+  for (const k of [1, 2]) if (short(v, id, k) && !inFa(v, id, k)) return i => toFarsi(i, k);
+  return null;
+};
+async function rest(o, now) {   // quietly, one after the other: the other reel of the card he reads and the card after it, in Persian too; then the English of the others
   if (now) reads = now;
   if (going || !held()) return;
   going = true;
   try {
     for (;;) {
-      const ids = o.ids().filter(id => AT[id] && !PDF.includes(id) && !lost.has(id)), next = ids[ids.indexOf(reads) + 1], v = next && await had(next);
-      let id = next, job = !next ? null : !v ? fromDrive : !v.fa ? toFarsi : null;
+      const ids = o.ids().filter(id => AT[id] && !PDF.includes(id) && !lost.has(id)), next = ids[ids.indexOf(reads) + 1];
+      let id = CUT[reads] && ids.includes(reads) ? reads : next, job = id ? await lacks(id) : null;
+      if (!job && id !== next && next) job = await lacks(id = next);
       if (!job) for (const x of ids) if (!(await had(x))) { id = x; job = fromDrive; break; }
       if (!job) break;
       while (o.busy() || document.hidden) await sleep(4000);
@@ -501,22 +540,28 @@ function piece(ps, id) {
   return box;
 }
 const TINT = ' جمله‌های رنگی همونایی‌ان که تو متنِ کارت هم هستن.';
-function text(box, id, v, eng) {   // the passage in Persian, or in the book's own English
-  const b = el('button', 'o-fa', eng ? 'فارسیش رو نشون بده' : 'انگلیسیش رو نشون بده');
-  b.type = 'button';
-  b.addEventListener('click', () => { text(box, id, v, !eng); });
-  box.replaceChildren(el('p', 'o-say', (eng ? 'این عینِ متنِ انگلیسیِ خودِ کتابه، از رو فایلِ خودت.' : 'این متنِ خودِ کتابه، جمله به جمله، از رو فایلِ خودت. ترجمه‌ش کارِ مترجمِ ماشینیه.') + TINT), b);
-  v.parts.forEach((ps, i) => {
+function text(box, c, o, v, k, full, eng) {   // in Persian, or in the book's own English; what is left of the passage for this reel, or all of it
+  const id = c.id, cut = full ? null : short(v, id, k), parts = cut ? [cut] : v.parts, fas = cut ? [inFa(v, id, k)] : v.fa, row = el('div', 'o-row');
+  const put = (t, f) => { const b = el('button', 'o-fa', t); b.type = 'button'; b.addEventListener('click', f); row.append(b); };
+  put(eng ? 'فارسیش رو نشون بده' : 'انگلیسیش رو نشون بده', () => { text(box, c, o, v, k, full, !eng); });
+  if (cutKey(id, k)) put(full ? 'کوتاهش رو نشون بده' : 'کلِ این تیکه رو نشون بده', () => { open(c, box, o, k, !full); });
+  const tail = eng ? '' : ' ترجمه‌ش کارِ مترجمِ ماشینیه.';
+  box.replaceChildren(el('p', 'o-say', cut ? 'این جمله‌های خودِ کتابه، از رو فایلِ خودت. فقط بریدمش که اندازه‌ی ریل بشه؛ هیچ کلمه‌ایش عوض نشده.' + tail
+    : (eng ? 'این عینِ متنِ انگلیسیِ خودِ کتابه، از رو فایلِ خودت.' : 'این متنِ خودِ کتابه، جمله به جمله، از رو فایلِ خودت.' + tail) + TINT), row);
+  let n = 0;
+  parts.forEach((ps, i) => {
     if (i) box.append(el('hr', 'o-gap'));
     const d = el('div', eng ? 'o-en' : 'o-tx');
     if (eng) d.lang = 'en';
     ps.forEach((p, j) => {
-      const t = eng ? '' : v.fa[i][j], x = t ? farsi(t) : para(p, id);
+      const t = eng ? '' : fas[i][j], x = cut ? el('p', '', t ? t.replace(/[⟦⟧]/g, '') : p) : t ? farsi(t) : para(p, id);
       if (!eng && !t) x.lang = 'en';
+      n += x.textContent.split(/\s+/).filter(Boolean).length;
       d.append(x);
     });
     box.append(d);
   });
+  if (cut) box.append(el('p', 'o-small', 'حدودِ ' + fa(Math.max(5, Math.round(n / 2.5 / 5) * 5)) + ' ثانیه'));
 }
 function english(box, id, v, note, act) {   // no translation came: the English, in pieces that Google can translate
   const b = el('button', 'btn o-act', act[0]);
@@ -566,14 +611,15 @@ function ask(box, c, o, note, act) {
       await new Promise(r => setTimeout(r, 30));
       try { got.push(...await readBook(files[i])); } catch (e) { bad++; }
     }
-    if (await had(c.id)) { open(c, box, o); return; }
+    if (await had(c.id)) { open(c, box, o, +box.dataset.k || 0); return; }
     ask(box, c, o, typeof DecompressionStream === 'undefined' ? 'مرورگرت قدیمیه و نمی‌تونه کتاب رو باز کنه. به‌روزش کن و دوباره امتحان کن.'
       : bad === files.length ? 'این فایل باز نشد. فایلِ EPUBِ خودِ کتاب رو بده:'
       : got.length ? (files.length > 1 ? 'کتابِ این کارت توشون نبود، ولی متنِ ' : 'این فایل کتابِ این کارت نبود، ولی متنِ ') + fa(got.length) + ' تا کارتِ دیگه درست شد. کتابِ این یکی اینه:'
       : 'این فایل کتابِ این کارت نبود. کتابش اینه:');
   });
 }
-async function open(c, box, o) {
+async function open(c, box, o, k, full) {   // k = which of the card's two reels this is (0: the card is one reel)
+  if (o.exact) exact = o.exact;
   const here = () => box.isConnected && box.dataset.c === c.id, wait = t => {
     if (!here()) return;
     const w = el('p', 'o-wait');
@@ -582,13 +628,15 @@ async function open(c, box, o) {
     box.replaceChildren(w);
   };
   box.dataset.c = c.id;
+  box.dataset.k = k || 0;
   let v = await had(c.id), err = null;
-  if (v && v.fa) { text(box, c.id, v); rest(o, c.id); return; }
+  const cut = () => full || !v ? null : short(v, c.id, k), there = () => v && (cut() ? inFa(v, c.id, k) : v.fa);
+  if (there()) { text(box, c, o, v, k, full); rest(o, c.id); return; }
   if (PDF.includes(c.id)) { ask(box, c, o); return; }
   const sign = ['وصلش کن', async () => {
     if (o.holding()) { o.toast('یه ضبط هنوز نرفته تو درایو؛ اول اونو بفرست.', 4200); return; }
     try { await connect(); } catch (e) { o.toast(navigator.onLine ? 'وصل نشد. از بخشِ «لینک» وصلش کن، بعد برگرد همین‌جا.' : 'اینترنت قطعه. وصل که شد دوباره بزن.', 5000); }
-  }], again = ['دوباره', () => open(c, box, o)];
+  }], again = ['دوباره', () => open(c, box, o, k, full)];
   const LOGGED = 'این دستگاه هنوز به حسابِ Composio وصل نیست. یه بار وصلش کن، از اون به بعد متنِ کتابا خودش از درایوت میاد.';
   if (!v) {
     if (!held()) { ask(box, c, o, LOGGED, sign); return; }
@@ -607,17 +655,18 @@ async function open(c, box, o) {
     }
   }
   const NOFA = 'این دستگاه به حسابِ Composio وصل نیست و فارسیش بدونِ اون نمیاد. یه بار وصلش کن.';
-  if (!v.fa) {
-    if (!held()) { english(box, c.id, v, NOFA, sign); return; }
-    wait('دارم به فارسی برش می‌گردونم. ده، پونزده ثانیه طول می‌کشه.');
+  const eng = () => cut() ? {parts: [cut()]} : v;
+  if (!there()) {
+    if (!held()) { english(box, c.id, eng(), NOFA, sign); return; }
+    wait(cut() ? 'دارم به فارسی برش می‌گردونم. بیست ثانیه‌ای طول می‌کشه.' : 'دارم به فارسی برش می‌گردونم. ده، پونزده ثانیه طول می‌کشه.');
     err = null;
-    try { await toFarsi(c.id); } catch (e) { err = e; console.warn('own fa', e && e.code, e && e.message); }
+    try { await toFarsi(c.id, cut() ? k : 0); } catch (e) { err = e; console.warn('own fa', e && e.code, e && e.message); }
     v = await had(c.id);
   }
   if (here()) {
-    if (v.fa) text(box, c.id, v);
-    else if (err && err.code === 'login') english(box, c.id, v, NOFA, sign);
-    else english(box, c.id, v, navigator.onLine ? 'فارسیش این بار نیومد. یه بارِ دیگه بزن.' : 'اینترنت قطعه و فارسیش نیومد. وصل که شد دوباره بزن.', again);
+    if (there()) text(box, c, o, v, k, full);
+    else if (err && err.code === 'login') english(box, c.id, eng(), NOFA, sign);
+    else english(box, c.id, eng(), navigator.onLine ? 'فارسیش این بار نیومد. یه بارِ دیگه بزن.' : 'اینترنت قطعه و فارسیش نیومد. وصل که شد دوباره بزن.', again);
   }
   rest(o, c.id);
 }
@@ -627,7 +676,7 @@ window.KetabOwn = {
     if (!document.getElementById('ownCss')) { const s = el('style'); s.id = 'ownCss'; s.textContent = CSS; document.head.append(s); }
     return el('div', 'own');
   },
-  show: open,   // (card, its place, {ids(), busy(), holding(), toast()})
-  ready(o) { if (store.get(USED, 0)) setTimeout(() => rest(o), 5000); }   // he uses it: the cards on the page get their passages by themselves
+  show: open,   // (card, its place, {ids(), busy(), holding(), toast(), exact()}, which of its two reels)
+  ready(o) { if (o.exact) exact = o.exact; if (store.get(USED, 0)) setTimeout(() => rest(o), 5000); }   // he uses it: the cards on the page get their passages by themselves
 };
 })();

@@ -71,11 +71,21 @@ def give(A):
 # ---------- the same paragraphs in Persian («Farsi bde chera english an»): the machine translator of his own workbench, for him to read; it stays on his device
 HOW = """You are the translator in a reader's app. The reader is a Persian psychologist reading his own copy of a book; his English is weak. Translate the paragraphs below into Persian.
 - Translate every sentence, in the same order, completely and faithfully. Leave nothing out, add nothing, do not shorten, soften or explain.
-- Write the spoken Persian of an educated Tehrani, the way people really talk: می‌شه، می‌خوان، اون، رو، خونه، چیزایی که. Never bookish: no است، می‌باشد، آن‌ها، را، نمی‌توانند. Whole sentences, each with its verb; an idiom becomes the Persian idiom, not a word-for-word one.
+- Write the spoken Persian of an educated Tehrani, the way he would tell it to a friend across the table: می‌شه، می‌خوان، اون، رو، خونه، چیزایی که. Never bookish: no است، می‌باشد، آن‌ها، را، نمی‌توانند، موردعلاقه، به‌عنوانِ، علاوه‌بر، ایجاد کردن. Whole sentences, each with its verb.
+- Give what the sentence means in the way Persian says it, not the way English builds it: an idiom becomes the Persian idiom, a noun like “a simple observation” or “a clean break” becomes what people do (یه جمله‌ی ساده می‌گفت؛ حسابت رو با گذشته جدا کنی), and verbs stand together as people say them. Nothing that a listener would have to hear twice.
+- The reader is always «تو», never «شما»; so is anybody whom a friend, a parent or a partner talks to.
+- Who says or thinks it comes before the words, as Persian tells it: باباش می‌گه: «…»; کایل با خودش می‌گه: «…». Never «…»، باباش می‌گه.
+- No dashes: where English has one, a comma, a full stop or a new sentence. ه‌ی, never هٔ.
 - Every short vowel that the reading needs gets its kasra (کتابِ من، حرفِ دیگه). Names of people in Persian letters. For a term of psychology use the usual Persian word.
 - Speech and quotations in « ». No Latin letters, except the title of a book.
 - What stands between ⟦ and ⟧ also stands between ⟦ and ⟧ in the translation, exactly once each.
 - Each paragraph begins with its number and |. Answer with the same numbers, every paragraph on one line of its own, and nothing else.
+"""
+CHECK = """You are the editor of the Persian translation below, made for a reader's app. Lay every Persian paragraph beside its English one, sentence by sentence, and give the paragraph back corrected:
+- Who does what to whom, who is how old, what is denied, numbers, tenses: exactly as in the English. What is missing comes in, what was added goes out. Words that somebody says or thinks stand in « », all of them (“Something in me said ‘I can do this’” is «یه چیزی تو وجودم گفت می‌تونم»), with the one who says or thinks them before.
+- What nobody in Tehran would say aloud is said the way people say it, in spoken Persian (می‌شه، اون، رو، خونه). Slips of spelling and of kasra are put right (قراره, not قرارِ), and every verb fits its subject. The reader is «تو». No dashes.
+- What is already right stays, word for word and with its kasras. What stands between ⟦ and ⟧ stays there and unchanged, unless it does not fit into its sentence.
+- Answer with the same numbers and |, every paragraph on one line of its own, and nothing else: no remarks, no English.
 """
 def farsi(A):   # {'p': [paragraph, …], 'k': [[English of a tinted sentence, its Persian on the card], …]} -> {'fa': [paragraph or '', …]}
     from concurrent.futures import ThreadPoolExecutor
@@ -95,10 +105,17 @@ def farsi(A):   # {'p': [paragraph, …], 'k': [[English of a tinted sentence, i
         for m in re.finditer(r'(?m)^\s*(\d+)\s*\|\s*(.+?)\s*$', t or ''):
             i = int(m[1])
             if i in ids and not got[i] and fits(P[i], m[2]): got[i] = m[2]
-    with ThreadPoolExecutor(6) as x: list(x.map(lambda ids: ask(ids, 'low'), [b for b in bag if b]))
+    with ThreadPoolExecutor(6) as x: list(x.map(lambda ids: ask(ids, 'medium' if A.get('short') else 'low'), [b for b in bag if b]))   # what is cut to a reel is short, and it is what he reads first
     for k in range(2):   # what did not come, or came crooked, once more and in small portions
         left = [i for i in range(len(P)) if not got[i]]
         if not left: break
         with ThreadPoolExecutor(6) as x: list(x.map(lambda ids: ask(ids, 'medium'), [left[j:j + 3] for j in range(0, len(left), 3)]))
+    if A.get('short') and all(got):   # what he reads first is read once more against the English
+        q = CHECK + '\nENGLISH\n' + '\n'.join(f'{i}| {p}' for i, p in enumerate(P)) + '\n\nPERSIAN\n' + '\n'.join(f'{i}| {p}' for i, p in enumerate(got))
+        try: t, e = invoke_llm(q, 'medium')
+        except Exception: t = ''
+        for m in re.finditer(r'(?m)^\s*(\d+)\s*\|\s*(.+?)\s*$', t or ''):
+            i = int(m[1])
+            if i < len(P) and re.search(r'[A-Za-z]', P[i]) and fits(P[i], m[2]) and m[2].count('⟦') == got[i].count('⟦') and .6 < len(m[2]) / len(got[i]) < 1.7: got[i] = m[2]
     return pack({'fa': got} if sum(map(bool, got)) * 10 >= len(got) * 9 else {'err': 'fa'})   # a line or two may stay English, not more
 def pack(o): return 'LK1:' + base64.b64encode(zlib.compress(json.dumps(o, ensure_ascii=False, separators=(',', ':')).encode(), 9)).decode() + ':LK2'

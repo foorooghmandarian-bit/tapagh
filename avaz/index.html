@@ -86,6 +86,23 @@ bdi.en{font-weight:800}
 .fr{position:fixed;overflow:hidden;background:#000}
 .fr iframe{position:absolute;inset:0;width:100%;height:100%;border:0;background:#000}
 .fr.mini{z-index:41;left:max(12px,calc(50vw - 336px - var(--tw,90px)));bottom:calc(var(--dock,76px) + 10px);width:var(--tw,90px);height:var(--th,160px);border-radius:14px;box-shadow:0 0 0 2px #fff,0 8px 26px rgba(0,0,0,.55);pointer-events:none;transition:width .25s ease,height .25s ease}
+/* while he reads: his picture, larger, in a band of its own; the dock stands beside it, and the text ends above both */
+.fr.mini[data-film]{left:8px;bottom:max(8px,env(safe-area-inset-bottom,0px));border-radius:16px}
+body:has(.fr.mini[data-film]) .top{display:none}
+body:has(.fr.mini[data-film]) :is(.feed,.read){padding-bottom:0}
+body:has(.fr.mini[data-film=up]) .dock{padding-left:calc(var(--ftw,150px) + 18px);padding-right:8px;padding-bottom:max(8px,env(safe-area-inset-bottom,0px))}
+body:has(.fr.mini[data-film=up]) #dLive{min-height:calc(var(--fth,260px) - 2px);flex-direction:column;align-items:stretch;flex-wrap:nowrap}
+body:has(.fr.mini[data-film=up]) #dLive .dot{position:absolute;margin:9px 0 0}
+body:has(.fr.mini[data-film=up]) #dLive .t{padding-inline-start:20px}
+body:has(.fr.mini[data-film=up]) #dLive .say{flex:1 1 auto}
+body:has(.fr.mini[data-film]) #dLive .dbtns{flex-direction:column}
+body:has(.fr.mini[data-film]) #dLive .dbtn.stop{min-height:58px;font-size:19px;justify-content:center}
+body:has(.fr.mini[data-film=up]) :is(.feed,.read){bottom:max(calc(var(--fth,260px) + 18px + env(safe-area-inset-bottom,0px)),calc(var(--dock,0px) + 4px))}
+.fr.mini[data-film=lies]{bottom:calc(var(--dock,76px) + 8px)}
+body:has(.fr.mini[data-film=lies]) :is(.feed,.read){bottom:calc(var(--dock,76px) + var(--fth,130px) + 18px)}
+.fr.mini[data-film=side]{top:8px;bottom:auto;left:max(8px,env(safe-area-inset-left,0px))}
+body:has(.fr.mini[data-film=side]) .dock{right:auto;left:max(0px,calc(env(safe-area-inset-left,0px) - 8px));width:calc(var(--ftw,290px) + 16px);padding:0 8px 8px}
+body:has(.fr.mini[data-film=side]) :is(.feed,.read){left:calc(var(--ftw,290px) + 16px + max(8px,env(safe-area-inset-left,0px)))}
 .fr.bg{display:none}
 .fr.full{z-index:50;inset:0 0 calc(54px + env(safe-area-inset-bottom,0px)) 0}
 .bar{position:fixed;inset-inline:0;bottom:0;z-index:51;height:calc(54px + env(safe-area-inset-bottom,0px));display:flex;align-items:center;gap:12px;padding:0 12px env(safe-area-inset-bottom,0px);background:#0d0f13;border-top:1px solid rgba(255,255,255,.14)}
@@ -194,6 +211,7 @@ body{font-size:18.25px}
 .restore button{font-size:16.75px}
 .undo{font-size:15px}
 .undo button{font-size:15px}
+body:has(.fr.mini[data-film]) #dLive .dbtn.stop{font-size:19px}
 .bar button{font-size:15px}
 .bar span{font-size:14px}
 .drow .t{font-size:18px}
@@ -735,22 +753,40 @@ function until(fn, ms, u) {
     }, 100);
   });
 }
+/* the reading begins: the first line of the text moves up to the top edge, close to the lens, unless he has already moved the page himself */
+function toText(u) {
+  try {
+    const n = u === live && !u.gone && node(u.card);
+    if (!n || Math.abs(feed.scrollTop - n.offsetTop) > 60) return;
+    const a = [...n.querySelectorAll('.sr .say,.orig .first,.orig .whole,.hook,.txt')].find(e => e.offsetParent && e.textContent.trim());
+    if (a) feed.scrollTo({top: Math.max(0, feed.scrollTop + a.getBoundingClientRect().top - feed.getBoundingClientRect().top - 12), behavior: 'smooth'});
+  } catch (e) {}
+}
 // the picture of himself, upright like the reel it is recorded as: large while he gets ready, so that he can see how he sits in the frame, and
 // smaller while he reads. On a wide screen it stands in the empty margin beside the text and has room to stay large
 function size(u, big) {
   let on = false;
   try { on = doc(u).getElementById('cam').videoWidth > 0; } catch (e) {}
   const margin = innerWidth / 2 - 336 - 24, wide = margin >= 100;   // beside the 640px column
-  let th = !on ? 220 : big ? Math.min(innerHeight * 0.5, 460) : wide ? Math.min(innerHeight * 0.42, 380) : Math.min(innerHeight * 0.2, 170);
+  let th = !on ? 220 : big ? Math.min(innerHeight * 0.55, 500) : wide ? Math.min(innerHeight * 0.42, 380) : Math.max(170, Math.min(innerHeight * 0.42, 330, innerHeight - 330));
   th = Math.round(Math.min(th, (wide ? margin : innerWidth * 0.55) * 16 / 9));
   if (u.card.free) {
     u.box.classList.add('sing');
     th = Math.round(Math.max(160, Math.min(innerHeight - 54 - 92 - 40 - ($('dock').hidden ? 0 : $('dock').offsetHeight), (innerWidth - 24) * 16 / 9)));
   }
   let tw = Math.round(th * 9 / 16);
-  if (u.shape === 'h') { tw = Math.round(Math.min(wide ? margin : innerWidth * (big && on ? 0.86 : 0.5), th * 16 / 9)); th = Math.round(tw * 9 / 16); }   // «افقی»: a lying picture, as wide as there is room for
+  if (u.shape === 'h') { tw = Math.round(Math.min(wide ? margin : innerWidth * (big && on ? 0.92 : 0.66), 460)); th = Math.round(tw * 9 / 16); }   // «افقی»: a lying picture, as wide as there is room for
+  // he is reading: his picture stands in a band of its own at the foot of the page, beside the dock, and the text ends above it; with the phone on its side, picture and dock stand left of the text («Video ro ham bozorgatr kpnn bbinam chi az khodm malome», 27 Dec 2026)
+  const film = !on || big || wide || u.card.free ? '' : innerWidth > innerHeight ? 'side' : u.shape === 'h' ? 'lies' : 'up';
+  if (film === 'side') { tw = Math.round(Math.min(innerWidth * 0.42, u.shape === 'h' ? (innerHeight - 130) * 16 / 9 : (innerHeight - 130) * 9 / 16)); th = Math.round(u.shape === 'h' ? tw * 9 / 16 : tw * 16 / 9); }
+  if (u.film !== film) {
+    u.film = film; u.tw = 0;
+    if (film) u.box.dataset.film = film; else delete u.box.dataset.film;
+    if (film) setTimeout(() => toText(u), 260);
+  }
   if (u.tw === tw && u.th === th) return;
   u.tw = tw; u.th = th;
+  if (film) { const r = document.documentElement.style; r.setProperty('--ftw', tw + 'px'); r.setProperty('--fth', th + 'px'); setTimeout(fitDock, 60); }
   u.box.style.setProperty('--tw', tw + 'px');
   u.box.style.setProperty('--th', th + 'px');
 }

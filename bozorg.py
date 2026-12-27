@@ -38,7 +38,7 @@ ALL = '''.col{padding-inline:max(11px,2.8vw)}
 .txt p,.cap p,.own{line-height:1.95}
 .own{padding-inline:11px}'''
 OWN = {
-'ketab': '''.say{padding-inline:12px}''',
+'ketab': '''.sr .say,.txt .say{padding-inline:12px}''',
 'video': '', 'sher': '', 'avaz': '',
 'khalaghiat': '''.toc b{font-size:19px}
 .toc small{font-size:15px}''',

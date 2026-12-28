@@ -7,19 +7,29 @@
 (() => {
 'use strict';
 const CSS = `
-.mtn{position:fixed;inset:0;z-index:30;background:#0d0f13;color:var(--k);opacity:0;transition:opacity .17s linear}
-.mtn.in{opacity:1}
-.mtn.off{opacity:0;pointer-events:none;transition:opacity .24s ease}
-.mtn-s{position:absolute;inset:0 0 calc(var(--dock,0px) + 8px);overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;scrollbar-width:none;background:var(--mc);border-radius:0 0 22px 22px;outline:none}
+.mtn{position:fixed;inset:0;z-index:30;color:var(--k)}
+.mtn-b,.mtn-g,.mtn-f{position:absolute;opacity:0;transition:opacity .13s linear;pointer-events:none}
+.mtn.in :is(.mtn-b,.mtn-g,.mtn-f){opacity:1}
+.mtn-b{inset:0;background:#0d0f13;pointer-events:auto}
+.mtn-g,.mtn-s,.mtn-f{inset:0 0 calc(var(--dock,0px) + 8px);border-radius:0 0 22px 22px}
+.mtn-g{background:var(--mc)}
+.mtn-s{position:absolute;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;scrollbar-width:none;outline:none}
 .mtn-s::-webkit-scrollbar{display:none}
-.mtn-m{will-change:transform}
-.mtn.go .mtn-m{transition:transform .46s cubic-bezier(.2,.75,.2,1)}
-.mtn-f{position:absolute;inset-inline:0;bottom:calc(var(--dock,0px) + 8px);height:44px;border-radius:0 0 22px 22px;background:linear-gradient(transparent,var(--mc));pointer-events:none}
+.mtn-f{top:auto;height:44px;background:linear-gradient(transparent,var(--mc))}
+.mtn-was{opacity:0!important;transition:opacity .09s linear!important}   /* the words on the card itself, while their copies stand in the same place and then go up */
+.mtn.go .mtn-m{transition:transform .3s cubic-bezier(.2,.75,.2,1),opacity .2s linear}
+.mtn-k{will-change:transform}
+.mtn.go .mtn-k{transition:transform .42s cubic-bezier(.2,.75,.2,1) .09s,color .42s linear .09s}   /* every piece starts where it stands on the card and goes to its place here */
+.mtn.off{pointer-events:none}
+.mtn.off .mtn-m{opacity:0!important;transition:opacity .1s linear}   /* the end: first the words go, then the ground, so that two texts never lie over each other */
+.mtn.off :is(.mtn-b,.mtn-g,.mtn-f){opacity:0;transition:opacity .2s ease .07s}
+.fr.mini.end{opacity:0;transition:opacity .14s linear}
+.fr.mini.end iframe{opacity:0;transition:opacity .05s linear}
 .mtn .col{display:block;padding-block:calc(16px + env(safe-area-inset-top,0px)) 0}
 .mtn .col::after{content:"";display:block;height:46vh}
 .mtn :is(.reel,.orig,.tie,.sr){display:block;margin-block:0;padding-block:0;background:none;border:0;box-shadow:none}
 .mtn :is(.first,.last,.tie .say,.sr .say){display:block;margin:0 0 .7em;color:var(--my);font-weight:800}
-.mtn .sr .say{padding:0;border:0;background:none}
+.mtn .sr .say{padding-block:0;border:0;background:none}   /* the sides stay, so that its lines break as on the card */
 .mtn :is(.last:not(.first),.tie:not(.up) .say){margin:.7em 0 0}
 .mtn .hook{margin:0 0 14px}
 .mtn .txt{display:block}
@@ -48,11 +58,11 @@ html[data-film=up] #dLive .dot{position:absolute;margin:9px 0 0}
 html[data-film=up] #dLive .t{padding-inline-start:20px;min-height:1.4em}
 html[data-film=up] #dLive .say{flex:1 1 auto}
 html:is([data-film=up],[data-film=side]) #dLive .dbtns{flex-direction:column}
-html[data-film=up] :is(.mtn-s,.mtn-f){bottom:max(calc(var(--fth,260px) + 18px + env(safe-area-inset-bottom,0px)),calc(var(--dock,0px) + 4px))}
-html[data-film=lies] :is(.mtn-s,.mtn-f){bottom:calc(var(--dock,76px) + var(--fth,130px) + 18px)}
+html[data-film=up] :is(.mtn-s,.mtn-g,.mtn-f){bottom:max(calc(var(--fth,260px) + 18px + env(safe-area-inset-bottom,0px)),calc(var(--dock,0px) + 4px))}
+html[data-film=lies] :is(.mtn-s,.mtn-g,.mtn-f){bottom:calc(var(--dock,76px) + var(--fth,130px) + 18px)}
 html[data-film=side] .dock{right:auto;left:max(0px,calc(env(safe-area-inset-left,0px) - 8px));width:calc(var(--ftw,290px) + 16px);padding:0 8px 8px}
-html[data-film=side] :is(.mtn-s,.mtn-f){bottom:0;left:calc(var(--ftw,290px) + 16px + max(8px,env(safe-area-inset-left,0px)));border-radius:0 0 0 22px}
-@media (prefers-reduced-motion:reduce){.mtn,.mtn.off,.mtn.go .mtn-m{transition:none}}`;
+html[data-film=side] :is(.mtn-s,.mtn-g,.mtn-f){bottom:0;left:calc(var(--ftw,290px) + 16px + max(8px,env(safe-area-inset-left,0px)));border-radius:0 0 0 22px}
+`;
 const root = document.documentElement;
 const styled = () => { if (!document.getElementById('mtnCss')) { const s = document.createElement('style'); s.id = 'mtnCss'; s.textContent = CSS; document.head.append(s); } };
 const calm = () => matchMedia('(prefers-reduced-motion:reduce)').matches;
@@ -87,8 +97,8 @@ function clean(e) {
   return e;
 }
 function copy(nodes) {
-  const col = div('col');
-  let chain = [], one = null;
+  const col = div('col'), out = [];
+  let chain = [];
   nodes.forEach(n => {
     const up = [];
     for (let p = n.parentElement; p && !p.classList.contains('col') && !p.classList.contains('card'); p = p.parentElement) up.unshift(p);
@@ -97,19 +107,33 @@ function copy(nodes) {
     chain = chain.slice(0, i);
     for (; i < up.length; i++) { const w = up[i].cloneNode(false); w.removeAttribute('id'); w.hidden = false; (i ? chain[i - 1].e : col).append(w); chain.push({of: up[i], e: w}); }
     const k = clean(n.cloneNode(true));
+    k.classList.add('mtn-k');
     (chain.length ? chain[chain.length - 1].e : col).append(k);
-    one = one || k;
+    out.push(k);
   });
-  return [col, one];
+  return [col, out];
 }
 
+/* where the first line of something stands on the screen */
+function lineOf(e) {
+  const w = document.createTreeWalker(e, NodeFilter.SHOW_TEXT);
+  for (let n = w.nextNode(); n; n = w.nextNode()) {
+    const i = n.data.search(/\S/);
+    if (i < 0) continue;
+    const r = document.createRange();
+    r.setStart(n, i); r.setEnd(n, i + 1);
+    const q = r.getBoundingClientRect();
+    if (q.height) return q.top;
+  }
+  return e.getBoundingClientRect().top;
+}
 let box = null, keep = null;
 function gone() { document.querySelectorAll('.mtn.off').forEach(x => x.remove()); }
 function open(o) {
   gone();
   if (box) { box.remove(); box = null; }
   styled();
-  const nodes = (o.nodes || []).filter(Boolean), first = nodes[0], card = o.card, y0 = first ? first.getBoundingClientRect() : null, css = card && getComputedStyle(card);
+  const nodes = (o.nodes || []).filter(Boolean), first = nodes[0], card = o.card, y0 = nodes.map(lineOf), ink0 = nodes.map(n => getComputedStyle(n).color), css = card && getComputedStyle(card);
   keep = o.feed && card ? {feed: o.feed, card, off: card.offsetTop - o.feed.scrollTop} : null;
   const g = lay(o.shape), b = document.createElement('section'), s = div('mtn-s'), m = div('mtn-m');
   b.className = 'mtn';
@@ -121,16 +145,23 @@ function open(o) {
   const rgb = css ? (css.color.match(/[\d.]+/g) || []).map(Number) : [];
   b.style.setProperty('--my', rgb.length > 2 && rgb[0] + rgb[1] + rgb[2] > 420 ? '#ffe08a' : 'inherit');   // what he says first and last, on a dark card
   s.tabIndex = 0;
-  const [col, one] = copy(nodes);
-  m.append(col); s.append(m); b.append(s, div('mtn-f'));
+  const [col, mine] = copy(nodes);
+  m.append(col); s.append(m); b.append(div('mtn-b'), div('mtn-g'), s, div('mtn-f'));
   document.body.append(b);
   box = b;
-  const y1 = one ? one.getBoundingClientRect().top : 0;
   // the words start from where they stand on the card, if that is on the screen; otherwise they rise a little
-  const seen = y0 && y0.height > 0 && y0.top > -40 && y0.top < innerHeight - 40 && g.film !== 'side';
-  if (!calm()) { m.style.transform = 'translateY(' + Math.round(seen ? y0.top - y1 : 22) + 'px)'; void m.offsetHeight; }
+  const seen = first && first.offsetParent && y0[0] > -40 && y0[0] < innerHeight - 40 && g.film !== 'side';
+  if (!calm()) {
+    if (seen) {
+      const y1 = mine.map(lineOf);
+      let d = 0;
+      mine.forEach((k, i) => { if (!i || Math.abs(y0[i] - y1[i] - d) < 240) d = y0[i] - y1[i]; k.style.transform = 'translateY(' + Math.round(d) + 'px)'; k.style.color = ink0[i]; });
+    } else { m.style.transform = 'translateY(22px)'; m.style.opacity = '0'; }
+    void m.offsetHeight;
+  }
   b.classList.add('in', 'go');
-  requestAnimationFrame(() => { m.style.transform = ''; });
+  if (seen) nodes.forEach(n => n.classList.add('mtn-was'));
+  requestAnimationFrame(() => { m.style.transform = ''; m.style.opacity = ''; mine.forEach(k => { k.style.transform = ''; k.style.color = ''; }); });
   try { s.focus({preventScroll: true}); } catch (e) {}
 }
 /* the picture of himself: shown as soon as the camera gives one; the size only follows the window */
@@ -144,6 +175,8 @@ function fit(u) {
   u.box.classList.toggle('on', on);
 }
 function close() {
+  document.querySelectorAll('.mtn-was').forEach(x => x.classList.remove('mtn-was'));
+  if (box) box.querySelectorAll('.mtn-g,.mtn-s,.mtn-f').forEach(x => { const c = getComputedStyle(x); x.style.bottom = c.bottom; x.style.left = c.left; });   // it keeps its shape while it fades
   delete root.dataset.film;
   if (!box) return;
   const b = box, k = keep;
@@ -155,8 +188,9 @@ function close() {
 }
 window.TakeText = {
   open, close, fit,
+  end(u) { if (u.box) u.box.classList.add('end'); },   // «تموم»: his picture goes at once
   on: () => !!box,
-  focus() { if (box) try { box.firstElementChild.focus({preventScroll: true}); } catch (e) {} },   // so that the wheel and the keys move the text and never press a button
+  focus() { if (box) try { box.querySelector('.mtn-s').focus({preventScroll: true}); } catch (e) {} },   // so that the wheel and the keys move the text and never press a button
   shown: () => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(r, 0))))   // the text is on its way up: now the heavier work may begin
 };
 styled();

@@ -512,7 +512,7 @@ body{font-size:18.25px}
  }
 ]
 </script>
-<script src="../cam/matn.js?v=20261228b"></script>
+<script src="../cam/matn.js?v=20261228c"></script>
 <script src="../cam/shape.js?v=20261225b"></script>
 <script src="../cam/model.js?v=20261227b"></script>
 <script>
@@ -891,7 +891,7 @@ function holdTake(id, on) {
   store.set(HOLD, h.slice(-40));
 }
 
-if (!window.TakeText) window.TakeText = {open() {}, close() {}, focus() {}, on: () => false, shown: () => Promise.resolve(), fit(u) { if (u.box) { u.box.style.setProperty('--tw', '130px'); u.box.style.setProperty('--th', '231px'); } }};   // cam/matn.js did not come: he can record all the same
+if (!window.TakeText) window.TakeText = {open() {}, close() {}, end() {}, focus() {}, on: () => false, shown: () => Promise.resolve(), fit(u) { if (u.box) { u.box.style.setProperty('--tw', '130px'); u.box.style.setProperty('--th', '231px'); } }};   // cam/matn.js did not come: he can record all the same
 if (window.TakeShape) { TakeShape.busy = making; TakeShape.say = toast; }
 
 /* one frame = one copy of the camera page = one take */
@@ -1101,7 +1101,7 @@ function took(u, t) {
   paint();
   refreshLeft();
 }
-function stop() { const u = live; if (u && !u.gone && u.phase === 'rec') { press(u, '#recBtn'); [40, 110, 180].forEach(ms => setTimeout(tick, ms)); } }   // not a quarter of a second later: he sees at once that it has ended
+function stop() { const u = live; if (u && !u.gone && u.phase === 'rec') { press(u, '#recBtn'); TakeText.end(u); [40, 110, 180].forEach(ms => setTimeout(tick, ms)); } }   // not a quarter of a second later: he sees at once that it has ended
 function cancel() {
   const u = live;
   if (!u) return;

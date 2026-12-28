@@ -144,7 +144,11 @@ body.docked .feed{padding-bottom:calc(var(--dock,0px) + 8px)}
 .shelf span{display:block;font-size:14.5px;line-height:1.8;opacity:.92}
 .shelf small{display:flex;flex-wrap:wrap;gap:2px 12px;margin-top:5px;font-size:13px;line-height:1.7;font-weight:600;opacity:.9}
 .shelf small i{font-style:normal}
-.toc li{border-radius:16px;background:var(--c);color:var(--k);overflow:hidden}
+.toc li{border-radius:16px;background:var(--c);color:var(--k);overflow:hidden;transition:box-shadow .5s ease}
+.toc li.here{box-shadow:inset 0 0 0 3px var(--k);transition:none}
+.btn,.pill.tap,.dbtn,.shelf button,.toc .see{transition:transform .12s ease,opacity .12s ease}
+.btn:active,.pill.tap:active,.dbtn:active,.shelf button:active{transform:scale(.97)}
+.toc .see:active{opacity:.7}
 .toc .see{display:block;width:100%;min-height:62px;padding:11px 16px;border:0;background:none;color:inherit;text-align:start;touch-action:manipulation;-webkit-appearance:none;appearance:none}
 .toc .two{background:none;border-radius:20px;box-shadow:inset 0 0 0 2px rgba(255,255,255,.34)}
 .two .toc{gap:0}
@@ -8621,7 +8625,7 @@ function nxOf(c) {   // the last sentence: the first reel of a text ends with th
 }
 /* What is on the screen: the shelf of the categories (page = '') or one category, with the list of its series on top and its reels below, one after another. */
 const LEAD = 'دوباره';   // the series that stands on top of the shelf
-let page = '', deck = [];
+let page = '', deck = [], awake = false, shelfAt = 0;   // awake: the recording code below is there; shelfAt: where he was on the shelf
 const reelsOf = id => SERIES.filter(s => s.pg === id).flatMap(s => s.reels);
 const shownCards = () => deck.filter(c => !state.gone[c.id]);
 const NEW = {id: '_', name: 'تازه‌ها', look: 'متنای تازه‌ای که هنوز دسته ندارن.', c: '#ffd23f', k: '#15171c'};
@@ -8666,6 +8670,7 @@ function view(c, v) {
   paintVer(c);
 }
 function paintText(c) {
+  if (!node(c)) return;
   const s = node(c), b = onBook(c), vb = s.querySelector('[data-a="ver-book"]');
   const own = exactOf(c);
   s.querySelector('.txt').replaceChildren(...textOf(c).map(p => para(p, own)), ...(nxOf(c) ? [el('p', 'say', nxOf(c))] : []));   // nx = the question that the next video of the series answers
@@ -8689,9 +8694,8 @@ function paintHook(c) {
   s.querySelector('.len').textContent = 'حدودِ ' + fa(secs(c)) + ' ثانیه';
 }
 function paintDone(c) {
-  const d = node(c).querySelector('.done'), v = state.done[c.id];
-  d.hidden = !v;
-  d.textContent = v === 'sent' ? 'ضبط و فرستاده شد ✓' : 'ضبط شد ✓';
+  const s = node(c), d = s && s.querySelector('.done'), v = state.done[c.id];   // a card that he has not come to yet may not be there: then only its line in the list
+  if (d) { d.hidden = !v; d.textContent = v === 'sent' ? 'ضبط و فرستاده شد ✓' : 'ضبط شد ✓'; }
   const r = rowOf(c), w = r && r.querySelector('.did');   // the list says so too
   if (w) { r.hidden = !!state.gone[c.id]; w.textContent = v ? ' · ضبط شد ✓' : ''; }
 }
@@ -8813,28 +8817,78 @@ function buildList(p) {   // one category: its series, each text as a box with i
   s.append(col);
   return s;
 }
-function deal() {
-  const p = page && pageBy(page);
+/* «ye jori rabete karbari sho doros kon ke kheili smooth bshe hmchi» (28 Dec 2026): the first cards of a category at once, the others below them one after another in the pauses, so that nothing waits and nothing moves */
+let due = [], dueT = 0;
+function raise(c) {   // a card, made when it is needed, in its place among the others
+  const had = node(c);
+  if (had) return had;
+  const i = deck.indexOf(c), s = build(c, i);
+  let j = i, before = null;
+  while (--j >= 0 && !(before = node(deck[j])));
+  (before || $('list')).after(s);
+  paintHook(c); paintText(c); paintDone(c);
+  if (awake) { mark(c); paintGo(c); }
+  return s;
+}
+function pour() {
+  dueT = 0;
+  if (making()) { dueT = setTimeout(pour, 1500); return; }
+  const t = performance.now();
+  while (due.length && performance.now() - t < 8) raise(due.shift());
+  if (due.length) dueT = setTimeout(pour, 24); else where();
+}
+function reach(c) {   // everything down to this card has to be there before the page can go to it
+  const i = due.indexOf(c);
+  if (i >= 0) due.splice(0, i + 2).forEach(raise);
+  return raise(c);
+}
+function deal(c) {   // c = the card he goes to
+  const p = page && pageBy(page), n = Math.max(1, c ? reelsOf(page).indexOf(c) + 2 : 1);
+  clearTimeout(dueT); dueT = 0;
   deck = p ? reelsOf(p.id) : [];
-  feed.replaceChildren(...(p ? [buildList(p), ...deck.map(build), rest, more] : [buildHome()]));
-  $('back').textContent = p ? 'همه‌ی دسته‌ها' : 'تیکه‌های کتاب';
-  deck.forEach(c => { paintHook(c); paintText(c); paintDone(c); });
+  feed.replaceChildren(...(p ? [buildList(p), rest, more] : [buildHome()]));
+  deck.slice(0, n).forEach(raise);
+  due = deck.slice(n);
+  deck.forEach(paintDone);
+  if (due.length) dueT = setTimeout(pour, 260);
   if (p) { paintRestore(); paintMore(); }
   if (window.KetabOwn) KetabOwn.ready(OWN);
+}
+/* to a card near by he glides; a far one does not rush past him, it is there with a short fade */
+const calm = () => matchMedia('(prefers-reduced-motion:reduce)').matches;
+const come = () => { if (!calm() && feed.animate) feed.animate([{opacity: 0, transform: 'translateY(10px)'}, {opacity: 1, transform: 'none'}], {duration: 190, easing: 'ease-out'}); };
+function glide(y) {
+  if (!calm() && Math.abs(y - feed.scrollTop) < feed.clientHeight * 1.5) { feed.scrollTo({top: y, behavior: 'smooth'}); return; }
+  feed.scrollTop = y;
+  come();
 }
 function show(id, c) {   // '' = the shelf; c = the reel to stand at
   if (making()) { toast('وسطِ ضبطی. اول «تموم» رو بزن.', 3600); return false; }
   if (live && live.phase === 'err') live = null;
+  const from = page;
+  if (!from) shelfAt = feed.scrollTop;
   page = id && pageBy(id) ? id : '';
   state.page = page;
   save();
-  deal();
-  feed.scrollTop = c && node(c) && !node(c).hidden ? node(c).offsetTop : 0;
+  deal(c);
+  feed.scrollTop = c && node(c) && !node(c).hidden ? node(c).offsetTop : page ? 0 : shelfAt;
+  if (page !== from) come();
   where();
   paint();
   return true;
 }
-$('back').addEventListener('click', () => { if (page) show(''); else feed.scrollTo({top: 0, behavior: 'smooth'}); });
+/* the way back: from a card to its line in the list, from the list to the shelf, each time where he was */
+const onCard = () => !!page && !!state.at;
+function toList() {
+  const c = byId(state.at), r = c && rowOf(c);
+  feed.scrollTop = r ? Math.max(0, r.getBoundingClientRect().top - feed.getBoundingClientRect().top + feed.scrollTop - feed.clientHeight * 0.4) : 0;
+  come();
+  where();
+  if (r) { r.classList.add('here'); setTimeout(() => r.classList.remove('here'), 1500); }
+}
+function goBack() { if (onCard()) toList(); else if (page) show(''); else feed.scrollTo({top: 0, behavior: 'smooth'}); }
+const paintBack = () => { const x = onCard() ? 'برگشت به فهرست' : page ? 'همه‌ی دسته‌ها' : 'تیکه‌های کتاب', b = $('back'); if (b.textContent !== x) b.textContent = x; };
+$('back').addEventListener('click', goBack);
 
 let tt = 0;
 function toast(msg, ms) {
@@ -8901,7 +8955,7 @@ feed.addEventListener('click', async e => {
   if (b.dataset.a === 'page') { show(b.dataset.id); return; }
   if (b.dataset.a === 'home') { show(''); return; }
   if (b.dataset.a === 'lead') { const L = SERIES.find(x => x.name === LEAD), c = L.reels.find(x => !state.done[x.id] && !state.gone[x.id]) || L.reels[0]; show(L.pg, c); return; }
-  if (b.dataset.a === 'see') { const c = byId(b.closest('li').dataset.id); if (c && node(c)) feed.scrollTo({top: node(c).offsetTop, behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth'}); return; }
+  if (b.dataset.a === 'see') { const c = byId(b.closest('li').dataset.id); if (c && deck.indexOf(c) >= 0) glide(reach(c).offsetTop); return; }
   const s = b.closest('.card'), c = s && byId(s.id.slice(2)), a = b.dataset.a;
   if (!c) return;
   if (a === 'del') {
@@ -8939,20 +8993,21 @@ let ticking = false;
 function where() {
   ticking = false;
   const vis = shownCards(), say = x => { $('count').textContent = x; $('count').hidden = !x; };   // deleted cards are hidden and don't count
-  if (!vis.length) { say(''); return; }
+  if (!vis.length) { say(''); paintBack(); return; }
   const mid = feed.scrollTop + feed.clientHeight * 0.4;
   let at = -1;   // -1: still in the list above them
-  vis.forEach((c, i) => { if (node(c).offsetTop <= mid) at = i; });
+  vis.forEach((c, i) => { const n = node(c); if (n && n.offsetTop <= mid) at = i; });
   say(at < 0 ? fa(vis.length) + ' تا ریل' : fa(at + 1) + ' از ' + fa(vis.length));
   const id = at < 0 ? '' : vis[at].id;
   if (state.at !== id) { state.at = id; save(); }
+  paintBack();
 }
 feed.addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(where); } }, {passive: true});
 const was = byId(state.at), named = location.hash.slice(1);
 page = pageBy(named) ? named : pageBy(state.page) ? state.page : '';
 state.page = page;
-deal();
-if (was && deck.indexOf(was) >= 0 && !state.gone[was.id]) feed.scrollTop = node(was).offsetTop;
+deal(was && was.pg === page ? was : null);
+if (was && node(was) && !state.gone[was.id]) feed.scrollTop = node(was).offsetTop;
 where();
 
 /* ---------- recording right on the card ----------
@@ -8981,6 +9036,7 @@ let jobs = [];        // takes on their way to Drive, one at a time, in the orde
 let full = null;      // the frame that fills the page now: a look at a take, or the camera's own page
 let left = null;      // a take of this app from an earlier visit that never fully went: {take, card}
 let busy = false, armed = 0, pushed = false, unwinding = false, timer = 0, liveKey = '', jobKey = '', paused = false;
+awake = true;
 
 function b64url(str) {
   const bytes = new TextEncoder().encode(str);
@@ -9146,7 +9202,7 @@ async function letGo(u) {
 // sure: he has just said «باشه» to the take before it going
 async function record(c, sure) {
   if (busy || full) return;
-  if (!node(c)) { if (making() || !byId(c.id)) return; show(c.pg, c); }   // «دوباره» for a take of another category
+  if (deck.indexOf(c) >= 0) reach(c); else { if (making() || !byId(c.id)) return; show(c.pg, c); }   // «دوباره» for a take of another category
   if (node(c).dataset.view === 'own') view(c, '');   // what is read out is the card's own text
   if (live && live.phase === 'err') live = null;
   busy = true;
@@ -9572,9 +9628,10 @@ function paintJobs() {
 }
 function mark(c) {
   paintDone(c);
-  if (jobs.some(j => j.card === c)) { const d = node(c).querySelector('.done'); d.hidden = false; setText(d, 'ضبط شد · داره می‌ره تو درایوت'); }
+  if (node(c) && jobs.some(j => j.card === c)) { const d = node(c).querySelector('.done'); d.hidden = false; setText(d, 'ضبط شد · داره می‌ره تو درایوت'); }
 }
 function paintGo(c) {
+  if (!node(c)) return;
   const b = node(c).querySelector('[data-a="rec"]'), u = live && !live.gone && live.card === c ? live : null;
   const on = !!(u && u.phase === 'rec');
   setText(b.querySelector('span'), on ? 'تموم' : (u && (u.phase === 'open' || u.phase === 'count') ? 'لغو' : 'ضبط کن'));
@@ -9680,7 +9737,7 @@ window.__appBack = dry => {
   if (!full && !holding() && !page) return false;
   if (dry) return true;
   if (full) closeFull();
-  else if (page && !making()) show('');
+  else if (page && !making()) goBack();
   else toast(making() ? 'وسطِ ضبطی. اول «تموم» رو بزن.' : (waiting() ? 'این ضبط هنوز نرفته. «بفرست برای ادیت» رو بزن.' : 'یه ضبط هنوز داره می‌ره. اگه الان ببندیش، نصفه می‌مونه.'), 4600);
   return true;
 };

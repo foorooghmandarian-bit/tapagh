@@ -106,6 +106,7 @@ body.has-tray .parts{bottom:calc(var(--bar) + var(--sab) + var(--tray,56px))}
 <!-- tray end -->
 <p class="toast" id="toast" role="status" aria-live="polite"></p>
 <script src="../cam/model.js?v=20261227b"></script>
+<script src="../cam/road.js?v=20261228g"></script>
 <script>
 (() => {
 'use strict';
@@ -288,22 +289,22 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden) { pa
 /* tray:js */
 /* ---------- every take of every part that is not in Drive yet, in one place ----------
    The camera page keeps each take in this browser (tapagh-cam) until it has reached Drive. The bar above the buttons says how many have not, whatever part
-   they were made in, and one button sends them all, one after another, in the same pieces and under the same names as the camera page sends them.
+   they were made in, and one button sends them all, one after another, by the same road as the camera page (cam/road.js) and under the same names.
    One that he had sent already (tapagh.cam.queue) or that stopped halfway goes on by itself. A take that a part has in its own hands is left to it;
-   a lock with the camera page's own name keeps two windows from sending the same one. */
+   a lock with the camera page's own name keeps two windows from sending the same one. While anything is on its way, the bar says how far it is, also when a part is sending it. */
 const INBOX_RE = /^https:\/\/script\.google\.com\/macros\/s\/[A-Za-z0-9_-]{20,}\/exec$/;
 const inbox = () => { const u = store.get('tapagh.inbox', ''); return typeof u === 'string' && INBOX_RE.test(u) ? u : ''; };
 const sentLog = () => { const o = store.get('tapagh.cam.sent', {}); return o && typeof o === 'object' ? o : {}; };
-const QUEUE = 'tapagh.cam.queue', LANES = 2;
+const QUEUE = 'tapagh.cam.queue';
 const queued = () => { const q = store.get(QUEUE, []); return Array.isArray(q) ? q : []; };
 const fa = s => String(s).replace(/[0-9]/g, d => '۰۱۲۳۴۵۶۷۸۹'[+d]);
 const clock = s => { s = Math.max(0, Math.round(s || 0)); return fa(Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0')); };
 const mb = n => fa((n / 1048576).toFixed(n < 10485760 ? 1 : 0)).replace('.', '٫') + ' مگ';
 const sleep = ms => new Promise(r => setTimeout(r, ms));
-const isDone = l => !!(l && l.done), isHalf = l => !!(l && !l.done && Array.isArray(l.got) && l.got.length);
+const isDone = l => !!(l && l.done), isHalf = l => !!(l && !l.done && Array.isArray(l.got) && (l.got.length || l.up));
 const partOf = t => PARTS.find(p => p.pre && String(t.name || '').indexOf(p.pre) === 0) || null;
 const recording = () => PARTS.some(p => doing(p) === 'rec');
-let takes = [], line = [], job = null, trouble = '', tries = 0, next = 0, batch = [], ticking = false, sheetKey = '';   // batch: what is on its way since the bar began, whoever sends it
+let takes = [], line = [], job = null, trouble = '', tries = 0, next = 0, batch = [], byPart = {}, ticking = false, sheetKey = '';   // batch: what is on its way since the bar began, whoever sends it
 const cut = {}, size = {};
 
 const want = r => new Promise((res, rej) => { r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); });
@@ -326,8 +327,8 @@ const erase = id => cam('readwrite', tx => { tx.objectStore('takes').delete(id);
 
 // what the parts have in their own hands: a take that waits for «بفرست» in a part's dock, and those on their way behind it
 function held() {
-  const o = {live: [], jobs: []};
-  PARTS.forEach(p => { const w = win(p); try { const h = w && w.__appTakes && w.__appTakes(); if (h) { if (h.live) o.live.push({id: h.live, p, send: h.send, toss: h.toss}); o.jobs.push(...h.jobs); } } catch (e) {} });
+  const o = {live: [], jobs: [], stuck: []};
+  PARTS.forEach(p => { const w = win(p); try { const h = w && w.__appTakes && w.__appTakes(); if (h) { if (h.live) o.live.push({id: h.live, p, send: h.send, toss: h.toss}); o.jobs.push(...h.jobs); if (h.stuck) o.stuck.push(h.retry); } } catch (e) {} });
   return o;
 }
 async function look() {
@@ -348,20 +349,6 @@ async function look() {
   if (keep.length !== q.length) store.set(QUEUE, keep);
 }
 
-function b64(blob) {
-  return new Promise((res, rej) => {
-    const r = new FileReader();
-    r.onload = () => { const s = String(r.result); res(s.slice(s.indexOf(',') + 1)); };
-    r.onerror = () => rej(r.error || new Error('read'));
-    r.readAsDataURL(blob);
-  });
-}
-async function post(url, body) {
-  const res = await fetch(url, {method: 'POST', body});
-  let j = null;
-  try { j = await res.json(); } catch (e) {}
-  if (!res.ok || !j || !j.ok) throw new Error((j && j.error) || ('http ' + res.status));
-}
 function keepSent(id, st) {
   const o = sentLog();
   o[id] = st;
@@ -377,15 +364,12 @@ function claim(id) {
 }
 // one take to Drive. Gives back 'ok', 'other' (another window has it), 'gone' (nothing of it is left) or throws
 async function sendOne(t) {
-  const url = inbox(), free = await claim(t.id);
+  const free = await claim(t.id);
   if (!free) return 'other';
   try {
-    let st = sentLog()[t.id] || null;
-    if (isDone(st)) return 'ok';
+    if (isDone(sentLog()[t.id])) return 'ok';
     const blob = new Blob(await pieces(t.id), {type: t.type});
     if (!blob.size) return 'gone';
-    const PIECE = window.__trayPart || 16 * 1048576, total = blob.size, parts = Math.max(1, Math.ceil(total / PIECE));
-    if (!st || !st.uid || st.parts !== parts || st.size !== total || !Array.isArray(st.got)) st = {uid: 'v' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7), parts, size: total, got: []};
     const f = String(t.name || '').replace(/-\d{4}-\d{4}\.[a-z0-9]+$/i, ''), p = partOf(t), m = t.m || {k: f, f, t: '', p: p ? p.n : ''}, out = (t.src && t.src.out) || [null, null];
     const meta = {v: 1, app: 'tapagh-cam', k: m.k || f, t: m.t || '', p: m.p || '', f: m.f || f, seconds: Math.round(t.secs || 0), w: out[0], h: out[1], src: t.src || null, sentAt: new Date().toISOString()};
     ['ver', 'ed', 'reel', 'pv', 'sr', 'part', 'book', 'text', 'pg', 'pn', 'at', 'cap', 'cover', 'study'].forEach(x => { if (m[x]) meta[x] = m[x]; });
@@ -396,31 +380,8 @@ async function sendOne(t) {
     if (/^(louder|softer|none)$/.test(song || '')) meta.song = song;
     if (t.src && t.src.fit === 'wide') meta.shape = 'h';   // «افقی»: the edit stays horizontal
     if (t.cut) meta.cut = 1;
-    const hold = !!m.hold || /^(duo|khal)-/.test(t.name);   // as the camera page does it: announced with one piece more than there is, real = what there is
-    if (hold) { meta.hold = 'done'; meta.real = {parts, size: total}; }
-    const type = String(t.type || 'video/mp4').split(';')[0], todo = [];
-    for (let i = 1; i <= parts; i++) if (st.got.indexOf(i) < 0) todo.push(i);
-    const tell = () => { if (job) { job.got = st.got.length; job.parts = parts; } paintTray(); };
-    let failed = null;
-    const lane = async () => {
-      while (todo.length && !failed) {
-        const i = todo.shift();
-        try {
-          while (recording() && !failed) await sleep(300);   // no new piece while he records, so that its picture never stalls
-          const data = await b64(blob.slice((i - 1) * PIECE, Math.min(total, i * PIECE)));
-          for (let n = 1; ; n++) {
-            try { await post(url, JSON.stringify({app: 'tapagh', kind: 'video', id: st.uid, part: i, parts: hold ? parts + 1 : parts, size: hold ? total + PIECE : total, name: t.name, mime: type, data, meta})); break; }
-            catch (e) { if (n >= 3 || failed) throw e; await sleep(2000 * n); }
-          }
-          st.got.push(i);
-          keepSent(t.id, st);
-          tell();
-        } catch (e) { failed = failed || e; }
-      }
-    };
-    tell();
-    await Promise.all(Array.from({length: Math.min(LANES, todo.length)}, lane));
-    if (failed) throw failed;
+    const st = await Road.send({id: t.id, blob, type: t.type, name: t.name, meta, hold: !!m.hold || /^(duo|khal)-/.test(t.name), url: inbox(), st: sentLog()[t.id] || null, part: window.__trayPart || 0, wait: recording,
+      keep: x => keepSent(t.id, x), tell: x => { if (job && job.id === t.id) job.pc = x.pc; paintTray(); }});
     st.done = Date.now();
     keepSent(t.id, st);
     await change(t.id, {saved: true, done: true, secs: t.secs});
@@ -439,12 +400,12 @@ async function run() {
   while (line.length && !recording()) {
     const t = takes.find(x => x.id === line[0]);
     if (!t || isDone(sentLog()[t.id])) { line.shift(); continue; }
-    job = {id: t.id, p: partOf(t), got: 0, parts: 1};
+    job = {id: t.id, p: partOf(t), pc: far(sentLog()[t.id])};
     trouble = '';
     paintTray();
     stayAwake(true);
     let how = '';
-    try { how = await sendOne(t); } catch (e) { how = 'no'; }
+    try { how = await sendOne(t); } catch (e) { how = 'no'; console.warn('send', e && e.code, e && e.message); }
     job = null;
     if (how === 'no') { tries++; trouble = 'no'; next = Date.now() + (tries < 4 ? 12000 : 60000); break; }
     tries = 0;
@@ -460,13 +421,15 @@ async function run() {
   paintTray();
   paint();
 }
+const far = l => (isDone(l) ? 100 : !l ? 0 : l.pc || (isHalf(l) && l.parts ? Math.round(100 * l.got.length / l.parts) : 0));   // per cent
 const onWay = (id, h) => (job && job.id === id) || line.indexOf(id) >= 0 || h.jobs.indexOf(id) >= 0;
+const mark = h => h.jobs.forEach(id => { if (batch.indexOf(id) < 0) { batch.push(id); byPart[id] = 1; } });
 // the last one of them has arrived: say how many
 function settle() {
   const h = held();
   if (!batch.length || batch.some(id => onWay(id, h))) return;
-  const log = sentLog(), n = batch.filter(id => isDone(log[id])).length;
-  batch = [];
+  const log = sentLog(), n = batch.filter(id => isDone(log[id]) && !byPart[id]).length;   // a part says it itself when one of its own has arrived
+  batch = []; byPart = {};
   if (n) toast(n > 1 ? fa(n) + ' تا ضبط رسید ✓ همه رفتن تو درایوت و خودشون ادیت می‌شن.' : 'ضبطت رسید ✓ رفت تو درایوت و خودش ادیت می‌شه.', 6000);
 }
 async function tick() {
@@ -478,6 +441,7 @@ async function tick() {
     line = line.filter(id => theirs.indexOf(id) < 0 || (job && job.id === id));
     takes.forEach(t => { if (!t.cut && (q.indexOf(t.id) >= 0 || isHalf(log[t.id])) && theirs.indexOf(t.id) < 0 && line.indexOf(t.id) < 0) { line.push(t.id); if (batch.indexOf(t.id) < 0) batch.push(t.id); } });
     if (line.length && !job && inbox() && navigator.onLine !== false && Date.now() >= next && !recording()) run();
+    mark(h);
     PARTS.forEach(p => { p.left = !p.f && takes.some(t => partOf(t) === p); });
     if (!store.get('tapagh.tray.told', 0)) {   // the first time on a device: say it too when there is nothing left on it
       store.set('tapagh.tray.told', Date.now());
@@ -500,6 +464,45 @@ function sendThese(ids) {
   tick();
 }
 
+/* the small floating window (28 Dec 2026: «vaghty az app bironk kolan nemire»): his phone puts Chrome to sleep soon after he leaves it, and a take on its way stops with it. While a video of the page floats
+   over the other apps (picture in picture) the phone keeps it awake, and everything here goes on. The video is a little picture drawn here that says how far the sending is. It opens only with a tap of his:
+   that is the button OUT in the bar. When he is back in the app, or all has arrived, it closes by itself */
+const touch = matchMedia('(pointer: coarse)').matches, JOIN = 'تندترش کن', OUT = 'می‌خوام برم بیرون';
+const Float = (() => {
+  let v = null, c = null, g = null, was = -1, away = 0, bad = 0, bye = 0, since = 0;
+  const able = () => touch && bad < 2 && !!document.pictureInPictureEnabled && !!HTMLCanvasElement.prototype.captureStream;
+  const on = () => !!v && document.pictureInPictureElement === v;
+  function draw(pc) {   // 100 = it has arrived
+    const W = 480, H = 240, font = (w, px) => w + ' ' + px + 'px Vazirmatn, Tahoma, sans-serif';
+    g.fillStyle = '#0d0f13'; g.fillRect(0, 0, W, H);
+    g.fillStyle = '#2f3643'; g.fillRect(0, H - 16, W, 16);
+    g.fillStyle = '#ffb020'; g.fillRect(W - W * pc / 100, H - 16, W * pc / 100, 16);
+    g.textAlign = 'center'; g.direction = 'rtl'; g.fillStyle = '#fff';
+    g.font = font(900, 92); g.fillText(pc > 99 ? 'رسید ✓' : fa(pc) + '٪', W / 2, 118);
+    g.font = font(600, 34); g.fillStyle = '#c3c8d1'; g.fillText(pc > 99 ? 'رفت تو درایوت' : 'داره می‌ره تو درایوت', W / 2, 182);
+  }
+  function make() {   // before he taps: a video that has not begun cannot float
+    if (v || !able()) return;
+    try {
+      c = document.createElement('canvas'); c.width = 480; c.height = 240; g = c.getContext('2d'); draw(0);
+      v = document.createElement('video'); v.muted = true; v.playsInline = true; v.setAttribute('aria-hidden', 'true');
+      v.style.cssText = 'position:fixed;left:0;bottom:0;width:2px;height:1px;opacity:.01;pointer-events:none';
+      v.srcObject = c.captureStream(4); document.body.append(v); v.play().catch(() => {}); since = Date.now();
+      v.addEventListener('leavepictureinpicture', () => paintTray());
+    } catch (e) { bad = 2; v = null; }
+  }
+  const shut = () => { if (on()) document.exitPictureInPicture().catch(() => {}); };
+  document.addEventListener('visibilitychange', () => { if (document.hidden) away = Date.now(); else if (away && Date.now() - away > 4000) shut(); });   // not at once: while the window opens, the app itself is out of sight for a moment
+  return {able, on,
+    say(pc) { make(); clearTimeout(bye); bye = 0; if (g && (pc !== was || on())) { was = pc; draw(Math.min(99, pc)); } },
+    end() { if (!v || bye) return; if (!on()) { v.srcObject.getTracks().forEach(t => t.stop()); v.remove(); v = c = g = null; was = -1; return; } draw(100); const more = setInterval(() => { if (bye && g) draw(100); else clearInterval(more); }, 500); bye = setTimeout(() => { bye = 0; shut(); }, 6000); },   // more: one picture alone may be left out by the video
+    async open() {
+      if (Date.now() - since < 900) return;   // a second tap on «بفرستش», in whose place this button has just come
+      try { make(); for (let i = 0; i < 20 && !v.readyState; i++) await sleep(100); await v.requestPictureInPicture(); toast('حالا می‌تونی بری. اون پنجره‌ی کوچیک رو نبند؛ تا باز باشه، ضبطت می‌ره.', 5200); }
+      catch (e) { bad++; console.warn('float', e && e.name, e && e.message); toast('این گوشی نذاشت. تا نرفته از اپ نرو بیرون.', 4200); }
+      paintTray();
+    }};
+})();
 const day = ms => {
   const d = new Date(ms), n = new Date(), days = Math.round((new Date(n.getFullYear(), n.getMonth(), n.getDate()) - new Date(d.getFullYear(), d.getMonth(), d.getDate())) / 864e5);
   const at = fa(String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0'));
@@ -508,16 +511,21 @@ const day = ms => {
 function tell(e, t) { if (e.textContent !== t) e.textContent = t; }
 function paintTray() {
   const h = held(), log = sentLog(), here = h.live.find(x => x.p === cur), rest = takes.filter(t => h.jobs.indexOf(t.id) < 0 && !(here && here.id === t.id) && !isDone(log[t.id])), idle = rest.filter(t => line.indexOf(t.id) < 0);
+  mark(h);
   const moving = batch.some(id => onWay(id, h)), show = !!cur && cur.st !== 'rec' && (moving || idle.length > 0), ok = !!inbox();
   if ($('tray').hidden === show) { $('tray').hidden = !show; document.body.classList.toggle('has-tray', show); }
   if (show) {
     let s, go = '';
     if (moving) {
-      const all = batch.length, there = batch.filter(id => isDone(log[id])).length, stuck = trouble && !job;
-      const pc = Math.round(100 * batch.reduce((a, id) => { const l = log[id]; return a + (isDone(l) ? 1 : job && job.id === id ? job.got / Math.max(1, job.parts) : isHalf(l) ? l.got.length / l.parts : 0); }, 0) / all);
+      const all = batch.length, there = batch.filter(id => isDone(log[id])).length, stuck = (trouble || h.stuck.length > 0) && !job;
+      const pc = Math.round(batch.reduce((a, id) => a + (job && job.id === id ? job.pc : far(log[id])), 0) / all);
       s = stuck ? 'نرفت. اینترنت رو چک کن؛ خودش دوباره امتحان می‌کنه.' : 'داره می‌ره تو درایو' + (all > 1 ? ' · ' + fa(Math.min(all, there + 1)) + ' از ' + fa(all) : '') + ' · ' + fa(pc) + '٪';
       if (stuck) go = 'الان دوباره';
       else if (idle.length) go = idle.length > 1 ? 'بقیه رو هم بفرست' : 'اون یکی رو هم بفرست';
+      else if (!Road.signed()) go = JOIN;   // through the old inbox it is slow
+      else if (Float.able() && !Float.on()) go = OUT;
+      if (!stuck && (!go || go === JOIN)) s += Float.on() ? '. برو، فقط اون پنجره‌ی کوچیک رو نبند.' : touch ? '. تا نرفته از اپ نرو بیرون.' : '. تا نرفته این پنجره رو نبند.';
+      Float.say(pc);
       $('trFill').style.width = Math.max(3, pc) + '%';
     } else {
       s = (idle.length > 1 ? fa(idle.length) + ' تا ضبطِ نفرستاده داری' : 'یه ضبطِ نفرستاده داری') + (ok ? '' : '؛ این دستگاه به درایوت وصل نیست');
@@ -534,6 +542,7 @@ function paintTray() {
     if (!one || sure !== one) tell($('trDel'), one ? 'پاکش کن' : 'پاک کن');
     tell($('trGo'), go);
   }
+  if (!moving) Float.end();
   if (!$('trSheet').hidden) paintSheet(h);
 }
 const nameOf = t => { const m = t.m && t.m.t, p = partOf(t); return m || (p ? 'ضبطِ بخشِ «' + p.n + '»' : 'ضبط با دوربین'); };
@@ -547,7 +556,7 @@ function paintSheet(h) {
     box.querySelectorAll('.take').forEach(x => { old[x.dataset.id] = x; });
     box.textContent = '';
     const el = (tag, cls, text) => { const x = document.createElement(tag); if (cls) x.className = cls; if (text) x.textContent = text; return x; };
-    box.append(el('p', 'note', !rows.length ? 'همه‌ی ضبطای این مرورگر رسیدن تو درایوت ✓' : inbox() ? 'اینا فقط تو همین مرورگرن و هنوز نرسیدن تو درایوت. هر کدوم رو که بفرستی، خودش ادیت می‌شه.' : 'این دستگاه هنوز به درایوت وصل نیست. یه بار تو بخشِ «پادکست» یه قسمت رو باز کن که وصل بشه، یا ضبط رو ذخیره کن.'));
+    box.append(el('p', 'note', !rows.length ? 'همه‌ی ضبطای این مرورگر رسیدن تو درایوت ✓' : inbox() ? 'اینا فقط تو همین مرورگرن و هنوز نرسیدن تو درایوت. هر کدوم رو که بفرستی، خودش ادیت می‌شه.' + (Road.signed() ? '' : ' اگه این دستگاه رو یه بار تو بخشِ «لینک» وصل کنی، خیلی تندتر می‌رن.') : 'این دستگاه هنوز به درایوت وصل نیست. یه بار تو بخشِ «پادکست» یه قسمت رو باز کن که وصل بشه، یا ضبط رو ذخیره کن.'));
     rows.forEach(t => {
       const s = stateOf(t);
       let x = old[t.id];
@@ -572,7 +581,7 @@ function paintSheet(h) {
     const x = $('trList').querySelector('.take[data-id="' + t.id + '"] .inf'), s = stateOf(t), l = log[t.id], p = partOf(t);
     if (!x) return;
     if (!size[t.id]) { size[t.id] = -1; const all = await pieces(t.id); size[t.id] = all.reduce((a, b) => a + b.size, 0) || -1; }
-    const st = s === 'now' ? 'داره می‌ره: ' + fa(job ? job.got : 0) + ' از ' + fa(job ? job.parts : 1) + ' تیکه' : s === 'part' ? 'تو راهه' : s === 'line' ? 'تو صفِ فرستادنه' : isHalf(l) ? 'نصفه رفته: ' + fa(l.got.length) + ' از ' + fa(l.parts) + ' تیکه' : t.cut ? 'ضبطش وسطِ کار قطع شده' : t.saved ? 'ذخیره‌ش کردی، ولی نفرستادیش' : 'هنوز نفرستادیش';
+    const st = s === 'now' ? 'داره می‌ره: ' + fa(job ? job.pc : 0) + '٪' : s === 'part' ? 'داره می‌ره: ' + fa(far(l)) + '٪' : s === 'line' ? 'تو صفِ فرستادنه' : isHalf(l) ? 'نصفه رفته: ' + fa(far(l)) + '٪' : t.cut ? 'ضبطش وسطِ کار قطع شده' : t.saved ? 'ذخیره‌ش کردی، ولی نفرستادیش' : 'هنوز نفرستادیش';
     const info = [t.m && t.m.t && p ? p.n : '', day(t.started), t.secs ? clock(t.secs) : '', size[t.id] > 0 ? mb(size[t.id]) : ''].filter(Boolean).join(' · ');
     if (x.dataset.v !== info + st) { x.dataset.v = info + st; x.textContent = info + ' · '; const b = document.createElement('b'); b.textContent = st; x.append(b); }
   });
@@ -601,8 +610,15 @@ function closeSheet() { $('trSheet').hidden = true; $('trList').querySelectorAll
 function shut(v) { try { v.pause(); URL.revokeObjectURL(v.src); } catch (e) {} v.remove(); }
 $('trSay').addEventListener('click', openSheet);
 $('trX').addEventListener('click', closeSheet);
+// «لینک» has the button that connects this device to his own Drive
+async function joinHere() {
+  const p = part('link');
+  if (cur !== p) go(p);
+  if (cur !== p) return;
+  for (let i = 0; i < 60; i++) { const w = win(p); if (w && w.__linkJoin) { w.__linkJoin(); return; } await sleep(250); }
+}
 const idleIds = () => { const h = held(); return takes.filter(t => h.jobs.indexOf(t.id) < 0 && line.indexOf(t.id) < 0).map(t => t.id); };
-$('trGo').addEventListener('click', () => { if (trouble && !job) { tries = 0; next = 0; trouble = ''; tick(); return; } sendThese(idleIds()); });
+$('trGo').addEventListener('click', () => { const what = $('trGo').textContent; if (what === OUT) { Float.open(); return; } if (what === JOIN) { joinHere(); return; } if (what === 'الان دوباره') { held().stuck.forEach(f => { try { f(); } catch (e) {} }); tries = 0; next = 0; trouble = ''; tick(); return; } sendThese(idleIds()); });
 $('trAll').addEventListener('click', () => sendThese(idleIds()));
 $('trDel').addEventListener('click', () => { const t = takes.find(k => k.id === $('trDel').dataset.id); if (t) wipe(t, $('trDel')); else openSheet(); });
 $('trList').addEventListener('click', async e => {
@@ -629,13 +645,13 @@ $('trList').addEventListener('click', async e => {
 });
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('trSheet').hidden) { e.preventDefault(); closeSheet(); } });
 window.addEventListener('online', () => { next = 0; tries = 0; tick(); });
-window.addEventListener('beforeunload', e => { if (job) { e.preventDefault(); e.returnValue = ''; } });
+window.addEventListener('beforeunload', e => { if (job && !window.__app.leaving) { e.preventDefault(); e.returnValue = ''; } });   // leaving: he goes to sign in, and comes back to the same place
 document.addEventListener('visibilitychange', () => { if (!document.hidden) { if (job) stayAwake(true); tick(); } });
 setInterval(tick, 2500);
 setTimeout(tick, 1200);
 /* tray:js end */
 go(fromAddress() || part(store.get(AT, '')) || part('video'));
-setInterval(paint, 400);
+setInterval(() => { paint(); if (batch.length) paintTray(); }, 400);
 setTimeout(leftovers, 1500);
 })();
 </script>

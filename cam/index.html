@@ -189,6 +189,7 @@ body.recording .ctl .shp,body.recording .ctl .trn{visibility:hidden}
 
 <script src="shape.js?v=20261225b"></script>
 <script src="model.js?v=20261227b"></script>
+<script src="road.js?v=20261228g"></script>
 <script>
 (() => {
 'use strict';
@@ -710,8 +711,7 @@ function markSaved() {
 /* ---------- sending the take to the Drive inbox, in parts, so that long takes go too ---------- */
 const INBOX_RE = /^https:\/\/script\.google\.com\/macros\/s\/[A-Za-z0-9_-]{20,}\/exec$/;
 const inbox = () => { const u = ls.get('tapagh.inbox', ''); return typeof u === 'string' && INBOX_RE.test(u) ? u : ''; };
-let PART = 16 * 1048576, sending = false, sendArmed = 0;
-const LANES = 2;   // two parts on the way at once
+let PART = 0, sending = false, sendArmed = 0;   // PART: tests only, the size of a piece; how a take travels is in road.js
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 function say(msg) { const e = $('say'); e.textContent = msg || ''; e.hidden = !msg; requestAnimationFrame(fitTake); }
 function progress(done, total) {
@@ -730,27 +730,12 @@ function keepSent(id, st) {
 function paintSend(fresh) {
   const st = take ? sentLog()[take.id] : null, b = $('sendBtn');
   b.classList.toggle('done', !!(st && st.done));
-  const half = !!(st && !st.done && Array.isArray(st.got) && st.got.length);
+  const half = !!(st && !st.done && Array.isArray(st.got) && (st.got.length || st.up));
   b.textContent = st && st.done ? 'فرستاده شد ✓' : (half ? 'ادامه‌ی فرستادن' : 'بفرست برای ادیت');
   if (window.EditModel) EditModel.at($('aModel'), take && !half && !(st && st.done) && !sending ? take.id : '', take && take.name);   // the edit he wants for this one, if he wants to say it
   if (!fresh) return;
   progress(null);
   say(st && st.done ? 'اینو فرستادی و رفته تو درایوت.' : (half ? 'نصفه فرستاده شده بود؛ بزن تا از همون‌جا ادامه بده.' : ''));
-}
-function toB64(blob) {
-  return new Promise((res, rej) => {
-    const r = new FileReader();
-    r.onload = () => { const s = String(r.result); res(s.slice(s.indexOf(',') + 1)); };
-    r.onerror = () => rej(r.error || new Error('read'));
-    r.readAsDataURL(blob);
-  });
-}
-async function post(url, body) {
-  const res = await fetch(url, {method: 'POST', body});
-  let j = null;
-  try { j = await res.json(); } catch (e) {}
-  if (!res.ok || !j || !j.ok) throw new Error((j && j.error) || ('http ' + res.status));
-  return j;
 }
 /* one window at a time sends a take: the lock lasts as long as the sending and goes by itself when its window is closed */
 function claim(id) {
@@ -776,9 +761,7 @@ async function sendTake() {
     st = null;
   }
   sendArmed = 0;
-  const total = t.blob.size, parts = Math.max(1, Math.ceil(total / PART));
-  if (!st || !st.uid || st.parts !== parts || st.size !== total || !Array.isArray(st.got)) st = {uid: 'v' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7), parts, size: total, got: []};
-  const mime = String(t.type || 'video/mp4').split(';')[0];
+  const total = t.blob.size;
   const meta = {v: 1, app: 'tapagh-cam', k: (script && script.k) || '', t: (script && script.t) || '', p: (script && script.p) || '', f: (script && script.f) || '',
     seconds: Math.round(t.secs || 0), w: canCanvas ? (t.src && t.src.out || [OUT_W])[0] : null, h: canCanvas ? (t.src && t.src.out || [0, OUT_H])[1] : null, src: t.src || null, sentAt: new Date().toISOString()};
   const m = about(script) || {};
@@ -790,47 +773,21 @@ async function sendTake() {
   if (/^(louder|softer|none)$/.test(song || '')) meta.song = song;
   if (t.src && t.src.fit === 'wide') meta.shape = 'h';   // «افقی»: the edit stays horizontal
   if (window.EditModel) { EditModel.at($('aModel'), ''); requestAnimationFrame(fitTake); }
-  // «دونفره» and the others with hold: he has these edited when he says «done», not by the hourly edit («ویدیو» takes go by themselves since 24 Dec 2026). That one takes a take only when all its parts are there and
-  // add up to its size, so a waiting take is announced with one more part than it has; real = what is really there
+  // the takes with hold: he has these edited when he says «done», not by the hourly edit («ویدیو» takes go by themselves since 24 Dec 2026). That one takes a take only when all its parts are there and
+  // add up to its size, so road.js announces a waiting take with one more part than it has and adds real = what is really there
   const hold = !!(script && script.hold) || /^(duo|khal)-/.test(t.name);
-  if (hold) { meta.hold = 'done'; meta.real = {parts, size: total}; meta.note = 'این ضبط فقط وقتی ادیت می‌شه که خودش بگه done؛ ادیتِ خودکارِ ساعتی بهش دست نزنه.'; }
+  if (hold) { meta.hold = 'done'; meta.note = 'این ضبط فقط وقتی ادیت می‌شه که خودش بگه done؛ ادیتِ خودکارِ ساعتی بهش دست نزنه.'; }
   const b = $('sendBtn');
   sending = true;
   b.setAttribute('aria-busy', 'true');
   holdWake();
-  const todo = [];
-  for (let i = 1; i <= parts; i++) if (st.got.indexOf(i) < 0) todo.push(i);
-  const tell = () => {
-    progress(st.got.length, parts);
-    say('دارم می‌فرستمش… ' + (parts > 1 ? fa(st.got.length) + ' از ' + fa(parts) + ' تیکه رفته · ' : '') + mb(total) + '. تا تموم نشده صفحه رو نبند.');
-  };
-  let failed = null;
-  const lane = async () => {
-    while (todo.length && !failed) {
-      const i = todo.shift();
-      try {
-        while (window.__camWait && !failed) await sleep(300);   // the page around this one is recording: start no new part until it stops, so its picture never stalls
-        const data = await toB64(t.blob.slice((i - 1) * PART, Math.min(total, i * PART)));
-        for (let tries = 1; ; tries++) {
-          try {
-            await post(url, JSON.stringify({app: 'tapagh', kind: 'video', id: st.uid, part: i, parts: hold ? parts + 1 : parts, size: hold ? total + PART : total, name: t.name, mime, data, meta}));
-            break;
-          } catch (e) {
-            if (tries >= 3 || failed) throw e;
-            await sleep(2000 * tries);
-          }
-        }
-        st.got.push(i);
-        keepSent(t.id, st);
-        tell();
-      } catch (e) { failed = failed || e; }
-    }
+  const tell = x => {
+    progress(x.pc, 100);
+    say((x.pc ? 'دارم می‌فرستمش: ' + fa(x.pc) + '٪ از ' + mb(total) : 'دارم راهش می‌ندازم · ' + mb(total)) + '. تا تموم نشده از این‌جا نرو بیرون.');
   };
   try {
-    tell();
-    await Promise.all(Array.from({length: Math.min(LANES, todo.length)}, lane));
-    if (failed) throw failed;
-    progress(parts, parts);
+    st = await Road.send({id: t.id, blob: t.blob, type: t.type, name: t.name, meta, hold, url, st, part: PART, keep: x => keepSent(t.id, x), tell, wait: () => !!window.__camWait});
+    progress(100, 100);
     st.done = Date.now();
     keepSent(t.id, st);
     const q = ls.get('tapagh.cam.queue', []);

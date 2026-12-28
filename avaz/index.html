@@ -1010,6 +1010,7 @@ function enqueue(u) {
   pump();
   paint();
   tickOn();
+  if (host && host.now) host.now();   // the app's bar takes over at once
 }
 // while a take is being recorded, the takes on their way start no new part: the work of preparing a part could hold up the
 // recording page for a moment and leave a gap in its picture, and the sound must never drift from it
@@ -1072,7 +1073,7 @@ async function refreshLeft() {
   if (!making() && !full) {
     const mine = jobs.concat(live ? [live] : []).filter(u => u && u.take).map(u => u.take.id);
     for (const t of all) {
-      const l = log[t.id], half = !!(l && !l.done && Array.isArray(l.got) && l.got.length);
+      const l = log[t.id], half = !!(l && !l.done && Array.isArray(l.got) && (l.got.length || l.up));
       if (mine.indexOf(t.id) >= 0 || !t.done || !(half || !t.saved)) continue;
       const c = cardOf(t.name);
       if (!c || (found && !half)) continue;
@@ -1131,7 +1132,7 @@ async function goOn() {
   const t = left && left.take, l = t && sentLog()[t.id];
   if (!l || went === t.id) return;
   if (l.done) { went = t.id; refreshLeft(); return; }   // another window has finished it
-  if (!Array.isArray(l.got) || !l.got.length || !hasInbox() || navigator.onLine === false) return;
+  if (!Array.isArray(l.got) || !(l.got.length || l.up) || !hasInbox() || navigator.onLine === false) return;
   const calm = () => !!left && left.take.id === t.id && !full && !busy && !asking && !holding() && !(host && host.recording(window));
   if (!calm()) return;
   try { if ((await navigator.locks.query()).held.some(x => x.name === 'tapagh-take-' + t.id)) return; } catch (e) {}   // it is on its way from another window
@@ -1261,15 +1262,16 @@ function paintLeft() {
 }
 function paintJobs() {
   const row = $('dJobs');
-  row.hidden = !jobs.length;
+  row.hidden = !jobs.length || !!(host && host.tray);   // in the app, the bar above its buttons says how far it is
   if (!jobs.length) { jobKey = ''; return; }
   const u = jobs[0], log = sentLog()[u.take.id], n = log && Array.isArray(log.got) ? log.got.length : 0;
   let how = 'تو راهه';
   if (u.phase === 'load') how = 'دارم بازش می‌کنم';
   else if (u.phase === 'wait') how = 'وایساد؛ چند ثانیه‌ی دیگه خودش دوباره امتحان می‌کنه';
   else if (u.phase === 'stuck') how = 'نرفت. اینترنت رو چک کن؛ هر یه دقیقه خودش دوباره امتحان می‌کنه، یا «دوباره بفرست» رو بزن';
-  else if (paused) how = (log && log.parts > 1 ? fa(n) + ' از ' + fa(log.parts) + ' تیکه رسیده؛ ' : '') + 'تا ضبط تموم نشه صبر می‌کنه که صدا و تصویرِ ضبط سینک بمونه';
-  else if (log && log.parts > 1) how = fa(n) + ' از ' + fa(log.parts) + ' تیکه رسیده';
+  else if (paused) how = (log && log.pc ? fa(log.pc) + '٪ رفته؛ ' : '') + 'تا ضبط تموم نشه صبر می‌کنه که صدا و تصویرِ ضبط سینک بمونه';
+  else if (log && log.pc) how = fa(log.pc) + '٪ رفته';
+  else if (n && log.parts > 1) how = fa(n) + ' از ' + fa(log.parts) + ' تیکه رسیده';
   const more = jobs.length > 1 ? fa(jobs.length) + ' تا ضبط تو راهِ درایوتن. اول ' + title(u.card) + ' می‌ره: ' : title(u.card) + ' داره می‌ره تو درایوت: ';
   setText($('jSay'), more + how + (u.phase === 'stuck' ? '.' : '. تا کامل نرسیده این صفحه رو نبند.'));
   $('jGo').hidden = u.phase !== 'stuck';
@@ -1374,7 +1376,7 @@ window.addEventListener('popstate', () => {
 });
 /* for the one app: what is going on here, what its back button does here (dry: only says whether there is anything), and a second tap on this part's own button */
 /* for the app's one list of takes: what this page has in its own hands now; and a call when a take of this page has gone from that list */
-window.__appTakes = () => ({live: waiting() && live.take ? live.take.id : '', jobs: jobs.filter(u => u.take).map(u => u.take.id), send() { if (waiting()) send(); }, async toss() { if (waiting()) await letGo(live); }});
+window.__appTakes = () => ({live: waiting() && live.take ? live.take.id : '', jobs: jobs.filter(u => u.take).map(u => u.take.id), stuck: !!jobs[0] && jobs[0].phase === 'stuck', retry: retryJob, send() { if (waiting()) send(); }, async toss() { if (waiting()) await letGo(live); }});
 window.__appSent = () => { refreshLeft(); };
 window.__appState = () => {
   const s = full && full.phase === 'full' ? st(full) : null;
@@ -1394,6 +1396,7 @@ window.__appBack = dry => {
 window.__appHome = () => { if (!full && !making()) feed.scrollTo({top: 0, behavior: 'smooth'}); };
 window.addEventListener('beforeunload', e => {
   const s = full && full.phase === 'full' ? st(full) : null;
+  if (host && host.leaving) return;   // he goes to sign in, and comes back to the same place; what is on its way goes on then
   if (making() || waiting() || jobs.length || (s && (s.recording || s.sending))) { e.preventDefault(); e.returnValue = ''; }
 });
 window.addEventListener('resize', () => { if (live && !live.gone) live.tw = 0; fitDock(); });

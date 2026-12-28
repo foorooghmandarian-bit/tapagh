@@ -755,7 +755,8 @@ async function open(c, box, o, k, full) {   // k = which of the card's two reels
   if (there()) { text(box, c, o, v, k, full); rest(o, c.id); return; }
   if (PDF.includes(c.id)) { ask(box, c, o); return; }
   const sign = ['وصلش کن', async () => {
-    if (o.holding()) { o.toast('یه ضبط هنوز نرفته تو درایو؛ اول اونو بفرست.', 4200); return; }
+    if (o.busy()) { o.toast('وسطِ ضبطی؛ اول «تموم» رو بزن.', 3600); return; }
+    try { const h = parent !== window && parent.__app; if (h) { h.leaving = true; setTimeout(() => { h.leaving = false; }, 8000); } } catch (e) {}
     try { await connect(); } catch (e) { o.toast(navigator.onLine ? 'وصل نشد. از بخشِ «لینک» وصلش کن، بعد برگرد همین‌جا.' : 'اینترنت قطعه. وصل که شد دوباره بزن.', 5000); }
   }], again = ['دوباره', () => open(c, box, o, k, full)];
   const LOGGED = 'این دستگاه هنوز به حسابِ Composio وصل نیست. یه بار وصلش کن، از اون به بعد متنِ کتابا خودش از درایوت میاد.';

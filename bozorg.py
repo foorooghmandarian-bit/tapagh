@@ -3,7 +3,7 @@
 #   python3 bozorg.py            all parts          python3 bozorg.py ketab link            only these
 import re, sys, os
 HERE = os.path.dirname(os.path.abspath(__file__)) + '/'
-PARTS = ['ketab', 'video', 'khalaghiat', 'link', 'sher', 'avaz', 'duo', 'pod']   # pod = the podcast page, the first page of the site
+PARTS = ['ketab', 'video', 'khalaghiat', 'link', 'sher', 'avaz', 'pod']   # pod = the podcast page, the first page of the site
 A, Z = '/* bozorg: larger writing, wider boxes (bozorg.py) */', '/* bozorg end */'
 CALM = re.compile(r'\.pill|\.undo|\.toast|\.bar\b|\.dock|\.drow|\.dbtn|\.ask|\.cov|\.stick|\.type|\.part\b|\.up\b|\.sz\b|\.g3|\.nav3|\.key\b|\.clock|kbd')   # the buttons that stand in one row, and drawn covers: only a little, or as they are
 def grow(n, calm=False):
@@ -44,10 +44,6 @@ OWN = {
 .toc small{font-size:15px}''',
 'link': '''.give .gin{padding-inline:max(11px,2.8vw)}
 #jobs b,#pages b,#lasts b{font-size:19px}''',
-'duo': '''.rcol{padding-inline:max(11px,2.8vw)}
-.wrap{padding-inline:10px}
-.give{padding-inline:13px}
-textarea{padding-inline:12px}''',
 'pod': '''.in{padding-inline:11px}
 .script-body{padding-inline:max(12px,calc(50% - 360px))}
 .rows .t{font-size:19.5px;-webkit-line-clamp:3}

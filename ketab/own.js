@@ -291,7 +291,7 @@ doorway22: [[[[46,'11ws9ny'],[31,'1ednc4r']],[[74,'1igpgkx']]], [[[34,'1ls0yeu']
 recall22: [[[[69,'1qxya8c']],[[31,'1rfn4rs']],[[19,'l3g3sy'],[24,'1cvox9k']]], [[[9,'4dtflo']],[[46,'1etw6al']],[[94,'1c2f9qq']]]],
 nostalgia22: [[[[25,'1405rn1']],[[32,'hsygc0']],[[61,'pzn6on']],[[28,'1qixrmt']]], [[[22,'1qi2r4r']],[[52,'1mjz1qd']],[[64,'1fda2km']]]],
 splinter22: [[[[66,'1mz353w']],[[43,'nmsu1o']],[[16,'13j8i3j']]], [[[38,'ssbhh6']],[[35,'rp2zcb']],[[45,'1l92x8a']],[[24,'yyn9w0']]]],
-memory22: [[[[24,'158n9sj']],[[70,'11jwv7q']],[[49,'fp2qvv']]], [[[39,'1i41u7f']],[[16,'1cba7']],[[24,'83tnxt']],[[24,'1ch630i']],[[14,'dof9vm']],[[16,'1t489bj']],[[6,'1q6lo0l']],[[3,'7x6xx']],[[23,'1tzo1o4']]]],
+memory22: [[[[24,'158n9sj']],[[14,'1ysnggj'],[22,'12t788f']],[[49,'fp2qvv']]], [[[39,'1i41u7f']],[[16,'1cba7']],[[24,'83tnxt']],[[24,'1ch630i']],[[14,'dof9vm']],[[16,'1t489bj']],[[6,'1q6lo0l']],[[3,'7x6xx']],[[23,'1tzo1o4']]]],
 feet: [[[[46,'1rra1z6']],[[16,'1lpwt0c']],[[55,'1uszoa1']]], [[[53,'4h807b']],[[31,'1ab07uh']],[[14,'1hqjb2v'],[31,'18s0ahm']],[[15,'l20yvg']],[[3,'4c4t6b']]]],
 apart22: [[[[8,'1h04ewz']],[[48,'q22nkn']],[[17,'1nwmqk']],[[51,'dt50v3']],[[23,'mcgxw0']]], [[[20,'1nqwjgv']],[[72,'8byodz']],[[48,'1jw887u'],[23,'ki1xk4']]]],
 hug: [[[[33,'1ndgnj4']],[[37,'322n2k']],[[66,'1xjq070']]], [[[32,'1uksnv9']],[[88,'1wj0iuq']],[[26,'151yaq0']]]],
@@ -511,7 +511,7 @@ async function run(code) {   // a few lines in a room of their own over there; t
 let prog = '';
 async function over(what, a) {   // one of the two jobs of own.py: give (the passages) or farsi (their translation)
   if (!prog) {
-    try { const r = await fetch('own.py?v=d39a03e1'); if (!r.ok) throw Error(r.status); prog = await r.text(); } catch (e) { throw oops('net', e && e.message); }
+    try { const r = await fetch('own.py?v=7ee42d08'); if (!r.ok) throw Error(r.status); prog = await r.text(); } catch (e) { throw oops('net', e && e.message); }
     if (!/^def give\(A\)/m.test(prog)) { prog = ''; throw oops('page'); }
   }
   const o = await run(prog + '\nOUT = ' + what + "(json.loads(base64.b64decode('" + b64(JSON.stringify(a)) + "').decode()))");

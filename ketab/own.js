@@ -237,7 +237,35 @@ boredom222: [[[[91,'lb3e7h']],[[26,'1vwzjmc']]], [[[99,'im11t5']]]],
 resolved22: [[[[25,'1yary5n'],[16,'1nvpkfn']],[[105,'1eqlwpi']]], [[[32,'sy0yiy'],[19,'em5i5k'],[22,'1y0iscf']],[[60,'m0y8pj']],[[21,'i2ujws']]]],
 alone22: [[[[39,'xqknjf']],[[18,'q7ch2b']],[[20,'qd4grd']],[[52,'15qou73']]], [[[12,'1u2aqu']],[[36,'5oggzx']],[[64,'1cml0of']]]],
 behind22: [[[[139,'1yaltp3']]], [[[37,'17q3djm']],[[88,'1nivc57'],[20,'1hbjgi5']],[[37,'6wb7bl']]]],
-grades22: [[[[13,'ehu7k2']],[[83,'eyosva']],[[36,'13wmkid']]], [[[11,'5tbuh2']],[[29,'9opzhw']],[[103,'hrzjm8']]]]
+grades22: [[[[13,'ehu7k2']],[[83,'eyosva']],[[36,'13wmkid']]], [[[11,'5tbuh2']],[[29,'9opzhw']],[[103,'hrzjm8']]]],
+priority22: [[[[69,'1gkqjnd']],[[51,'1sfv472']]], [[[11,'1lqtvas'],[63,'hshqn7']],[[78,'1yo45vm']]]],
+joy22: [[[[54,'hu3xi3']],[[51,'15wjahc']]], [[[52,'1a68fbl'],[34,'w3rlas']],[[15,'n85d2b'],[2,'1mszdpr']],[[43,'4nkm0u']],[[25,'19kby1y']]]],
+masks2: [[[[10,'ie43sq']],[[11,'ymvj0o']],[[44,'y3w89']],[[29,'asa02j']],[[38,'1e39cp9']],[[11,'8s7tht']]], [[[36,'1aqmvjw']],[[33,'mobqwq']],[[53,'1vf74av']]]],
+rescue22: [[[[79,'p3vl6e']],[[41,'16n5qhb'],[34,'1tj0rqi']]], [[[36,'s4o63z']],[[41,'1ll3vtj']],[[27,'1uiay0']],[[10,'srnv59'],[19,'k6s05l']]]],
+helper22: [[[[86,'86jssd']],[[60,'ilwhxq']]], [[[23,'osae43'],[34,'1dhpw71']],[[46,'1vl0nab']],[[10,'1tuh1zt']],[[43,'15xj9cx']]]],
+familiar22: [[[[20,'18rwujr']],[[6,'rfvtyx']],[[87,'ivnrn7']]], [[[64,'2wy0zz']],[[22,'o90q1r'],[27,'5078j']],[[29,'172owp1']]]],
+repair322: [[[[67,'5kda0k']],[[38,'1otagt5']],[[42,'7f3857']]], [[[96,'1keh23d']],[[12,'e1jstp'],[46,'1y0b3ah']]]],
+unseen22: [[[[47,'1kto6bh'],[8,'ovi7qc'],[37,'1rjchgk']],[[34,'comrtr'],[12,'x7e6vt']]], [[[30,'aoc8ld'],[17,'iq86y4']],[[75,'s18qkm']],[[19,'1my6brr'],[34,'hkat51']]]],
+footsteps22: [[[[38,'1cz7xm8']],[[50,'11rw808']],[[19,'1qydfgd']],[[31,'5arxbs']]], [[[48,'1kfibrh']],[[37,'nb3uwk'],[12,'1sjfcwv']],[[38,'m2s6oy']],[[14,'1i501rd']]]],
+blank22: [[[[124,'htx6k6']],[[13,'1vg76ct']]], [[[14,'1jkmdx5'],[20,'11diaf6']],[[59,'x6dbvf']],[[17,'1oxeha3'],[21,'195vsy0']],[[25,'6cb4r6']]]],
+solitude22: [[[[34,'1jrkawx']],[[52,'qxjjvh']],[[65,'1hbnvqr']]], [[[79,'spvtx8']],[[56,'1gg5qqe']],[[39,'u6p37']]]],
+disclose22: [[[[64,'5lj7dm']],[[55,'1jw511b']]], [[[47,'waqml3']],[[43,'533q31']],[[41,'uts0m7']],[[13,'pd9kxm']]]],
+agreement22: [[[[14,'1qzrqho']],[[51,'v19gmc']],[[45,'3z7hu0']]], [[[59,'alwe67']],[[33,'iz72yz']],[[18,'anum8e']],[[10,'1vxz2xo'],[33,'1k550a4']]]],
+canceled22: [[[[32,'17vgsca']],[[86,'1t5wbo1']],[[26,'1hdf4fk']]], [[[20,'vynef0']],[[20,'cfj8mp']],[[21,'1ulx0x7']],[[35,'194dlgo']],[[9,'18ksbrx'],[8,'19yzo7d'],[10,'1li3ltj'],[13,'1pks5wb']]]],
+replaced22: [[[[35,'54tcjk']],[[32,'2dkujq'],[33,'7ujdy6']],[[25,'1c1vr0u']]], [[[17,'10es8yl'],[6,'mnebco'],[4,'1cgvbg8',1]],[[8,'15uabrn'],[14,'1xep1xx'],[14,'nvuvr4']],[[12,'542u00'],[17,'1z0ic59'],[19,'2t5987']],[[35,'1je8151']]]],
+positive22: [[[[21,'6krryk']],[[13,'1jq9rby']],[[14,'n77i0u']],[[14,'1nfml3t']],[[9,'y2421z']],[[21,'lv60dr']],[[52,'c7zboi']]], [[[8,'1jk6b77'],[35,'11jvpy4']],[[11,'5w8wbu']],[[5,'1vrnpsj',1],[3,'xl8tmj'],[14,'1sacmj9'],[10,'1hcwau7'],[7,'1dy5d8y'],[9,'tlugxz'],[5,'1n68j8c']]]],
+letthem22: [[[[31,'mgiavp']],[[4,'t47x77']],[[13,'1a7nli0']],[[13,'12c8cbh']],[[69,'oqxz5m']]], [[[50,'1um08bh']],[[11,'1c8srt4']],[[20,'n64pb'],[19,'zpwiyv']],[[32,'8rjwws']]]],
+yesbut: [[[[8,'12px3on']],[[10,'gawhzp']],[[11,'aphcuh']],[[12,'twa12p']],[[8,'hnhasy']],[[15,'4j5fum']],[[9,'gnvaie']],[[9,'f86ezo']],[[45,'1sjqlyt']],[[14,'pkm3hw']]], [[[11,'ybndrt']],[[33,'1l7paod']],[[12,'c5snaf'],[17,'16jctfc']],[[21,'j55v4j']],[[31,'8f8h66']]]],
+corner22: [[[[75,'zl0kgj']],[[74,'1s1dld4']]], [[[17,'1ac2na9']],[[39,'21psjg']],[[37,'1gimhsj']],[[19,'a34yok'],[36,'1wdgqla']]]],
+silver22: [[[[13,'wvggwo'],[24,'44ov2z']],[[17,'1dg4t58']],[[24,'1gnsy8q']],[[48,'1tj00gx']]], [[[52,'rjeybl']],[[38,'150y1kf']],[[57,'19szpun'],[11,'1iookdr']]]],
+enough222: [[[[71,'su58u1']],[[39,'10butma']],[[23,'a537r4']]], [[[74,'dhbkqj']],[[15,'4muyhj']],[[55,'1ehqyam']],[[13,'1lyabya']],[[13,'me7ew9']]]],
+retry22: [[[[60,'1grls7v']],[[24,'j3kolr']],[[29,'bt2eqi']],[[26,'kcglca']]], [[[55,'1ehqyam']],[[13,'1lyabya']],[[62,'1y9dfcf']],[[17,'t7lzn1']]]],
+signpost22: [[[[39,'177ygsl']],[[34,'ftn5tp']],[[44,'19el83']],[[34,'9xza3c']]], [[[32,'11qutq7']],[[24,'1yxdmhm']],[[12,'v0eeme']],[[14,'1a8qao'],[19,'f1buag']],[[30,'du36uh']],[[10,'1iozra5']]]],
+streak22: [[[[94,'1acm2uc']],[[31,'117hlpp']]], [[[32,'7tgo5d']],[[72,'14fw027'],[6,'nmpu3z']],[[19,'1wtj3m1']]]],
+advice222: [[[[12,'1i4wky1']],[[12,'1ldihq1']],[[42,'17swbg0']],[[33,'zjvhtb']],[[19,'ot1ozr']]], [[[14,'13173hn']],[[66,'16eeuua']],[[41,'fl9hh4'],[8,'1vn6nqf']]]],
+detour22: [[[[8,'biyzy5'],[44,'3ijk46']],[[55,'1nb7lgw']]], [[[16,'1984t93'],[39,'1on4bn3']],[[29,'m26t3n'],[14,'ykkaeh'],[19,'w0sn72']],[[27,'rvso7']]]],
+bundling22: [[[[54,'15u3jga']],[[21,'1uay61a'],[28,'1vbfigg']],[[50,'1mljgsq']]], [[[91,'vxkif0']],[[26,'1ka6lpm']],[[14,'i4o636']]]],
+reminder22: [[[[43,'1mtfks1']],[[46,'gnooel']],[[40,'svczx4']]], [[[37,'p14wl'],[5,'1u6nc8l']],[[43,'rj72eu']],[[50,'u36z41']],[[20,'1x3ioz4']],[[13,'1as9zfz']]]]
 };
 const FIND = ['Fawning Why the Need to Please Makes Us Lose Ourselves--and', 'The Emotional Lives of Teenagers Raising Connected,', 'Guilt Free Reclaiming Your Life from Unreasonable', 'Mattering The Secret to Building a Life of Deep Connection', 'The Good Life Lessons from the World', 'Validation How the Skill Set That Revolutionized Psychology', 'The Joy of Solitude How to Reconnect with Yourself in an', 'The Grieving Brain (Mary-Frances OConnor)', 'Raising an Emotionally Intelligent Child (John Gottman,', 'The Power of Regret - How Looking Backward Moves Us Forward', 'The Perfection Trap The Power of Good Enough in a World', 'Too Sensitive Rejection, Resilience, and the Science of', 'Hope for Cynics The Surprising Science of Human Goodness', 'The Let Them Theory (Mel Robbins, Sawyer Robbins)', 'Toxic Positivity (Whitney Goodman)', 'Look Again The Power of Noticing What Was Always There', 'How To Change The Science Of Getting From Where You Are To', 'Addicted to Anxiety How to Break the Habit (Owen O', 'Why We Remember Unlocking Memory', 'Hidden Potential The Science of Achieving Greater Things', 'How to Not Die Alone The Surprising Science That Will Help', 'Passionate Marriage Keeping Love and Intimacy Alive in', 'Why Won', 'Mating in Captivity Unlocking Erotic Intelligence (Esther', 'The Lies We Tell Ourselves How to Face the Truth, Accept', 'Us (Terrence Real)', 'Psychobabble Viral Mental Health Myths the Truths to Set', 'Games People Play - The Basic Handbook of Transactional', 'Getting the Love You Want A Guide for Couples Third Edition', 'The Erotic Mind Unlocking the Inner Sources of Passion and', 'The All-Or-Nothing Marriage (Eli J. Finkel)', 'What Every BODY is Saying (Joe Navarro Marvin Karlins)'];   // how that book's file is called in his Drive
 const LIB = ['wardrobe', 'hug', 'sorryyou', 'stranger', 'changehim', 'child8', 'yesbut', 'imago', 'chase', 'minutes21', 'feet'];   // the book lies in his Drive folder library; every other one in the folder reel book inside it
@@ -453,7 +481,7 @@ async function run(code) {   // a few lines in a room of their own over there; t
 let prog = '';
 async function over(what, a) {   // one of the two jobs of own.py: give (the passages) or farsi (their translation)
   if (!prog) {
-    try { const r = await fetch('own.py?v=4008cd4b'); if (!r.ok) throw Error(r.status); prog = await r.text(); } catch (e) { throw oops('net', e && e.message); }
+    try { const r = await fetch('own.py?v=d39a03e1'); if (!r.ok) throw Error(r.status); prog = await r.text(); } catch (e) { throw oops('net', e && e.message); }
     if (!/^def give\(A\)/m.test(prog)) { prog = ''; throw oops('page'); }
   }
   const o = await run(prog + '\nOUT = ' + what + "(json.loads(base64.b64decode('" + b64(JSON.stringify(a)) + "').decode()))");
@@ -473,16 +501,17 @@ function fromDrive(id) {   // the passages of all cards of this card's book, out
 }
 let exact = () => null;   // the page's own list of the sentences that it took from the book (id -> {me, book}); the page hands it over with show() and ready()
 function words(t) { const T = []; t.replace(/[\p{L}\p{N}]+/gu, (w, i) => { T.push([i, i + w.length, w.toLowerCase()]); return w; }); return T; }
+const notes = s => s.replace(/\s*\[(?:\d+|\*)\]/g, '').replace(/(?:fn\d+(?:,\s*)?)+/g, '').replace(/(\p{L}[.,;:?!”’")]+)\d{1,3}(?:,\s?\d{1,3})*(?=\s|$)/gu, '$1');   // the numbers of the notes that stand in the running text: [2], fn3, group.15 In
 const cutKey = (id, k) => CUT[id] && CUT[id][k - 1] ? JSON.stringify(CUT[id][k - 1]) : '';
 function short(v, id, k) {   // what is left of the passage for this reel, word for word: ['a paragraph', …]; null = no cut for it, or his file reads differently
   if (!cutKey(id, k)) return null;
   const P = v.parts.flat().map(t => [t, words(t)]);
-  const run = ([n, h]) => {
-    for (const [t, T] of P) for (let i = 0; i + n <= T.length; i++) if (sum(T.slice(i, i + n).map(w => w[2])) === h) {
+  const run = ([n, h, q = 0]) => {   // q = how often the same words stand further up
+    for (const [t, T] of P) for (let i = 0; i + n <= T.length; i++) if (sum(T.slice(i, i + n).map(w => w[2])) === h && !q--) {
       let x = T[i][0], y = T[i + n - 1][1];
       while (x > 0 && /[“‘"'([]/.test(t[x - 1])) x--;
-      y += /^(?:[.,!?…:;"”’')\]]| ”| \.(?=[ .”"’]))*/.exec(t.slice(y))[0].length;
-      const r = t.slice(x, y).replace(/^([“‘"'([]*)([a-z])/, (m, q, c) => q + c.toUpperCase());   // where the front or the end of a sentence was cut off: a capital, a full stop
+      y += /^(?:[.,!?…:;"”’')\]]| ”| ?_+| \.(?=[ .”"’]))*/.exec(t.slice(y))[0].length;
+      const r = notes(t.slice(x, y)).replace(/^([“‘"'([]*)([a-z])/, (m, q, c) => q + c.toUpperCase());   // where the front or the end of a sentence was cut off: a capital, a full stop
       return /[.!?…:”"’')\]]$/.test(r) ? r : r.replace(/[,;\s]+$/, '') + '.';
     }
     return '';

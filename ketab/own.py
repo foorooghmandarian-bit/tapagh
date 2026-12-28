@@ -78,6 +78,7 @@ HOW = """You are the translator in a reader's app. The reader is a Persian psych
 - No dashes: where English has one, a comma, a full stop or a new sentence. ه‌ی, never هٔ.
 - Every short vowel that the reading needs gets its kasra (کتابِ من، حرفِ دیگه). Names of people in Persian letters. For a term of psychology use the usual Persian word.
 - Speech and quotations in « ». No Latin letters, except the title of a book.
+- These books have words of their own. Where one comes up, say it like this, fitted to the sentence: fawning = از ترس، همه رو راضی نگه داشتن; fawner = آدمی که از ترس همه رو راضی نگه می‌داره; cornerman = آدمی که گوشه‌ی رینگ هوات رو داره; mattering = مهم بودن برای بقیه; ego extension = اینکه بُرد و باختت برای یکی دیگه هم مهم باشه; aloneliness = حالِ بدی که از کم تنها بودن میاد; At Least, At Leasts = «باز خوبه که»; If Only, If Onlys = «کاش»; Let Them … = بذار … (Let Them go = بذار برن); Let Me … = بذار من …; Adaptive Child = کودکِ سازگار; Wise Adult = بزرگسالِ عاقل; the silent treatment = قهر; people-pleaser = آدمی که می‌خواد همه رو راضی نگه داره; mulligan = روزِ اضطراری; temptation bundling = گره زدنِ کارِ سخت به یه چیزِ خوشمزه; self-fulfilling prophecy = حدسی که خودش خودش رو راست می‌کنه.
 - What stands between ⟦ and ⟧ also stands between ⟦ and ⟧ in the translation, exactly once each.
 - Each paragraph begins with its number and |. Answer with the same numbers, every paragraph on one line of its own, and nothing else.
 """

@@ -93,23 +93,7 @@ body:has(.undo:not([hidden])) .toast{top:122px}
 .fr{position:fixed;overflow:hidden;background:#000}
 .fr iframe{position:absolute;inset:0;width:100%;height:100%;border:0;background:#000}
 .fr.mini{z-index:41;left:max(12px,calc(50vw - 336px - var(--tw,90px)));bottom:calc(var(--dock,76px) + 10px);width:var(--tw,90px);height:var(--th,160px);border-radius:14px;box-shadow:0 0 0 2px #fff,0 8px 26px rgba(0,0,0,.55);pointer-events:none;transition:width .25s ease,height .25s ease}
-/* while he reads: his picture, larger, in a band of its own; the dock stands beside it, and the text ends above both */
-.fr.mini[data-film]{left:8px;bottom:max(8px,env(safe-area-inset-bottom,0px));border-radius:16px}
-body:has(.fr.mini[data-film]) .top{display:none}
-body:has(.fr.mini[data-film]) :is(.feed,.read){padding-bottom:0}
-body:has(.fr.mini[data-film=up]) .dock{padding-left:calc(var(--ftw,150px) + 18px);padding-right:8px;padding-bottom:max(8px,env(safe-area-inset-bottom,0px))}
-body:has(.fr.mini[data-film=up]) #dLive{min-height:calc(var(--fth,260px) - 2px);flex-direction:column;align-items:stretch;flex-wrap:nowrap}
-body:has(.fr.mini[data-film=up]) #dLive .dot{position:absolute;margin:9px 0 0}
-body:has(.fr.mini[data-film=up]) #dLive .t{padding-inline-start:20px}
-body:has(.fr.mini[data-film=up]) #dLive .say{flex:1 1 auto}
-body:has(.fr.mini[data-film]) #dLive .dbtns{flex-direction:column}
-body:has(.fr.mini[data-film]) #dLive .dbtn.stop{min-height:58px;font-size:19px;justify-content:center}
-body:has(.fr.mini[data-film=up]) :is(.feed,.read){bottom:max(calc(var(--fth,260px) + 18px + env(safe-area-inset-bottom,0px)),calc(var(--dock,0px) + 4px))}
-.fr.mini[data-film=lies]{bottom:calc(var(--dock,76px) + 8px)}
-body:has(.fr.mini[data-film=lies]) :is(.feed,.read){bottom:calc(var(--dock,76px) + var(--fth,130px) + 18px)}
-.fr.mini[data-film=side]{top:8px;bottom:auto;left:max(8px,env(safe-area-inset-left,0px))}
-body:has(.fr.mini[data-film=side]) .dock{right:auto;left:max(0px,calc(env(safe-area-inset-left,0px) - 8px));width:calc(var(--ftw,290px) + 16px);padding:0 8px 8px}
-body:has(.fr.mini[data-film=side]) :is(.feed,.read){left:calc(var(--ftw,290px) + 16px + max(8px,env(safe-area-inset-left,0px)))}
+/* while he records: the text he reads comes over the page and his picture stands below it, in one place from the first moment to the last (cam/matn.js) */
 .fr.bg{display:none}
 .fr.full{z-index:50;inset:0 0 calc(54px + env(safe-area-inset-bottom,0px)) 0}
 .bar{position:fixed;inset-inline:0;bottom:0;z-index:51;height:calc(54px + env(safe-area-inset-bottom,0px));display:flex;align-items:center;gap:12px;padding:0 12px env(safe-area-inset-bottom,0px);background:#0d0f13;border-top:1px solid rgba(255,255,255,.14)}
@@ -181,7 +165,6 @@ body{font-size:18.25px}
 .hook{font-size:clamp(28px,7.39vw,40.32px)}
 .sr b{font-size:15.25px}
 .sr .say,.txt .say{font-size:clamp(20.62px,5.38vw,23.75px)}
-.txt .say{font-weight:500}   /* since 28 Dec 2026 it is a few sentences, not one */
 .txt p{font-size:clamp(21.25px,5.62vw,24.38px)}
 .key{font-size:14.5px}
 .dmq{font-size:17.75px}
@@ -201,7 +184,6 @@ body{font-size:18.25px}
 .more .old{font-size:16.75px}
 .undo{font-size:15px}
 .undo button{font-size:15px}
-body:has(.fr.mini[data-film]) #dLive .dbtn.stop{font-size:19px}
 .bar button{font-size:15px}
 .bar span{font-size:14px}
 .drow .t{font-size:18px}
@@ -224,6 +206,7 @@ body:has(.fr.mini[data-film]) #dLive .dbtn.stop{font-size:19px}
 .txt p,.cap p,.own{line-height:1.95}
 .own{padding-inline:11px}
 .sr .say,.txt .say{padding-inline:12px}
+.txt .say{font-weight:500}   /* since 28 Dec 2026 it is a few sentences, not one */
 /* bozorg end */
 </style>
 </head>
@@ -258,6 +241,7 @@ body:has(.fr.mini[data-film]) #dLive .dbtn.stop{font-size:19px}
 <p class="toast" id="toast" role="status" aria-live="polite"></p>
 <div class="undo" id="undo" hidden><span role="status" aria-live="polite">کارت پاک شد.</span><button type="button" id="undoBtn">برگردون</button></div>
 
+<script src="../cam/matn.js?v=20261228a"></script>
 <script src="../cam/shape.js?v=20261225b"></script>
 <script src="../cam/model.js?v=20261227b"></script>
 <script src="own.js?v=202612280811"></script>
@@ -9034,9 +9018,10 @@ function holdTake(id, on) {
 if (window.TakeShape) { TakeShape.busy = making; TakeShape.say = toast; }
 
 /* one frame = one copy of the camera page = one take */
-function makeUnit(c, m, cls) {
+const newUnit = c => ({card: c, cls: '', phase: '', take: null, tries: 0, kick: 0, gone: false, shape: window.TakeShape ? TakeShape.get() : 'v'});
+function makeUnit(c, m, cls, had) {   // had = a take that has already begun: its text is on the screen, and now comes its camera
   const box = el('div', 'fr ' + m), f = el('iframe');
-  const u = {card: c, box, frame: f, cls: cls || '', phase: '', take: null, tries: 0, kick: 0, gone: false, shape: window.TakeShape ? TakeShape.get() : 'v'};
+  const u = Object.assign(had || newUnit(c), {box, frame: f, cls: cls || ''});
   f.title = 'دوربین';
   f.setAttribute('allow', 'camera; microphone; autoplay; fullscreen; screen-wake-lock');
   f.setAttribute('allowfullscreen', '');
@@ -9070,39 +9055,8 @@ function until(fn, ms, u) {
     }, 100);
   });
 }
-/* the reading begins: the first line of the text moves up to the top edge, close to the lens, unless he has already moved the page himself */
-function toText(u) {
-  try {
-    const n = u === live && !u.gone && node(u.card);
-    if (!n || Math.abs(feed.scrollTop - n.offsetTop) > 60) return;
-    const a = [...n.querySelectorAll('.sr .say,.orig .first,.orig .whole,.hook,.txt')].find(e => e.offsetParent && e.textContent.trim());
-    if (a) feed.scrollTo({top: Math.max(0, feed.scrollTop + a.getBoundingClientRect().top - feed.getBoundingClientRect().top - 12), behavior: 'smooth'});
-  } catch (e) {}
-}
-// the picture of himself, upright like the reel it is recorded as: large while he gets ready, so that he can see how he sits in the frame, and
-// smaller while he reads. On a wide screen it stands in the empty margin beside the text and has room to stay large
-function size(u, big) {
-  let on = false;
-  try { on = doc(u).getElementById('cam').videoWidth > 0; } catch (e) {}
-  const margin = innerWidth / 2 - 336 - 24, wide = margin >= 100;   // beside the 640px column
-  let th = !on ? 220 : big ? Math.min(innerHeight * 0.55, 500) : wide ? Math.min(innerHeight * 0.42, 380) : Math.max(170, Math.min(innerHeight * 0.42, 330, innerHeight - 330));
-  th = Math.round(Math.min(th, (wide ? margin : innerWidth * 0.55) * 16 / 9));
-  let tw = Math.round(th * 9 / 16);
-  if (u.shape === 'h') { tw = Math.round(Math.min(wide ? margin : innerWidth * (big && on ? 0.92 : 0.66), 460)); th = Math.round(tw * 9 / 16); }   // «افقی»: a lying picture, as wide as there is room for
-  // he is reading: his picture stands in a band of its own at the foot of the page, beside the dock, and the text ends above it; with the phone on its side, picture and dock stand left of the text («Video ro ham bozorgatr kpnn bbinam chi az khodm malome», 27 Dec 2026)
-  const film = !on || big || wide ? '' : innerWidth > innerHeight ? 'side' : u.shape === 'h' ? 'lies' : 'up';
-  if (film === 'side') { tw = Math.round(Math.min(innerWidth * 0.42, u.shape === 'h' ? (innerHeight - 130) * 16 / 9 : (innerHeight - 130) * 9 / 16)); th = Math.round(u.shape === 'h' ? tw * 9 / 16 : tw * 16 / 9); }
-  if (u.film !== film) {
-    u.film = film; u.tw = 0;
-    if (film) u.box.dataset.film = film; else delete u.box.dataset.film;
-    if (film) setTimeout(() => toText(u), 260);
-  }
-  if (u.tw === tw && u.th === th) return;
-  u.tw = tw; u.th = th;
-  if (film) { const r = document.documentElement.style; r.setProperty('--ftw', tw + 'px'); r.setProperty('--fth', th + 'px'); setTimeout(fitDock, 60); }
-  u.box.style.setProperty('--tw', tw + 'px');
-  u.box.style.setProperty('--th', th + 'px');
-}
+/* where his picture stands and how large it is says cam/matn.js, together with the text he reads: the same from the tap on «ضبط کن» to the end of the take */
+const size = u => TakeText.fit(u);
 
 /* the takes the camera page keeps in this browser until they are sent or saved; this page reads that list and can remove one take from it */
 function camDb() {
@@ -9161,6 +9115,8 @@ document.addEventListener('keydown', e => {
 }, true);
 const GOES = 'ضبطِ قبلی پاک می‌شه.';
 
+/* what he reads while he records, in the order he says it: what he said last time, the first sentence, the text with its last sentences */
+const said = c => { const s = node(c); return [s.querySelector('.sr').hidden ? null : s.querySelector('.sr .say'), s.querySelector('.hook'), s.querySelector('.txt')]; };
 /* «ضبط کن» on a card: camera on, 3-2-1, recording; the card stays where it is */
 function recPressed(c) {
   const u = live;
@@ -9221,14 +9177,17 @@ async function record(c, sure) {
     busy = false;
     if (!go || live || full) return;
   }
-  const u = live = makeUnit(c, 'mini', 'k-mini');
+  const u = live = newUnit(c), s0 = node(c);
   u.phase = 'open';
   left = null;
-  size(u, true);
-  feed.classList.add('reading');
-  if (node(c)) feed.scrollTo({top: node(c).offsetTop, behavior: 'smooth'});
+  if (host && host.now) host.now();   // the app puts its own rows away at once, not half a second later
+  TakeText.open({card: s0, nodes: said(c), feed, shape: u.shape});   // the page itself is not moved («vaghty ro dokmeye zabt miznm mipare ye jaye dg», 28 Dec 2026)
   paint();
   tickOn();
+  await TakeText.shown();
+  if (u.gone || live !== u) return;
+  makeUnit(c, 'mini', 'k-mini', u);
+  size(u);
   const there = await until(() => { const s = st(u); return s && s.script; }, 20000, u);
   if (u.gone || live !== u) return;
   if (!there) { fail(u, 'دوربین باز نشد. اینترنت رو چک کن و دوباره بزن.'); return; }
@@ -9244,13 +9203,13 @@ async function record(c, sure) {
   if (u.gone || live !== u || u.phase !== 'count') return;
   if (going !== 'ok') { fail(u, going === 'err' ? ours(q(u, '#gateErr').textContent) : 'ضبط شروع نشد. دوباره بزن.'); return; }
   u.phase = 'rec';
-  try { feed.focus({preventScroll: true}); } catch (e) {}   // so that the keyboard scrolls the text and never presses a button
+  TakeText.focus();   // so that the keyboard and the wheel move the text and never press a button
   paint();
 }
 function fail(u, msg) {
   drop(u);
   if (live === u) live = {card: u.card, phase: 'err', err: msg, gone: true};
-  feed.classList.remove('reading');
+  TakeText.close();
   paint();
   refreshLeft();
 }
@@ -9259,12 +9218,13 @@ function took(u, t) {
   u.phase = 'ready';
   holdTake(t.id, true);
   mode(u, 'bg');
-  feed.classList.remove('reading');
+  if (host && host.now) host.now();
+  TakeText.close();
   if (state.done[u.card.id] !== 'sent') { state.done[u.card.id] = 'rec'; save(); }
   paint();
   refreshLeft();
 }
-function stop() { const u = live; if (u && !u.gone && u.phase === 'rec') press(u, '#recBtn'); }
+function stop() { const u = live; if (u && !u.gone && u.phase === 'rec') { press(u, '#recBtn'); [40, 110, 180].forEach(ms => setTimeout(tick, ms)); } }   // not a quarter of a second later: he sees at once that it has ended
 function cancel() {
   const u = live;
   if (!u) return;
@@ -9276,7 +9236,8 @@ function closeLive() {
   const u = live;
   live = null;
   drop(u);
-  feed.classList.remove('reading');
+  if (host && host.now) host.now();
+  TakeText.close();
   paint();
   refreshLeft();
 }
@@ -9577,7 +9538,7 @@ function paintLive() {
   let say = '';
   if (u.phase === 'open') say = 'دوربین داره باز می‌شه… اگه مرورگر اجازه خواست، قبول کن.';
   else if (u.phase === 'count') say = 'آماده باش؛ الان ضبط شروع می‌شه.';
-  else if (u.phase === 'rec') say = 'داره ضبط می‌کنه. متن رو از رو همین کارت بخون.';
+  else if (u.phase === 'rec') say = matchMedia('(pointer: coarse)').matches ? 'داره ضبط می‌کنه. متن رو با انگشت ببر بالا.' : 'داره ضبط می‌کنه. متن رو با موس ببر بالا.';
   else if (u.phase === 'wrap') say = 'یه لحظه…';
   else if (u.phase === 'ready') say = u.note || ('ضبط شد · ' + clock(u.take.secs) + ' · ' + mb(u.take.size) + (u.hid ? '. وقتی از این صفحه رفتی، ضبط خودش تموم شد که صدا و تصویرش از هم جدا نشن.' : ''));
   else if (u.phase === 'err') say = u.err;

@@ -155,7 +155,7 @@ function doing(p) {
 }
 // the pages ask this before anything heavy (a part of a take to Drive), so that it never disturbs a recording in another part
 let shared = '';   // a link that came from another app
-window.__app = {recording: w => PARTS.some(p => p.f && p.f.contentWindow !== w && doing(p) === 'rec'), take() { const u = shared; shared = ''; return u; }, tray: true};
+window.__app = {recording: w => PARTS.some(p => p.f && p.f.contentWindow !== w && doing(p) === 'rec'), take() { const u = shared; shared = ''; return u; }, tray: true, now() { paint(); paintTray(); }};   // now(): a take begins or ends this very moment, so that the rows down here change together with the page above them
 
 function load(p) {
   const f = document.createElement('iframe');

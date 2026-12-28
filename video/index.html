@@ -491,7 +491,7 @@ body{font-size:18.25px}
  }
 ]
 </script>
-<script src="../cam/matn.js?v=20261228a"></script>
+<script src="../cam/matn.js?v=20261228b"></script>
 <script src="../cam/shape.js?v=20261225b"></script>
 <script src="../cam/model.js?v=20261227b"></script>
 <script>
@@ -821,6 +821,7 @@ function holdTake(id, on) {
   store.set(HOLD, h.slice(-40));
 }
 
+if (!window.TakeText) window.TakeText = {open() {}, close() {}, focus() {}, on: () => false, shown: () => Promise.resolve(), fit(u) { if (u.box) { u.box.style.setProperty('--tw', '130px'); u.box.style.setProperty('--th', '231px'); } }};   // cam/matn.js did not come: he can record all the same
 if (window.TakeShape) { TakeShape.busy = making; TakeShape.say = toast; }
 if (window.EditModel) EditModel.quiet = n => CARDS.some(c => (c.v || {}).quiet && n.startsWith('vid-' + c.id + '-'));   // a reel without music of its own: nothing to choose there
 

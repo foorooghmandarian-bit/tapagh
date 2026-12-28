@@ -245,7 +245,7 @@ body{font-size:18.25px}
 <p class="toast" id="toast" role="status" aria-live="polite"></p>
 <div class="undo" id="undo" hidden><span role="status" aria-live="polite">کارت پاک شد.</span><button type="button" id="undoBtn">برگردون</button></div>
 
-<script src="../cam/matn.js?v=20261228a"></script>
+<script src="../cam/matn.js?v=20261228b"></script>
 <script src="../cam/shape.js?v=20261225b"></script>
 <script src="../cam/model.js?v=20261227b"></script>
 <script src="own.js?v=202612280811"></script>
@@ -9071,6 +9071,7 @@ function holdTake(id, on) {
   store.set(HOLD, h.slice(-40));
 }
 
+if (!window.TakeText) window.TakeText = {open() {}, close() {}, focus() {}, on: () => false, shown: () => Promise.resolve(), fit(u) { if (u.box) { u.box.style.setProperty('--tw', '130px'); u.box.style.setProperty('--th', '231px'); } }};   // cam/matn.js did not come: he can record all the same
 if (window.TakeShape) { TakeShape.busy = making; TakeShape.say = toast; }
 
 /* one frame = one copy of the camera page = one take */

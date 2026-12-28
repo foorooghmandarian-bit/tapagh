@@ -35,6 +35,8 @@ const CSS = `
 .fr.mini[data-film=side]{top:8px;bottom:auto;left:max(8px,env(safe-area-inset-left,0px))}
 html[data-film] .dock-in{animation:mtnd .22s ease both}
 @keyframes mtnd{from{opacity:0}}
+.dock-in{animation:mtne .22s ease both}
+@keyframes mtne{from{opacity:0;transform:translateY(10px)}}
 html[data-film] #dTime[hidden]{display:block!important;visibility:hidden}
 html[data-film] #dLive .dbtn{min-height:58px;font-size:19px;justify-content:center}
 html:is([data-film=wide],[data-film=lies]) #dLive .dbtn{min-width:120px;min-height:54px}

@@ -206,7 +206,19 @@ const BOOK = {masks2: 0, midnight2: 1, fault22: 2, priority22: 3, attention22: 4
 const CUT = {
 crying22: [[[[53,'1uj61pj']],[[42,'sv7e8a']]], [[[85,'ct8t0c']],[[23,'1tfc2ly'],[62,'1pbcdby']]]],
 silence222: [[[[26,'cgqrp7']],[[106,'11zr4cl']]], [[[46,'1jrduil']],[[5,'15ssgog']],[[5,'1dgf7mg']],[[5,'kajdq7']],[[5,'1xh64u4']],[[5,'ll9we9']],[[32,'13ckp75'],[18,'o0p8j8']],[[28,'1tznpi9'],[27,'1ud0z1s']]]],
-saturday22: [[[[27,'1fougmn']],[[37,'1xa67an']],[[34,'lnj1o9']]], [[[23,'1656x']],[[30,'w4mwv8']],[[62,'p6uud2'],[9,'14rh9d5']],[[72,'1ywwohd']]]]
+saturday22: [[[[27,'1fougmn']],[[37,'1xa67an']],[[34,'lnj1o9']]], [[[23,'1656x']],[[30,'w4mwv8']],[[62,'p6uud2'],[9,'14rh9d5']],[[72,'1ywwohd']]]],
+sabotage22: [[[[23,'17cnwe0']],[[78,'1ald7xp']],[[14,'l7buuk'],[31,'13zqc2u']]], [[[46,'1p0ttnb']],[[19,'1xm0653']],[[33,'12y2qw2']],[[40,'t49e4v'],[35,'1oy8jgb']]]],
+silence322: [[[[44,'1pc4f5t']],[[65,'q05vse']],[[43,'1ldu35w']]], [[[69,'tm4qc4']],[[33,'ucti9t']],[[62,'g4aktc']]]],
+pushback222: [[[[83,'hdbrc8']],[[49,'1w6vgf']]], [[[38,'3t8a4f']],[[36,'wajqje'],[34,'1u6a89l']],[[33,'1snm4b0']]]],
+sorryyou: [[[[29,'76gyo7']],[[17,'1tkfruu']],[[98,'121jxt5']]], [[[20,'143ez20']],[[20,'32lxnm']],[[114,'1si9ett']]]],
+changehim: [[[[36,'xjfrmf']],[[13,'swe9xd']],[[13,'1sjjlty']],[[14,'1b6oua9']],[[5,'140a2cm']],[[5,'13b5f4x']],[[6,'ymen65']],[[10,'1qh22we']],[[13,'2iy9yp']]], [[[9,'ji35oo']],[[12,'1cvxwos']],[[4,'16lyh6v']],[[48,'153r8qm']],[[8,'my25zq']],[[43,'1g1xk32']]]],
+minutes21: [[[[90,'p91oap']],[[27,'t5qhn9']]], [[[51,'19o7yf5']],[[68,'1nk9l4v']],[[23,'lfg45h'],[15,'11r37rx']]]],
+suspicion22: [[[[51,'1owoi6']],[[17,'o5dg83'],[12,'jf1084'],[17,'11ihnhy']],[[34,'3td7cf']]], [[[41,'19826tr']],[[32,'uj2kvq'],[23,'1o4l89c']],[[52,'ggcq78']],[[20,'8osu33']]]],
+child8: [[[[43,'zvfovj']],[[18,'36ujrq']],[[56,'19pwtv2']],[[13,'el6vxc']]], [[[57,'6zh16a']],[[80,'zuamye'],[50,'kvbqya']]]],
+movie22: [[[[36,'1xegq9r']],[[18,'1nkfjkb']],[[21,'1a6l6y3']],[[9,'1uea8ix']],[[52,'ugb3oy']]], [[[28,'5re16c']],[[10,'1jwywgu'],[42,'11cy9vf']],[[19,'i6rvgf'],[11,'my84do'],[13,'11k3ben']],[[17,'2h4o5c'],[19,'myylap'],[4,'197gbmv']]]],
+narcex: [[[[18,'1mc2kze'],[10,'xrd288'],[17,'8lnpqu']],[[64,'1l11x6r'],[26,'1ubam3t']]], [[[37,'qiu0s4'],[47,'1fwq0j9']],[[21,'1u8x4ye'],[66,'11f2bgq']]]],
+adviser22: [[[[113,'1qe7z47']],[[8,'185fgb0']]], [[[56,'17sr13f']],[[32,'5f2d5t'],[14,'63p421'],[13,'103p0bh']],[[25,'gdkhhb']],[[17,'ph8b1z']]]],
+wardrobe: [[[[62,'nvw0x9']],[[24,'1adgola']],[[36,'103ixw4']],[[18,'1wlqewx']]], [[[22,'16bsahj']],[[5,'85ecr9'],[56,'rqmwll']],[[23,'je2k7o']],[[66,'i0oi1p']]]]
 };
 const FIND = ['Fawning Why the Need to Please Makes Us Lose Ourselves--and', 'The Emotional Lives of Teenagers Raising Connected,', 'Guilt Free Reclaiming Your Life from Unreasonable', 'Mattering The Secret to Building a Life of Deep Connection', 'The Good Life Lessons from the World', 'Validation How the Skill Set That Revolutionized Psychology', 'The Joy of Solitude How to Reconnect with Yourself in an', 'The Grieving Brain (Mary-Frances OConnor)', 'Raising an Emotionally Intelligent Child (John Gottman,', 'The Power of Regret - How Looking Backward Moves Us Forward', 'The Perfection Trap The Power of Good Enough in a World', 'Too Sensitive Rejection, Resilience, and the Science of', 'Hope for Cynics The Surprising Science of Human Goodness', 'The Let Them Theory (Mel Robbins, Sawyer Robbins)', 'Toxic Positivity (Whitney Goodman)', 'Look Again The Power of Noticing What Was Always There', 'How To Change The Science Of Getting From Where You Are To', 'Addicted to Anxiety How to Break the Habit (Owen O', 'Why We Remember Unlocking Memory', 'Hidden Potential The Science of Achieving Greater Things', 'How to Not Die Alone The Surprising Science That Will Help', 'Passionate Marriage Keeping Love and Intimacy Alive in', 'Why Won', 'Mating in Captivity Unlocking Erotic Intelligence (Esther', 'The Lies We Tell Ourselves How to Face the Truth, Accept', 'Us (Terrence Real)', 'Psychobabble Viral Mental Health Myths the Truths to Set', 'Games People Play - The Basic Handbook of Transactional', 'Getting the Love You Want A Guide for Couples Third Edition', 'The Erotic Mind Unlocking the Inner Sources of Passion and', 'The All-Or-Nothing Marriage (Eli J. Finkel)', 'What Every BODY is Saying (Joe Navarro Marvin Karlins)'];   // how that book's file is called in his Drive
 const LIB = ['wardrobe', 'hug', 'sorryyou', 'stranger', 'changehim', 'child8', 'yesbut', 'imago', 'chase', 'minutes21', 'feet'];   // the book lies in his Drive folder library; every other one in the folder reel book inside it
@@ -450,8 +462,9 @@ function short(v, id, k) {   // what is left of the passage for this reel, word 
     for (const [t, T] of P) for (let i = 0; i + n <= T.length; i++) if (sum(T.slice(i, i + n).map(w => w[2])) === h) {
       let x = T[i][0], y = T[i + n - 1][1];
       while (x > 0 && /[“‘"'([]/.test(t[x - 1])) x--;
-      while (y < t.length && /[.,!?…:;"”’')\]]/.test(t[y])) y++;
-      return t.slice(x, y);
+      y += /^(?:[.,!?…:;"”’')\]]| ”| \.(?=[ .”"’]))*/.exec(t.slice(y))[0].length;
+      const r = t.slice(x, y).replace(/^([“‘"'([]*)([a-z])/, (m, q, c) => q + c.toUpperCase());   // where the front or the end of a sentence was cut off: a capital, a full stop
+      return /[.!?…:”"’')\]]$/.test(r) ? r : r.replace(/[,;\s]+$/, '') + '.';
     }
     return '';
   };

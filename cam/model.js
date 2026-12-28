@@ -10,6 +10,7 @@ const KEY = 'tapagh.cam.style', SKEY = 'tapagh.cam.song';
 const STYLES = [
   ['ساده', 'صورتت همون‌جوری که گرفتی می‌مونه، دورِ تصویر یکم مشکی می‌شه و پژوهش‌ها بالای سرت میان.', 'https://drive.google.com/file/d/150LyYpOk7p14c1xJx2Vg29kYlhFq8mnq/view'],
   ['خیلی ساده', 'صورتت بزرگه، اتاق تاریک و گرمه و حرفات تو یه باکسِ مشکی میاد.', 'https://drive.google.com/file/d/1fkny2fAsI7sGOvx3m8rkep2Wn1MXTHg3/view'],
+  ['حاشیه', 'دیوارِ پشتِ سرت تاریک می‌شه و نوشته‌ها، پژوهشا و نقاشیا با گچ روش کشیده می‌شن.', ''],
   ['سلطانی', 'کاغذِ خاکستری، آبی و سیاه، با تیکه‌هایی از نقاشیای قدیمی.', 'DhWLMpdyLyJ'],
   ['ری‌اکشن', 'ویدیویی که دادی از اول تا آخر رو صفحه‌ست، یا زیرِ خودته یا کلِ صفحه رو گرفته.', 'DhXvzXNAMNq'],
   ['دفترچه', 'آدمک‌ها رو کاغذِ دفترن، با یه قصه‌ی پیوسته.', 'DhBZqC6NW8x'],
@@ -38,8 +39,10 @@ function keep(key, id, v) {   // the last sixty takes, no more
 const raw = id => { const v = id ? all(KEY)[id] : ''; return typeof v === 'string' ? v : ''; };   // what he sees in the box
 /* what goes along with the take. «خیلی ساده» is his name for the Cyrus look («sabke cyrus khoobe esme sabkesho bzrim kheili sade», 26 Dec 2026): the other name goes with it, so that nobody takes it for «ساده» with a wish */
 const get = (id, name) => raw(id).trim().replace(/^خیلی[\s\u200c]*ساده(?!\s*\()/, 'خیلی ساده (سیروس)') || usual(name);
-/* what a take is made in when he names nothing: «hrchi video omad aval sade edit mizni mizari to page e marboot be khodesh» (27 Dec 2026, 16:42), said about the pages and the texts of his books */
-const usual = name => /^(page|ketab|reel)-/.test(String(name || '')) ? 'ساده' : '';
+/* what a take is made in when he names nothing. The pages and the texts of his books: «hrchi video omad aval sade edit mizni mizari to page e marboot be khodesh» (27 Dec 2026, 16:42). What has no page of
+   its own goes to @foorooghmand only: «Hamishe hmchi bayad to forooghmand be sabke hashie trial bshe» (28 Dec 2026, 17:20). The pages' and books' takes go there too, as a second film in «حاشیه», whatever is
+   picked here: the hourly edit does that by itself */
+const usual = name => /^(page|ketab)-/.test(String(name || '')) ? 'ساده' : /^reel-/.test(String(name || '')) ? 'حاشیه' : '';
 const set = (id, text) => { if (id) keep(KEY, id, String(text || '').replace(/\s+/g, ' ').slice(0, 160)); };
 const song = id => { const v = id ? all(SKEY)[id] : ''; return LOUD.some(x => x[0] === v) ? v : ''; };
 const setSong = (id, v) => { if (id) keep(SKEY, id, LOUD.some(x => x[0] === v) ? v : ''); };
@@ -103,7 +106,7 @@ function at(el, id, name) {
   el.classList.add('mdl'); el.dataset.take = id; el.hidden = false; el.textContent = '';
   const i = document.createElement('input');
   i.type = 'text'; i.dir = 'auto'; i.autocomplete = 'off'; i.enterKeyHint = 'done'; i.maxLength = 160; i.value = raw(id);
-  i.placeholder = usual(name) ? 'مدلِ ادیت؛ خالی باشه، «ساده» می‌شه' : 'مدلِ ادیت، اگه خواستی (مثلاً سلطانی)';
+  i.placeholder = usual(name) ? 'مدلِ ادیت؛ خالی باشه، «' + usual(name) + '» می‌شه' : 'مدلِ ادیت، اگه خواستی (مثلاً سلطانی)';
   i.setAttribute('aria-label', 'مدلِ ادیت، اگه خواستی');
   const c = document.createElement('div'); c.className = 'mch'; c.setAttribute('role', 'group'); c.setAttribute('aria-label', 'مدل‌های ادیت');
   NAMES.forEach(n => { const b = document.createElement('button'); b.type = 'button'; b.textContent = n; c.append(b); });

@@ -188,7 +188,7 @@ body.recording .ctl .shp,body.recording .ctl .trn{visibility:hidden}
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script src="shape.js?v=20261225b"></script>
-<script src="model.js?v=20261227b"></script>
+<script src="model.js?v=20261228k"></script>
 <script src="road.js?v=20261228g"></script>
 <script>
 (() => {
@@ -623,7 +623,8 @@ async function startRec() {
   await countIn();
   if (!stream) return;
   mime = pickMime();
-  const bits = {videoBitsPerSecond: 16000000, audioBitsPerSecond: 160000};
+  // a phone gives exactly as much as it is asked for: at 16 Mbit/s a minute was 120 MB. At 8 his face looks the same (compared on his own take, 28 Dec 2026), and a take is in Drive in half the time. A computer stays far below what it is asked for
+  const bits = {videoBitsPerSecond: /Android|iPhone|iPad/i.test(navigator.userAgent) ? 8000000 : 16000000, audioBitsPerSecond: 160000};
   rec = null;
   // the 9:16 reel canvas first, in every format this browser can write; the raw camera only as the very last resort
   if (canCanvas) {

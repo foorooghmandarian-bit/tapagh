@@ -76,23 +76,7 @@ bdi.en{font-weight:800}
 .fr{position:fixed;overflow:hidden;background:#000}
 .fr iframe{position:absolute;inset:0;width:100%;height:100%;border:0;background:#000}
 .fr.mini{z-index:41;left:max(12px,calc(50vw - 336px - var(--tw,90px)));bottom:calc(var(--dock,76px) + 10px);width:var(--tw,90px);height:var(--th,160px);border-radius:14px;box-shadow:0 0 0 2px #fff,0 8px 26px rgba(0,0,0,.55);pointer-events:none;transition:width .25s ease,height .25s ease}
-/* while he reads: his picture, larger, in a band of its own; the dock stands beside it, and the text ends above both */
-.fr.mini[data-film]{left:8px;bottom:max(8px,env(safe-area-inset-bottom,0px));border-radius:16px}
-body:has(.fr.mini[data-film]) .top{display:none}
-body:has(.fr.mini[data-film]) :is(.feed,.read){padding-bottom:0}
-body:has(.fr.mini[data-film=up]) .dock{padding-left:calc(var(--ftw,150px) + 18px);padding-right:8px;padding-bottom:max(8px,env(safe-area-inset-bottom,0px))}
-body:has(.fr.mini[data-film=up]) #dLive{min-height:calc(var(--fth,260px) - 2px);flex-direction:column;align-items:stretch;flex-wrap:nowrap}
-body:has(.fr.mini[data-film=up]) #dLive .dot{position:absolute;margin:9px 0 0}
-body:has(.fr.mini[data-film=up]) #dLive .t{padding-inline-start:20px}
-body:has(.fr.mini[data-film=up]) #dLive .say{flex:1 1 auto}
-body:has(.fr.mini[data-film]) #dLive .dbtns{flex-direction:column}
-body:has(.fr.mini[data-film]) #dLive .dbtn.stop{min-height:58px;font-size:19px;justify-content:center}
-body:has(.fr.mini[data-film=up]) :is(.feed,.read){bottom:max(calc(var(--fth,260px) + 18px + env(safe-area-inset-bottom,0px)),calc(var(--dock,0px) + 4px))}
-.fr.mini[data-film=lies]{bottom:calc(var(--dock,76px) + 8px)}
-body:has(.fr.mini[data-film=lies]) :is(.feed,.read){bottom:calc(var(--dock,76px) + var(--fth,130px) + 18px)}
-.fr.mini[data-film=side]{top:8px;bottom:auto;left:max(8px,env(safe-area-inset-left,0px))}
-body:has(.fr.mini[data-film=side]) .dock{right:auto;left:max(0px,calc(env(safe-area-inset-left,0px) - 8px));width:calc(var(--ftw,290px) + 16px);padding:0 8px 8px}
-body:has(.fr.mini[data-film=side]) :is(.feed,.read){left:calc(var(--ftw,290px) + 16px + max(8px,env(safe-area-inset-left,0px)))}
+/* while he records: the text he reads comes over the page and his picture stands below it, in one place from the first moment to the last (cam/matn.js) */
 .fr.bg{display:none}
 .fr.full{z-index:50;inset:0 0 calc(54px + env(safe-area-inset-bottom,0px)) 0}
 .bar{position:fixed;inset-inline:0;bottom:0;z-index:51;height:calc(54px + env(safe-area-inset-bottom,0px));display:flex;align-items:center;gap:12px;padding:0 12px env(safe-area-inset-bottom,0px);background:#0d0f13;border-top:1px solid rgba(255,255,255,.14)}
@@ -194,7 +178,6 @@ body{font-size:18.25px}
 .restore button{font-size:16.75px}
 .undo{font-size:15px}
 .undo button{font-size:15px}
-body:has(.fr.mini[data-film]) #dLive .dbtn.stop{font-size:19px}
 .bar button{font-size:15px}
 .bar span{font-size:14px}
 .drow .t{font-size:18px}
@@ -268,6 +251,7 @@ body:has(.fr.mini[data-film]) #dLive .dbtn.stop{font-size:19px}
 {"id": "tarif", "k": "BLh64YIxywDzI2BwrjKAqi9orBxdPVIuSQKWR+dP/3TeFWtnfMZkv6mrJRIPrKI3vio3VIPnzJUsKZy8a5mtsBg=", "d": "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"},
 {"id": "gheybat", "k": "BHybiYS0BlBv7W48CkAAVTMtc8J7GCkVuZejQkJdglbKDxSoq764Y8Ir0lRyyovv/MUvUOlbBtAyWIr7naPGcj4=", "d": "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"},
 {"id": "ex", "k": "BIU+jWn3FdoTuqo5ER0xoDgh+e8LS3VkcLi7uFFr7LUpdmxTDNQnmc451qjdfBwIC8v61M2qxj7ds40YvKqMAis=", "d": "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"}]}</script>
+<script src="../cam/matn.js?v=20261228a"></script>
 <script src="../cam/shape.js?v=20261225b"></script>
 <script src="../cam/model.js?v=20261227b"></script>
 <script>
@@ -669,9 +653,10 @@ function holdTake(id, on) {
 if (window.TakeShape) { TakeShape.busy = making; TakeShape.say = toast; }
 
 /* one frame = one copy of the camera page = one take */
-function makeUnit(c, m, cls) {
+const newUnit = c => ({card: c, cls: '', phase: '', take: null, tries: 0, kick: 0, gone: false, shape: window.TakeShape ? TakeShape.get() : 'v'});
+function makeUnit(c, m, cls, had) {   // had = a take that has already begun: its text is on the screen, and now comes its camera
   const box = el('div', 'fr ' + m), f = el('iframe');
-  const u = {card: c, box, frame: f, cls: cls || '', phase: '', take: null, tries: 0, kick: 0, gone: false, shape: window.TakeShape ? TakeShape.get() : 'v'};
+  const u = Object.assign(had || newUnit(c), {box, frame: f, cls: cls || ''});
   f.title = 'دوربین';
   f.setAttribute('allow', 'camera; microphone; autoplay; fullscreen; screen-wake-lock');
   f.setAttribute('allowfullscreen', '');
@@ -705,39 +690,8 @@ function until(fn, ms, u) {
     }, 100);
   });
 }
-/* the reading begins: the first line of the text moves up to the top edge, close to the lens, unless he has already moved the page himself */
-function toText(u) {
-  try {
-    const n = u === live && !u.gone && node(u.card);
-    if (!n || Math.abs(feed.scrollTop - u.y0) > 60) return;
-    const a = [...n.querySelectorAll('.sr .say,.orig .first,.orig .whole,.hook,.txt')].find(e => e.offsetParent && e.textContent.trim());
-    if (a) feed.scrollTo({top: Math.max(0, feed.scrollTop + a.getBoundingClientRect().top - feed.getBoundingClientRect().top - 12), behavior: 'smooth'});
-  } catch (e) {}
-}
-// the picture of himself, upright like the reel it is recorded as: large while he gets ready, so that he can see how he sits in the frame, and
-// smaller while he reads. On a wide screen it stands in the empty margin beside the text and has room to stay large
-function size(u, big) {
-  let on = false;
-  try { on = doc(u).getElementById('cam').videoWidth > 0; } catch (e) {}
-  const margin = innerWidth / 2 - 336 - 24, wide = margin >= 100;   // beside the 640px column
-  let th = !on ? 220 : big ? Math.min(innerHeight * 0.55, 500) : wide ? Math.min(innerHeight * 0.42, 380) : Math.max(170, Math.min(innerHeight * 0.42, 330, innerHeight - 330));
-  th = Math.round(Math.min(th, (wide ? margin : innerWidth * 0.55) * 16 / 9));
-  let tw = Math.round(th * 9 / 16);
-  if (u.shape === 'h') { tw = Math.round(Math.min(wide ? margin : innerWidth * (big && on ? 0.92 : 0.66), 460)); th = Math.round(tw * 9 / 16); }   // «افقی»: a lying picture, as wide as there is room for
-  // he is reading: his picture stands in a band of its own at the foot of the page, beside the dock, and the text ends above it; with the phone on its side, picture and dock stand left of the text («Video ro ham bozorgatr kpnn bbinam chi az khodm malome», 27 Dec 2026)
-  const film = !on || big || wide ? '' : innerWidth > innerHeight ? 'side' : u.shape === 'h' ? 'lies' : 'up';
-  if (film === 'side') { tw = Math.round(Math.min(innerWidth * 0.42, u.shape === 'h' ? (innerHeight - 130) * 16 / 9 : (innerHeight - 130) * 9 / 16)); th = Math.round(u.shape === 'h' ? tw * 9 / 16 : tw * 16 / 9); }
-  if (u.film !== film) {
-    u.film = film; u.tw = 0;
-    if (film) u.box.dataset.film = film; else delete u.box.dataset.film;
-    if (film) setTimeout(() => toText(u), 260);
-  }
-  if (u.tw === tw && u.th === th) return;
-  u.tw = tw; u.th = th;
-  if (film) { const r = document.documentElement.style; r.setProperty('--ftw', tw + 'px'); r.setProperty('--fth', th + 'px'); setTimeout(fitDock, 60); }
-  u.box.style.setProperty('--tw', tw + 'px');
-  u.box.style.setProperty('--th', th + 'px');
-}
+/* where his picture stands and how large it is says cam/matn.js, together with the text he reads: the same from the tap on «ضبط کن» to the end of the take */
+const size = u => TakeText.fit(u);
 
 /* the takes the camera page keeps in this browser until they are sent or saved; this page reads that list and can remove one take from it */
 function camDb() {
@@ -796,6 +750,8 @@ document.addEventListener('keydown', e => {
 }, true);
 const GOES = 'ضبطِ قبلی پاک می‌شه.';
 
+/* what he reads while he records, in the order he says it */
+const said = c => ['.hook', '.txt'].map(x => node(c).querySelector(x));
 /* «ضبط کن» on a card: camera on, 3-2-1, recording; the card stays where it is */
 function recPressed(c) {
   const u = live;
@@ -854,17 +810,18 @@ async function record(c, sure) {
     busy = false;
     if (!go || live || full) return;
   }
-  const u = live = makeUnit(c, 'mini', 'k-mini');
+  const u = live = newUnit(c), s0 = node(c);
   u.phase = 'open';
   left = null;
-  size(u, true);
-  feed.classList.add('reading');
-  const s0 = node(c), h0 = s0.querySelector('.hook');
   view(c, '');   // what he reads is the text, not the caption or the studies
-  u.y0 = Math.max(0, feed.scrollTop + h0.getBoundingClientRect().top - feed.getBoundingClientRect().top - 58);
-  feed.scrollTo({top: u.y0, behavior: 'smooth'});   // the first sentence goes right under the page's top line, close to the lens
+  if (host && host.now) host.now();   // the app puts its own rows away at once, not half a second later
+  TakeText.open({card: s0, nodes: said(c), feed, shape: u.shape});   // the page itself is not moved («vaghty ro dokmeye zabt miznm mipare ye jaye dg», 28 Dec 2026)
   paint();
   tickOn();
+  await TakeText.shown();
+  if (u.gone || live !== u) return;
+  makeUnit(c, 'mini', 'k-mini', u);
+  size(u);
   const there = await until(() => { const s = st(u); return s && s.script; }, 20000, u);
   if (u.gone || live !== u) return;
   if (!there) { fail(u, 'دوربین باز نشد. اینترنت رو چک کن و دوباره بزن.'); return; }
@@ -880,13 +837,13 @@ async function record(c, sure) {
   if (u.gone || live !== u || u.phase !== 'count') return;
   if (going !== 'ok') { fail(u, going === 'err' ? ours(q(u, '#gateErr').textContent) : 'ضبط شروع نشد. دوباره بزن.'); return; }
   u.phase = 'rec';
-  try { feed.focus({preventScroll: true}); } catch (e) {}   // so that the keyboard scrolls the text and never presses a button
+  TakeText.focus();   // so that the keyboard and the wheel move the text and never press a button
   paint();
 }
 function fail(u, msg) {
   drop(u);
   if (live === u) live = {card: u.card, phase: 'err', err: msg, gone: true};
-  feed.classList.remove('reading');
+  TakeText.close();
   paint();
   refreshLeft();
 }
@@ -895,12 +852,13 @@ function took(u, t) {
   u.phase = 'ready';
   holdTake(t.id, true);
   mode(u, 'bg');
-  feed.classList.remove('reading');
+  if (host && host.now) host.now();
+  TakeText.close();
   if (state.done[u.card.id] !== 'sent') { state.done[u.card.id] = 'rec'; save(); }
   paint();
   refreshLeft();
 }
-function stop() { const u = live; if (u && !u.gone && u.phase === 'rec') press(u, '#recBtn'); }
+function stop() { const u = live; if (u && !u.gone && u.phase === 'rec') { press(u, '#recBtn'); [40, 110, 180].forEach(ms => setTimeout(tick, ms)); } }   // not a quarter of a second later: he sees at once that it has ended
 function cancel() {
   const u = live;
   if (!u) return;
@@ -912,7 +870,8 @@ function closeLive() {
   const u = live;
   live = null;
   drop(u);
-  feed.classList.remove('reading');
+  if (host && host.now) host.now();
+  TakeText.close();
   paint();
   refreshLeft();
 }
@@ -1213,7 +1172,7 @@ function paintLive() {
   let say = '';
   if (u.phase === 'open') say = 'دوربین داره باز می‌شه… اگه مرورگر اجازه خواست، قبول کن.';
   else if (u.phase === 'count') say = 'آماده باش؛ الان ضبط شروع می‌شه.';
-  else if (u.phase === 'rec') say = 'داره ضبط می‌کنه. متن رو از رو همین کارت بخون.';
+  else if (u.phase === 'rec') say = matchMedia('(pointer: coarse)').matches ? 'داره ضبط می‌کنه. متن رو با انگشت ببر بالا.' : 'داره ضبط می‌کنه. متن رو با موس ببر بالا.';
   else if (u.phase === 'wrap') say = 'یه لحظه…';
   else if (u.phase === 'ready') say = u.note || ('ضبط شد · ' + clock(u.take.secs) + ' · ' + mb(u.take.size) + (u.hid ? '. وقتی از این صفحه رفتی، ضبط خودش تموم شد که صدا و تصویرش از هم جدا نشن.' : ''));
   else if (u.phase === 'err') say = u.err;

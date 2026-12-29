@@ -105,7 +105,7 @@ body.has-tray .parts{bottom:calc(var(--bar) + var(--sab) + var(--tray,56px))}
 <section class="sheet" id="trSheet" role="dialog" aria-modal="true" aria-labelledby="trHead" hidden><header><h2 id="trHead">ضبطای نفرستاده</h2><button type="button" class="go" id="trAll">همه رو بفرست</button><button type="button" class="x" id="trX">بستن</button></header><div class="list"><div class="in" id="trList"></div></div></section>
 <!-- tray end -->
 <p class="toast" id="toast" role="status" aria-live="polite"></p>
-<script src="../cam/model.js?v=20261228k"></script>
+<script src="../cam/model.js?v=20261229a"></script>
 <script src="../cam/road.js?v=20261228g"></script>
 <script>
 (() => {
@@ -373,7 +373,7 @@ async function sendOne(t) {
     const f = String(t.name || '').replace(/-\d{4}-\d{4}\.[a-z0-9]+$/i, ''), p = partOf(t), m = t.m || {k: f, f, t: '', p: p ? p.n : ''}, out = (t.src && t.src.out) || [null, null];
     const meta = {v: 1, app: 'tapagh-cam', k: m.k || f, t: m.t || '', p: m.p || '', f: m.f || f, seconds: Math.round(t.secs || 0), w: out[0], h: out[1], src: t.src || null, sentAt: new Date().toISOString()};
     ['ver', 'ed', 'reel', 'pv', 'sr', 'part', 'book', 'text', 'pg', 'pn', 'at', 'cap', 'cover', 'study'].forEach(x => { if (m[x]) meta[x] = m[x]; });
-    let style = String((window.EditModel ? EditModel.get(t.id, meta.f || meta.k) : (store.get('tapagh.cam.style', {}) || {})[t.id]) || '').trim();   // «مدلِ ادیت»: what he wrote or picked under the send button
+    let style = String((window.EditModel ? EditModel.get(t.id, meta.f || meta.k, meta.pg) : (store.get('tapagh.cam.style', {}) || {})[t.id]) || '').trim();   // «مدلِ ادیت»: what he wrote or picked under the send button
     if (m.wish && !/مکث/.test(style)) style += (style ? '؛ ' : '') + m.wish;   // «فاطمه»: as the camera page does it, his silences stay in the edit
     if (style) meta.style = style.slice(0, 240);
     const song = (store.get('tapagh.cam.song', {}) || {})[t.id];   // «آهنگ»: the reel's own song under his voice, louder, softer or none
@@ -573,7 +573,7 @@ function paintSheet(h) {
       if (s === 'idle') add('no', 'drop', 'پاکش کن');
       let md = x.querySelector('.mdl');   // the edit he wants for this one, if he wants to say it
       if (!md) { md = el('div', 'mdl'); md.hidden = true; bt.after(md); }
-      if (window.EditModel) EditModel.at(md, s === 'idle' && inbox() && !isHalf(log[t.id]) ? t.id : '', t.name);
+      if (window.EditModel) EditModel.at(md, s === 'idle' && inbox() && !isHalf(log[t.id]) ? t.id : '', t.name, t.m && t.m.pg);
       box.append(x);
     });
   }

@@ -188,7 +188,7 @@ body.recording .ctl .shp,body.recording .ctl .trn{visibility:hidden}
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script src="shape.js?v=20261225b"></script>
-<script src="model.js?v=20261228k"></script>
+<script src="model.js?v=20261229a"></script>
 <script src="road.js?v=20261228g"></script>
 <script>
 (() => {
@@ -733,7 +733,7 @@ function paintSend(fresh) {
   b.classList.toggle('done', !!(st && st.done));
   const half = !!(st && !st.done && Array.isArray(st.got) && (st.got.length || st.up));
   b.textContent = st && st.done ? 'فرستاده شد ✓' : (half ? 'ادامه‌ی فرستادن' : 'بفرست برای ادیت');
-  if (window.EditModel) EditModel.at($('aModel'), take && !half && !(st && st.done) && !sending ? take.id : '', take && take.name);   // the edit he wants for this one, if he wants to say it
+  if (window.EditModel) EditModel.at($('aModel'), take && !half && !(st && st.done) && !sending ? take.id : '', take && take.name, (about(script) || {}).pg);   // the edit he wants for this one, if he wants to say it
   if (!fresh) return;
   progress(null);
   say(st && st.done ? 'اینو فرستادی و رفته تو درایوت.' : (half ? 'نصفه فرستاده شده بود؛ بزن تا از همون‌جا ادامه بده.' : ''));
@@ -767,7 +767,7 @@ async function sendTake() {
     seconds: Math.round(t.secs || 0), w: canCanvas ? (t.src && t.src.out || [OUT_W])[0] : null, h: canCanvas ? (t.src && t.src.out || [0, OUT_H])[1] : null, src: t.src || null, sentAt: new Date().toISOString()};
   const m = about(script) || {};
   ['ver', 'ed', 'reel', 'pv', 'sr', 'part', 'book', 'text', 'pg', 'pn', 'at', 'cap', 'cover', 'study'].forEach(x => { if (m[x]) meta[x] = m[x]; });
-  let style = String((window.EditModel ? EditModel.get(t.id, meta.f || meta.k) : (ls.get('tapagh.cam.style', {}) || {})[t.id]) || '').trim();   // «مدلِ ادیت»: what he wrote or picked under the send button
+  let style = String((window.EditModel ? EditModel.get(t.id, meta.f || meta.k, meta.pg) : (ls.get('tapagh.cam.style', {}) || {})[t.id]) || '').trim();   // «مدلِ ادیت»: what he wrote or picked under the send button
   if (m.wish && !/مکث/.test(style)) style += (style ? '؛ ' : '') + m.wish;   // «فاطمه»: the silences he makes on purpose stay in the edit, whatever look he picks, unless he says something about them himself
   if (style) meta.style = style.slice(0, 240);
   const song = (ls.get('tapagh.cam.song', {}) || {})[t.id];   // «آهنگ»: the reel's own song under his voice, louder, softer or none

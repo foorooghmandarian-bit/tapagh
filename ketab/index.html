@@ -247,7 +247,7 @@ body{font-size:18.25px}
 
 <script src="../cam/matn.js?v=20261228c"></script>
 <script src="../cam/shape.js?v=20261225b"></script>
-<script src="../cam/model.js?v=20261228k"></script>
+<script src="../cam/model.js?v=20261229a"></script>
 <script src="own.js?v=202612281730"></script>
 <script>
 (() => {
@@ -9566,7 +9566,7 @@ function closeFull() {
 function paintLive() {
   const u = live, row = $('dLive');
   if (!u || full === u) { row.hidden = true; liveKey = ''; return; }
-  if (window.EditModel) EditModel.at($('dModel'), u.phase === 'ready' && !u.kept && !u.noInbox && u.take ? u.take.id : '', u.take && u.take.name);   // under «بفرست»: the edit he wants for this one
+  if (window.EditModel) EditModel.at($('dModel'), u.phase === 'ready' && !u.kept && !u.noInbox && u.take ? u.take.id : '', u.take && u.take.name, u.card.pg);   // under «بفرست»: the edit he wants for this one
   row.hidden = false;
   const key = [u.phase, u.noInbox ? 1 : 0, u.kept ? 1 : 0].join();
   if (key !== liveKey) {
@@ -9609,7 +9609,7 @@ function paintLeft() {
   const t = left.take, log = sentLog()[t.id], n = log && Array.isArray(log.got) ? log.got.length : 0;
   setText($('lSay'), 'ضبطِ قبلیِ ' + title(left.card) + (t.secs ? ' (' + clock(t.secs) + ')' : '') + (n ? ' نصفه رفته: ' + fa(n) + ' از ' + fa(log.parts) + ' تیکه رسیده.' : ' هنوز فرستاده نشده.'));
   setText($('lGo'), n ? 'ادامه‌ی فرستادن' : 'بفرستش');
-  if (window.EditModel) EditModel.at($('lModel'), n ? '' : t.id, t.name);
+  if (window.EditModel) EditModel.at($('lModel'), n ? '' : t.id, t.name, left.card.pg);
 }
 function paintJobs() {
   const row = $('dJobs');

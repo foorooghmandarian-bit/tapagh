@@ -38,11 +38,13 @@ function keep(key, id, v) {   // the last sixty takes, no more
 }
 const raw = id => { const v = id ? all(KEY)[id] : ''; return typeof v === 'string' ? v : ''; };   // what he sees in the box
 /* what goes along with the take. «خیلی ساده» is his name for the Cyrus look («sabke cyrus khoobe esme sabkesho bzrim kheili sade», 26 Dec 2026): the other name goes with it, so that nobody takes it for «ساده» with a wish */
-const get = (id, name) => raw(id).trim().replace(/^خیلی[\s\u200c]*ساده(?!\s*\()/, 'خیلی ساده (سیروس)') || usual(name);
+const get = (id, name, pg) => (raw(id).trim() || usual(name, pg)).replace(/^خیلی[\s\u200c]*ساده(?!\s*\()/, 'خیلی ساده (سیروس)');
 /* what a take is made in when he names nothing. The pages and the texts of his books: «hrchi video omad aval sade edit mizni mizari to page e marboot be khodesh» (27 Dec 2026, 16:42). What has no page of
    its own goes to @foorooghmand only: «Hamishe hmchi bayad to forooghmand be sabke hashie trial bshe» (28 Dec 2026, 17:20). The pages' and books' takes go there too, as a second film in «حاشیه», whatever is
-   picked here: the hourly edit does that by itself */
-const usual = name => /^(page|ketab)-/.test(String(name || '')) ? 'ساده' : /^reel-/.test(String(name || '')) ? 'حاشیه' : '';
+   picked here: the hourly edit does that by itself.
+   The category «رمانتیکا و حرفای قشنگ» is always «خیلی ساده», of the pages and of his books: «Edit romantica azin be bad bayad hmishe ro kheili sade bshe» (29 Dec 2026, 10:09). A page's take has its category
+   in its name, a book's take does not: there the caller gives it (pg) */
+const usual = (name, pg) => { const n = String(name || ''), p = pg || (/^page-([a-z]+)-/.exec(n) || [])[1]; return p === 'romantic' ? 'خیلی ساده' : /^(page|ketab)-/.test(n) ? 'ساده' : /^reel-/.test(n) ? 'حاشیه' : ''; };
 const set = (id, text) => { if (id) keep(KEY, id, String(text || '').replace(/\s+/g, ' ').slice(0, 160)); };
 const song = id => { const v = id ? all(SKEY)[id] : ''; return LOUD.some(x => x[0] === v) ? v : ''; };
 const setSong = (id, v) => { if (id) keep(SKEY, id, LOUD.some(x => x[0] === v) ? v : ''); };
@@ -97,8 +99,8 @@ function loud(el, name) {   // the row «آهنگ»
   g.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.v === v)));
   if (!was || was.split('|')[0] !== w) dispatchEvent(new Event('resize'));
 }
-/* put the box into el for the take id; without an id it goes away. Called again and again while a page paints itself: nothing is touched while it already stands there for that take. name: the take's file name, it says which part it belongs to */
-function at(el, id, name) {
+/* put the box into el for the take id; without an id it goes away. Called again and again while a page paints itself: nothing is touched while it already stands there for that take. name: the take's file name, it says which part it belongs to; pg: its category, where the name does not say it */
+function at(el, id, name, pg) {
   if (!el) return;
   if (!id) { if (!el.hidden) { el.hidden = true; el.textContent = ''; el.dataset.take = ''; } return; }
   if (el.dataset.take === id && !el.hidden) { const i = el.querySelector('input'); if (i && document.activeElement !== i && i.value !== raw(id)) { i.value = raw(id); paint(el); } loud(el, name); return; }
@@ -106,7 +108,8 @@ function at(el, id, name) {
   el.classList.add('mdl'); el.dataset.take = id; el.hidden = false; el.textContent = '';
   const i = document.createElement('input');
   i.type = 'text'; i.dir = 'auto'; i.autocomplete = 'off'; i.enterKeyHint = 'done'; i.maxLength = 160; i.value = raw(id);
-  i.placeholder = usual(name) ? 'مدلِ ادیت؛ خالی باشه، «' + usual(name) + '» می‌شه' : 'مدلِ ادیت، اگه خواستی (مثلاً سلطانی)';
+  const own = usual(name, pg);
+  i.placeholder = own ? 'مدلِ ادیت؛ خالی باشه، «' + own + '» می‌شه' : 'مدلِ ادیت، اگه خواستی (مثلاً سلطانی)';
   i.setAttribute('aria-label', 'مدلِ ادیت، اگه خواستی');
   const c = document.createElement('div'); c.className = 'mch'; c.setAttribute('role', 'group'); c.setAttribute('aria-label', 'مدل‌های ادیت');
   NAMES.forEach(n => { const b = document.createElement('button'); b.type = 'button'; b.textContent = n; c.append(b); });

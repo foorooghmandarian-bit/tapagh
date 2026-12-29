@@ -15,6 +15,7 @@ const clean = s => String(s || '').replace(/^(Default|Communications|پیش‌ف
 const pref = () => { const p = get(KEY, null); return p && typeof p.id === 'string' && p.id ? p : null; };   // the one he picked himself
 const gated = l => { const g = get(GATE, []); return Array.isArray(g) && g.indexOf(l) >= 0; };   // gives nothing while nobody talks
 let ctx = null, skip = false;
+const MD = navigator.mediaDevices, raw = MD && MD.getUserMedia && MD.getUserMedia.bind(MD);
 
 /* ---------- the bar ---------- */
 const outer = () => { let w = window; try { while (w.parent !== w && w.parent.document && w.parent.document.body) w = w.parent; } catch (e) {} return w; };
@@ -112,7 +113,7 @@ async function check(stream, want, changed) {
   for (const m of all.filter(x => rank(x) < 3).slice(0, 5)) {
     if (over()) { hide(); return {ok: true}; }
     let s = null;
-    try { s = await navigator.mediaDevices.getUserMedia({audio: Object.assign({}, want, {deviceId: {exact: m.id}})}); } catch (e) { continue; }
+    try { s = await raw({audio: Object.assign({}, want, {deviceId: {exact: m.id}})}); } catch (e) { continue; }
     const n = s.getAudioTracks()[0];
     if (await alive(n, 900, over) === true && !over()) {
       stream.removeTrack(t); try { t.stop(); } catch (e) {}
@@ -143,6 +144,7 @@ async function watch(track, stop) {
   me.e = e;
   const quiet = gated(me.label) || skip;
   me.id = setInterval(async () => {
+    if (track.readyState === 'ended') { if (on === me) end(); return; }   // a recorder of another page does not say when it is done
     const h = e.hear();
     me.n++; me.all.push(h.db); if (me.all.length > 3000) me.all.shift();
     if (h.p <= ZERO) { me.zero++; me.dead++; } else { me.dead = 0; if (me.told === 'dead') { me.told = ''; hide(); } }
@@ -150,8 +152,8 @@ async function watch(track, stop) {
     if (me.dead === 20 && me.told !== 'dead') {   // three seconds of nothing
       me.told = 'dead';
       beep();
-      bar('', 'صدات ضبط نمی‌شه!', 'میکروفونِ ' + NAME(me.label) + ' هیچ صدایی نمی‌ده. ضبط رو نگه دار و دوباره بزن که یه میکروفونِ دیگه رو امتحان کنم.', [{text: 'نگهش دار', go: 1, run() { hide(); if (stop) stop(); }}, {text: 'ولش کن'}]);
-    } else if (me.n === 60 && !me.told && loud(me.all) < SOFT) {   // nine seconds in, and hardly to be heard
+      bar('', 'صدات ضبط نمی‌شه!', 'میکروفونِ ' + NAME(me.label) + ' هیچ صدایی نمی‌ده. ضبط رو نگه دار و دوباره بزن که یه میکروفونِ دیگه رو امتحان کنم.', (stop ? [{text: 'نگهش دار', go: 1, run() { hide(); stop(); }}] : []).concat([{text: stop ? 'ولش کن' : 'باشه'}]));
+    } else if (me.n === 170 && !me.told && loud(me.all) < SOFT) {   // twenty-five seconds in, and hardly to be heard (he often lets ten or twenty pass before he begins)
       me.told = 'low';
       const L = (await mics()).filter(m => clean(m.label) !== me.label && rank(m) < 3).slice(0, 4);
       if (on === me) bar('low', 'صدات خیلی ضعیف میاد.', 'الان با ' + NAME(me.label) + ' ضبط می‌شه. نزدیک‌تر حرف بزن' + (L.length ? '، یا از ضبطِ بعدی یکی از اینا رو بذار:' : '.'), L.map(m => ({text: clean(m.label) || 'میکروفونِ دیگه', pick: {id: m.id, label: m.label}})).concat([{text: 'ولش کن'}]));
@@ -173,9 +175,23 @@ function end() {
   if (me.e) me.e.off();
   if (!me.n) return {mic: me.label.slice(0, 60)};
   const mute = me.zero / me.n;
-  if (mute > .6 && me.n > 12 && !skip && !gated(me.label)) bar('', 'این ضبط صدا نداره، نفرستش.', 'میکروفونِ ' + NAME(me.label) + ' قطع بوده. دوباره «ضبط کن» رو بزن، خودم دنبالِ یه میکروفونِ سالم می‌گردم.', [{text: 'باشه', go: 1}]);
+  if (mute > .6 && me.n > 12 && !skip && !gated(me.label)) bar('', 'این ضبط صدا نداره، نفرستش.', 'میکروفونِ ' + NAME(me.label) + ' قطع بوده. دوباره ضبط کن، خودم دنبالِ یه میکروفونِ سالم می‌گردم.', [{text: 'باشه', go: 1}]);
   else if (me.told) hide();
   return {mic: me.label.slice(0, 60), db: loud(me.all), mute: Math.round(mute * 100) / 100};
 }
-window.MicGuard = {check, watch, end, pref, hide};
+/* a page with a recorder of its own (the podcasts): what it gets from the microphone has been listened to first, and is listened to while it runs. The recorder itself knows nothing of it */
+function guard() {
+  if (!raw || MD.__heard) return;
+  MD.__heard = 1;
+  MD.getUserMedia = async c => {
+    if (!c || !c.audio || c.video) return raw(c);
+    const want = typeof c.audio === 'object' ? c.audio : {}, his = pref();
+    const s = await raw(his && !want.deviceId ? {audio: Object.assign({}, want, {deviceId: {ideal: his.id}})} : c);
+    const r = await check(s, want).catch(() => ({ok: true}));
+    if (!r.ok) { s.getTracks().forEach(t => t.stop()); throw new DOMException('no sound', 'NotReadableError'); }
+    watch(s.getAudioTracks()[0]);
+    return s;
+  };
+}
+window.MicGuard = {check, watch, end, pref, hide, guard};
 })();

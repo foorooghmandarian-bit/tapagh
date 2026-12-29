@@ -10,6 +10,7 @@ const KEY = 'tapagh.cam.style', SKEY = 'tapagh.cam.song';
 const STYLES = [
   ['ساده', 'صورتت همون‌جوری که گرفتی می‌مونه، دورِ تصویر یکم مشکی می‌شه و پژوهش‌ها بالای سرت میان.', 'https://drive.google.com/file/d/150LyYpOk7p14c1xJx2Vg29kYlhFq8mnq/view'],
   ['خیلی ساده', 'صورتت بزرگه، اتاق تاریک و گرمه و حرفات تو یه باکسِ مشکی میاد.', 'https://drive.google.com/file/d/1fkny2fAsI7sGOvx3m8rkep2Wn1MXTHg3/view'],
+  ['بی‌ادیت', 'فقط کات می‌خوره: سکوتا و تپقا درمیان، و هیچی رو تصویر نمیاد.', ''],
   ['حاشیه', 'دیوارِ پشتِ سرت تاریک می‌شه و نوشته‌ها، پژوهشا و نقاشیا با گچ روش کشیده می‌شن.', ''],
   ['سلطانی', 'کاغذِ خاکستری، آبی و سیاه، با تیکه‌هایی از نقاشیای قدیمی.', 'DhWLMpdyLyJ'],
   ['ری‌اکشن', 'ویدیویی که دادی از اول تا آخر رو صفحه‌ست، یا زیرِ خودته یا کلِ صفحه رو گرفته.', 'DhXvzXNAMNq'],
@@ -43,8 +44,9 @@ const get = (id, name, pg) => (raw(id).trim() || usual(name, pg)).replace(/^خی
    its own goes to @foorooghmand only: «Hamishe hmchi bayad to forooghmand be sabke hashie trial bshe» (28 Dec 2026, 17:20). The pages' and books' takes go there too, as a second film in «حاشیه», whatever is
    picked here: the hourly edit does that by itself.
    The category «رمانتیکا و حرفای قشنگ» is always «خیلی ساده», of the pages and of his books: «Edit romantica azin be bad bayad hmishe ro kheili sade bshe» (29 Dec 2026, 10:09). A page's take has its category
-   in its name, a book's take does not: there the caller gives it (pg) */
-const usual = (name, pg) => { const n = String(name || ''), p = pg || (/^page-([a-z]+)-/.exec(n) || [])[1]; return p === 'romantic' ? 'خیلی ساده' : /^(page|ketab)-/.test(n) ? 'ساده' : /^reel-/.test(n) ? 'حاشیه' : ''; };
+   in its name, a book's take does not: there the caller gives it (pg).
+   «فاطمه» gets no edit at all, only cuts: «edit aghajanloo fateme goftm aslan bayad kamelan bi edit bshe … faght cut dshte bshe» (29 Dec 2026, 11:59) */
+const usual = (name, pg) => { const n = String(name || ''), p = pg || (/^page-([a-z]+)-/.exec(n) || [])[1]; return p === 'romantic' ? 'خیلی ساده' : /^(page|ketab)-/.test(n) ? 'ساده' : /^reel-fateme-/.test(n) ? 'بی‌ادیت' : /^reel-/.test(n) ? 'حاشیه' : ''; };
 const set = (id, text) => { if (id) keep(KEY, id, String(text || '').replace(/\s+/g, ' ').slice(0, 160)); };
 const song = id => { const v = id ? all(SKEY)[id] : ''; return LOUD.some(x => x[0] === v) ? v : ''; };
 const setSong = (id, v) => { if (id) keep(SKEY, id, LOUD.some(x => x[0] === v) ? v : ''); };

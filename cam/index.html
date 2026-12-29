@@ -190,6 +190,7 @@ body.recording .ctl .shp,body.recording .ctl .trn{visibility:hidden}
 <script src="shape.js?v=20261225b"></script>
 <script src="model.js?v=20261229a"></script>
 <script src="road.js?v=20261228g"></script>
+<script src="mic.js?v=20261229a"></script>
 <script>
 (() => {
 'use strict';
@@ -232,7 +233,7 @@ let zoom = clamp(Number(ls.get(K.zoom, 1)) || 1, FAR, 2);
 const least = () => whole && fit === 'reel' ? FAR : 1;   // its 4:3 picture is higher, not wider: nothing to win for a horizontal one
 const near = () => Math.max(zoom, least());
 const cut = () => Math.max(1, near() * (whole && isWhole() ? WHOLE.gain : 1));   // how much of the open picture is cut away for that
-let takeSrc = null, lowTold = '';
+let takeSrc = null, lowTold = '', micOk = null;
 const coarse = !!(window.matchMedia && matchMedia('(pointer: coarse)').matches);
 let stream = null, actx = null, meter = null, meterBuf = null;
 let rec = null, mime = '', chunks = [], t0 = 0, takeId = '', seq = 0, take = null, saved = false;
@@ -508,6 +509,8 @@ async function openCam() {
   stopTracks();
   fit = shape();
   const audio = {echoCancellation: false, noiseSuppression: false, autoGainControl: false, channelCount: {ideal: 1}};
+  const his = window.MicGuard && MicGuard.pref();   // the microphone he picked himself (mic.js); gone: the usual one
+  if (his) audio.deviceId = {ideal: his.id};
   const face = {facingMode: facing === 'user' ? 'user' : {ideal: 'environment'}};
   // a phone is asked for full HD, width first: it turns the picture upright by itself. A computer's camera is asked for the largest
   // picture it has (up to 4K): an upright take uses only a strip of it, and a horizontal one stays sharp when he goes nearer
@@ -558,11 +561,13 @@ async function openCam() {
   startDraw();
   if (vt) vt.addEventListener('ended', () => { if (rec && rec.state !== 'inactive') { toast('دوربین وسطِ ضبط قطع شد؛ همون‌قدر که ضبط شده بود نگه داشته شد.', 5000); stopRec(); } });
   startMeter();
+  const open = stream;
+  micOk = window.MicGuard ? MicGuard.check(open, {echoCancellation: false, noiseSuppression: false, autoGainControl: false, channelCount: {ideal: 1}}, () => { if (stream === open) startMeter(); }).catch(() => ({ok: true})) : null;   // is there any sound at all? (mic.js)
   return true;
 }
 function startMeter() {
   try {
-    if (!actx) actx = new (window.AudioContext || window.webkitAudioContext)();
+    if (!actx) actx = window.__micCtx = new (window.AudioContext || window.webkitAudioContext)();
     if (actx.state !== 'running') actx.resume();
     const src = actx.createMediaStreamSource(stream);
     meter = actx.createAnalyser();
@@ -622,6 +627,11 @@ async function startRec() {
   if (counting) { cancelCount(); return; }
   await countIn();
   if (!stream) return;
+  if (micOk) {   // a take without sound is no take: another microphone first, or a word about it
+    const s = stream, m = await micOk;
+    if (stream !== s || body.classList.contains('recording')) return;
+    if (!m.ok) { stopTracks(); showErr(m.say); return; }
+  }
   mime = pickMime();
   // a phone gives exactly as much as it is asked for: at 16 Mbit/s a minute was 120 MB. At 8 his face looks the same (compared on his own take, 28 Dec 2026), and a take is in Drive in half the time. A computer stays far below what it is asked for
   const bits = {videoBitsPerSecond: /Android|iPhone|iPad/i.test(navigator.userAgent) ? 8000000 : 16000000, audioBitsPerSecond: 160000};
@@ -657,6 +667,7 @@ async function startRec() {
   rec.onstop = () => finish(name, type);
   rec.start(1000);
   t0 = performance.now();
+  if (window.MicGuard) MicGuard.watch(stream.getAudioTracks()[0], stopRec);
   body.classList.add('recording');
   $('recBtn').setAttribute('aria-label', 'تمومِ ضبط');
   pos = prBox.scrollTop;
@@ -675,10 +686,12 @@ function finish(name, type) {
   body.classList.remove('recording');
   $('recBtn').setAttribute('aria-label', 'شروعِ ضبط');
   letWake();
+  const heard = window.MicGuard ? MicGuard.end() : null;   // which microphone, and how loud he was: it goes along with the take
+  if (heard) takeSrc = Object.assign({}, takeSrc, heard);
   const blob = new Blob(chunks, {type});
   chunks = [];
   rec = null;
-  dbGet('takes', takeId).then(t => { if (t) { t.secs = secs; t.done = true; dbPut('takes', t); } });
+  dbGet('takes', takeId).then(t => { if (t) { t.secs = secs; t.done = true; if (heard) t.src = Object.assign({}, t.src, heard); dbPut('takes', t); } });
   keepLast(3);
   showTake({id: takeId, blob, type, secs, name, src: takeSrc}, false);
 }

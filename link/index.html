@@ -414,6 +414,7 @@ if (!Array.isArray(state.links)) state.links = [];
 if (!Array.isArray(state.pages)) state.pages = [];   // the pages that are looked at every day
 if (!state.tune || typeof state.tune !== 'object') state.tune = {};   // the songs of the reels (see tune.js)
 if (!state.got || typeof state.got !== 'object') state.got = {};   // cards of the daily look this phone has taken in
+if (!state.chat || typeof state.chat !== 'object') state.chat = {};   // links he gave in the chat that this phone has taken in (given.json)
 if (!state.seeded && !locked) { state.seeded = 1; state.pages = (LOCK.seed || []).map(pageOf).filter(p => p && !state.pages.some(x => x.u === p.u)).concat(state.pages); }
 if (!state.off || typeof state.off !== 'object') { state.off = {}; if (state.seeded) (LOCK.seed || []).map(pageOf).forEach(q => { if (q && !state.pages.some(x => x.u === q.u)) state.off[q.u] = Date.now(); }); }   // the pages he has let go of: address -> when
 state.links.forEach(c => { if (c && c.sw) { delete c.nw; delete c.sw; } });
@@ -438,11 +439,11 @@ function takeIn() {
     });
     else state[k] = L(state, k).filter(x => !b.has(x[id]) || n.has(x[id])).concat(L(now, k).filter(x => !b.has(x[id]) && !L(state, k).some(y => y[id] === x[id])));
   });
-  ['hook', 'done', 'gone', 'mine', 'got', 'off', 'tune'].forEach(k => {
+  ['hook', 'done', 'gone', 'mine', 'got', 'off', 'tune', 'chat'].forEach(k => {
     const b = was[k] || {}, n = now[k] || {}, m = state[k] = state[k] || {};
     new Set([...Object.keys(b), ...Object.keys(n)]).forEach(i => { if (!alike(b[i], n[i])) { if (i in n) m[i] = n[i]; else delete m[i]; touched.add(i); } });
   });
-  ['dev', 'sig', 'seeded', 'news', 'told'].forEach(k => { if (!alike(was[k], now[k])) state[k] = now[k]; });
+  ['dev', 'sig', 'seeded', 'news', 'told', 'chatAt'].forEach(k => { if (!alike(was[k], now[k])) state[k] = now[k]; });
   came.forEach(c => { let i = CARDS.findIndex(x => (x.at || 0) <= (c.at || 0)); if (i < 0) i = CARDS.length; CARDS.splice(i, 0, c); });
   if (came.length) keepLinks();
   if (showNew) setTimeout(() => showNew(came, touched), 0);
@@ -1762,6 +1763,8 @@ const unpack = async s => { if (!s) return {}; const a = Uint8Array.from(atob(s)
 const put = n => "_p = '/home/user/lk2/" + n + ".py'; _b = base64.b64decode('" + b64(LOCK[n]) + "')\nif not os.path.exists(_p) or open(_p, 'rb').read() != _b: open(_p, 'wb').write(_b)\n";
 const begin = j => "import os, base64, subprocess\nos.makedirs('/home/user/lk2', exist_ok=True)\n" + put('worker') + "subprocess.Popen(['nohup', 'python', _p, '" + j.id + "', base64.b64decode('" + b64(j.url) + "').decode()], stdout=open('/home/user/lk2/" + j.id + ".log', 'w'), stderr=subprocess.STDOUT, start_new_session=True)\nOUT = 'LK1:ok:LK2'";
 const look = (j, t) => "import time, json, zlib, base64\n_t = time.time(); _j = {}\nwhile True:\n    try: _j = json.load(open('/home/user/lk2/" + j.id + ".json'))\n    except Exception: _j = {}\n    if _j.get('step') in ('done', 'error') or (_j and _j.get('t', 0) != " + t + ") or time.time() - _t > 11: break\n    time.sleep(.5)\n_s = {k: _j.get(k) for k in ('step', 't', 'dur', 'at', 'kind', 'err')}\nOUT = 'LK1:' + base64.b64encode(zlib.compress(json.dumps(_s).encode(), 9)).decode() + ':LK2'";
+const OTHER = /instagram\.com\/(?:[\w.]+\/)?(?:p|reel|reels|tv)\/[\w-]+/;
+const other = j => "import os, json, re, base64\nos.makedirs('/home/user/lk2', exist_ok=True); _p = '/home/user/lk2/" + j.id + ".json'; _u = base64.b64decode('" + b64(j.url) + "').decode().split('?')[0]\ntry: _d = json.load(open(_p))\nexcept Exception: _d = {}\n_r, _e = run_composio_tool('SCRAPECREATORS_GET_INSTAGRAM_MEDIA_TRANSCRIPT', {'url': _u, 'cache_max_age': '30d'})\n_t = ' '.join(str(x.get('text') or '') for x in (((_r or {}).get('data') or {}).get('transcripts') or []) if isinstance(x, dict)).strip()\nif len(_t) > 20:\n    _m = _d.get('meta') or {}\n    if not _m.get('channel'):\n        try:\n            _q, _e = run_composio_tool('SCRAPECREATORS_GET_INSTAGRAM_POST', {'url': _u}); _x = (((_q or {}).get('data') or {}).get('data') or {}).get('xdt_shortcode_media') or {}\n            _c = ((((_x.get('edge_media_to_caption') or {}).get('edges') or [{}])[0].get('node') or {}).get('text') or ''); _m = {'channel': (_x.get('owner') or {}).get('username') or '', 'duration': _x.get('video_duration') or 0, 'webpage_url': _u}; _d['caption'] = _c[:3000]\n        except Exception: pass\n    _d.update(step='done', t=99999, kind='subs', lang='fa' if len(re.findall('[\\u0600-\\u06ff]', _t)) > len(_t) / 3 else 'en', segs=[[0, _t]], meta=_m); _d.pop('err', None); json.dump(_d, open(_p, 'w'), ensure_ascii=False)\nOUT = 'LK1:' + ('ok' if len(_t) > 20 else 'no') + ':LK2'";
 const finish = j => "import os, base64\n" + put('ocr') + put('finish') + "J = '" + j.id + "'\nexec(open('/home/user/lk2/finish.py').read())";
 
 /* what went wrong, in words */
@@ -1841,6 +1844,32 @@ async function daily() {
     save(); paintRestore(); paintGive(); where();
     if (n) toast(fa(n) + ' تا متنِ تازه اومد. همین پایینه.', 4600);
   } catch (e) { console.warn('daily', e && e.message); }
+}
+/* links he gives in the chat («تو بخش لینک لینکایی که بهت میدمو بخون», 29 Dec 2026): given.json next to this page holds nothing but their addresses, locked like daily.json. This device takes each one in once, as if he had put it in here himself, and reads it the same way */
+let chatAsked = 0;
+async function fromChat() {
+  if (locked || Date.now() - chatAsked < 45000) return;
+  chatAsked = Date.now();
+  try {
+    const r = await fetch('given.json?x=' + chatAsked, {cache: 'no-store'});
+    if (!r.ok) return;
+    const j = await r.json();
+    if (!j || !j.d || state.chatAt === j.at) return;
+    const L = ((await openDaily(j)).links || []).filter(x => x && /^[a-z0-9]{6,24}$/.test(x.id || '') && /^https?:\/\/\S+$/.test(x.u || ''));
+    let n = 0;
+    takeIn();
+    L.forEach(x => {   // the oldest first, so that the newest one stands on top in the end
+      if (state.chat[x.id]) return;
+      state.chat[x.id] = 1;
+      if (state.gone[x.id] || CARDS.some(c => (c.id === x.id || same(c.url, x.u)) && !state.gone[c.id]) || state.wait.some(w => w.id === x.id || same(w.url, x.u))) return;
+      state.wait.push({id: x.id, url: x.u, at: Date.now()});
+      n++;
+    });
+    Object.keys(state.chat).forEach(id => { if (!L.some(x => x.id === id)) delete state.chat[id]; });
+    state.chatAt = j.at;
+    save(); paintGive();
+    if (n) { work(); if (held() && !making()) toast(n > 1 ? fa(n) + ' تا لینکی که تو چت دادی اومدن. دارم یکی‌یکی می‌خونمشون.' : 'لینکی که تو چت دادی اومد. دارم می‌خونمش.', 4600); }
+  } catch (e) { console.warn('chat', e && e.message); }
 }
 function samePages(p) {   // the pages he keeps are the same on all his devices: the newest word on each one counts
   Object.entries(p.off || {}).forEach(([u, t]) => { if ((state.off[u] || 0) < t) state.off[u] = t; });
@@ -1968,6 +1997,7 @@ async function readOne(j) {
     if (s.t == null) { if (++none0 > 2) { j.st = ''; save(); if (j.twice) throw oops('late'); j.twice = 1; return readOne(j); } continue; }
     t = s.t;
     if (s.step === 'done') { if (s.kind === 'profile' && pageOf(s.page)) { state.wait = state.wait.filter(x => x !== j); keepPage(pageOf(s.page)); return; } break; }
+    if (s.step === 'error' && !j.oth && OTHER.test(j.url)) { j.oth = 1; save(); tellJob(j, 'از راهِ اصلی باز نشد، دارم از یه راهِ دیگه می‌خونمش', 40); if ((await run(other(j)).catch(() => 'no')) === 'ok') break; }
     if (s.step === 'error') throw oops('link', s.err);
     if (Date.now() - j.from > 15 * 60000) throw oops('late');
     const p = s.dur && s.at ? Math.min(1, s.at / s.dur) : 0;
@@ -2073,16 +2103,16 @@ $('cut').addEventListener('click', async () => { if (!(await ask('اتصالِ �
   if (held()) CARDS.filter(c => !state.tune[c.id] && !state.gone[c.id] && !c.day && !c.nw && hasSound(c) && !(c.sec > 240) && Date.now() - c.at < 864e5).slice(0, 12).forEach(c => { state.tune[c.id] = {st: 'q', at: Date.now()}; });
   CARDS.forEach(paintTune);
   paintGive();
-  daily();
+  daily().then(fromChat);   // first what his other devices have read already, so that nothing is read twice
   tuneTidy();
   tuneSend();
   const given = host && host.take ? host.take() : '';
   if (given) take(given); else work();
 }
-document.addEventListener('visibilitychange', () => { if (document.hidden) { if (listT) sendList(); } else { takeIn(); daily(); work(); tuneSend(); } });
+document.addEventListener('visibilitychange', () => { if (document.hidden) { if (listT) sendList(); } else { takeIn(); daily().then(fromChat); work(); tuneSend(); } });
 window.addEventListener('pageshow', e => { if (e.persisted) takeIn(); });
 window.addEventListener('storage', e => { if (e.key === KEY) takeIn(); });
-setInterval(() => { if (!document.hidden) daily(); }, 60000);   // a link given on another device comes in while he is looking
+setInterval(() => { if (!document.hidden) daily().then(fromChat); }, 60000);   // a link given on another device comes in while he is looking
 $('lastMore').addEventListener('click', () => { lastAll = true; paintLast(); });
 $('more').addEventListener('click', () => { keptAll = true; paintKept(); });
 window.addEventListener('online', () => { listTries = 0; listSoon(); state.wait.forEach(j => { if (/اینترنت/.test(j.err || '')) delete j.err; }); work(); tuneSend(); });

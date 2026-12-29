@@ -15,7 +15,7 @@ self.addEventListener('fetch', e => {
   // the episode file always comes from the network (the page keeps its own copy for offline use)
   if (new URL(req.url).pathname.endsWith('/pod.enc')) return;
   if (new URL(req.url).pathname.includes('/khalaghiat/v/')) return;   // the videos: played in parts, never kept
-  if (new URL(req.url).pathname.endsWith('/link/daily.json')) return;   // asked for again every minute, always new: kept, it would pile up
+  if (/\/link\/(daily|given)\.json$/.test(new URL(req.url).pathname)) return;   // asked for again every minute, always new: kept, it would pile up
   if (new URL(req.url).hostname.endsWith('.r2.cloudflarestorage.com')) return;   // the songs of the link part: that page keeps them itself
   if (req.mode === 'navigate') {
     // only the recorder's own page is kept for offline use; other pages here (cam/) always come from the network

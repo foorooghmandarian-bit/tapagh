@@ -2,7 +2,7 @@
    khstm modele editesho bgm». It is his own choice: empty = the usual edit of that part. What he writes or picks is kept per take on this device and goes along with the take
    as `style` in its JSON (cam/ and app/ send it); the edit reads it there (kit foorooghmand-camera-edit, references/styles.md).
    Under it «آهنگ», his tick of the same day: how loud the song of the reel lies under his voice, louder, softer or not at all. Only for takes that get one: those of a reel he gave
-   («ویدیو», «لینک», «خلاقیت», «دونفره»), and in «آواز» the harp. It goes along as `song` (louder, softer, none; nothing = as always); the edit obeys it (song/song.py, sing.py). */
+   («ویدیو», «لینک» in its film for @foorooghmand, «خلاقیت», «دونفره»), and in «آواز» the harp. It goes along as `song` (louder, softer, none; nothing = as always); the edit obeys it (song/song.py, sing.py). */
 (() => {
 'use strict';
 const KEY = 'tapagh.cam.style', SKEY = 'tapagh.cam.song';
@@ -45,8 +45,9 @@ const get = (id, name, pg) => (raw(id).trim() || usual(name, pg)).replace(/^خی
    picked here: the hourly edit does that by itself.
    The category «رمانتیکا و حرفای قشنگ» is always «خیلی ساده», of the pages and of his books: «Edit romantica azin be bad bayad hmishe ro kheili sade bshe» (29 Dec 2026, 10:09). A page's take has its category
    in its name, a book's take does not: there the caller gives it (pg).
-   «فاطمه» gets no edit at all, only cuts: «edit aghajanloo fateme goftm aslan bayad kamelan bi edit bshe … faght cut dshte bshe» (29 Dec 2026, 11:59) */
-const usual = (name, pg) => { const n = String(name || ''), p = pg || (/^page-([a-z]+)-/.exec(n) || [])[1]; return p === 'romantic' ? 'خیلی ساده' : /^(page|ketab)-/.test(n) ? 'ساده' : /^reel-fateme-/.test(n) ? 'بی‌ادیت' : /^reel-/.test(n) ? 'حاشیه' : ''; };
+   «فاطمه» gets no edit at all, only cuts: «edit aghajanloo fateme goftm aslan bayad kamelan bi edit bshe … faght cut dshte bshe» (29 Dec 2026, 11:59). The takes of «لینک» too: «Tooye foorooghmand talk
+   bedone edit post kon harfmo» (29 Dec 2026, 20:29; on a card he chose: only those of «لینک», as trials on foorooghmand_talks); the hourly edit makes a second film in «حاشیه» for @foorooghmand by itself */
+const usual = (name, pg) => { const n = String(name || ''), p = pg || (/^page-([a-z]+)-/.exec(n) || [])[1]; return p === 'romantic' ? 'خیلی ساده' : /^(page|ketab)-/.test(n) ? 'ساده' : /^(reel-fateme|link)-/.test(n) ? 'بی‌ادیت' : /^reel-/.test(n) ? 'حاشیه' : ''; };
 const set = (id, text) => { if (id) keep(KEY, id, String(text || '').replace(/\s+/g, ' ').slice(0, 160)); };
 const song = id => { const v = id ? all(SKEY)[id] : ''; return LOUD.some(x => x[0] === v) ? v : ''; };
 const setSong = (id, v) => { if (id) keep(SKEY, id, LOUD.some(x => x[0] === v) ? v : ''); };

@@ -188,9 +188,9 @@ body.recording .ctl .shp,body.recording .ctl .trn{visibility:hidden}
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script src="shape.js?v=20261225b"></script>
-<script src="model.js?v=20261229c"></script>
+<script src="model.js?v=20261230a"></script>
 <script src="road.js?v=20261228g"></script>
-<script src="mic.js?v=20261229b"></script>
+<script src="mic.js?v=20261230a"></script>
 <script>
 (() => {
 'use strict';
@@ -236,6 +236,7 @@ const cut = () => Math.max(1, near() * (whole && isWhole() ? WHOLE.gain : 1));  
 let takeSrc = null, lowTold = '', micOk = null;
 const coarse = !!(window.matchMedia && matchMedia('(pointer: coarse)').matches);
 let stream = null, actx = null, meter = null, meterBuf = null;
+let began = 0, tune = null, ears = null;   // a song: the moment at which the recording began, where the song lies in the take, the microphone that was changed for it
 let rec = null, mime = '', chunks = [], t0 = 0, takeId = '', seq = 0, take = null, saved = false;
 let scrolling = false, held = false, pos = 0, perWord = 10, words = 1, last = 0, wake = null, counting = 0, warnedDb = false;
 let tt = 0;
@@ -288,6 +289,7 @@ function normalize(o) {
     out.pn = str(o.pn, 60); out.cap = str(o.cap, 1200); out.cover = str(o.cover, 120);
     if (/^[A-Za-z0-9._]{1,30}$/.test(str(o.at, 30))) out.at = o.at;
   }
+  if (/^avaz-ahang-/.test(f)) { out.song = 1; const v = str(o.wish, 240).trim(); if (v) out.wish = v; }   // «آواز», a song he gave by its link: he hears it in his earphones while he records, and its music goes under his voice in the edit
   if (/^reel-fateme-/.test(f)) ['cap', 'cover', 'study', 'wish'].forEach(x => { const v = str(o[x], 3000).trim(); if (v) out[x] = v; });   // «فاطمه»: the caption, the cover, the studies with the sentence each one backs, and what the edit must leave in (his silences)
   return out;
 }
@@ -511,6 +513,8 @@ async function openCam() {
   const audio = {echoCancellation: false, noiseSuppression: false, autoGainControl: false, channelCount: {ideal: 1}};
   const his = window.MicGuard && MicGuard.pref();   // the microphone he picked himself (mic.js); gone: the usual one
   if (his) audio.deviceId = {ideal: his.id};
+  const song = !!(script && script.song && window.MicGuard && MicGuard.own), mine = song ? await MicGuard.name().catch(() => '') : '';   // never the microphone of the earphones in which he hears the song
+  if (mine) audio.deviceId = {ideal: mine};
   const face = {facingMode: facing === 'user' ? 'user' : {ideal: 'environment'}};
   // a phone is asked for full HD, width first: it turns the picture upright by itself. A computer's camera is asked for the largest
   // picture it has (up to 4K): an upright take uses only a strip of it, and a horizontal one stays sharp when he goes nearer
@@ -533,6 +537,8 @@ async function openCam() {
     }
   }
   if (!stream) { showErr(camError(err)); return false; }
+  ears = song ? await MicGuard.own(stream, audio).catch(() => null) : null;
+  if (!stream) return false;
   cam.srcObject = stream;
   cam.classList.toggle('mirror', facing === 'user');
   cv.classList.toggle('mirror', facing === 'user');
@@ -562,7 +568,7 @@ async function openCam() {
   if (vt) vt.addEventListener('ended', () => { if (rec && rec.state !== 'inactive') { toast('دوربین وسطِ ضبط قطع شد؛ همون‌قدر که ضبط شده بود نگه داشته شد.', 5000); stopRec(); } });
   startMeter();
   const open = stream;
-  micOk = window.MicGuard ? MicGuard.check(open, {echoCancellation: false, noiseSuppression: false, autoGainControl: false, channelCount: {ideal: 1}}, () => { if (stream === open) startMeter(); }).catch(() => ({ok: true})) : null;   // is there any sound at all? (mic.js)
+  micOk = window.MicGuard ? MicGuard.check(open, {echoCancellation: false, noiseSuppression: false, autoGainControl: false, channelCount: {ideal: 1}}, () => { if (stream === open) startMeter(); }, song).catch(() => ({ok: true})) : null;   // is there any sound at all? (mic.js)
   return true;
 }
 function startMeter() {
@@ -617,6 +623,7 @@ function about(s) {
   if (s.reel) m.reel = s.reel;
   if (s.hold) m.hold = 1;
   if (s.pg) ['pg', 'pn', 'at', 'cap', 'cover'].forEach(x => { if (s[x]) m[x] = String(s[x]).slice(0, 1200); });   // «پیج‌ها»: for which page this take is, that page's handle once it is there, and the text's caption and cover
+  if (s.song && s.wish) m.wish = s.wish;
   if (/^reel-fateme-/.test(s.f || '')) ['cap', 'cover', 'study', 'wish'].forEach(x => { if (s[x]) m[x] = s[x]; });   // «فاطمه»: its texts are locked on the site, so all that the edit needs goes along
   // the words he changed himself, and the words and chords he typed in for a song, stand nowhere else: they go along with the take
   if (s.ed || s.reel || s.pg || /^(avaz|reel-fateme)-/.test(s.f || '')) m.text = s.b.map(r => r.x).filter(Boolean).join('\n\n').slice(0, 2400);
@@ -665,8 +672,10 @@ async function startRec() {
     dbPut('chunks', {id: takeId, seq: seq++, blob: e.data});
   };
   rec.onstop = () => finish(name, type);
+  tune = null;
   rec.start(1000);
   t0 = performance.now();
+  began = performance.timeOrigin + t0;   // the file's own zero: the event «start» comes a third of a second later
   if (window.MicGuard) MicGuard.watch(stream.getAudioTracks()[0], stopRec);
   body.classList.add('recording');
   $('recBtn').setAttribute('aria-label', 'تمومِ ضبط');
@@ -688,10 +697,12 @@ function finish(name, type) {
   letWake();
   const heard = window.MicGuard ? MicGuard.end() : null;   // which microphone, and how loud he was: it goes along with the take
   if (heard) takeSrc = Object.assign({}, takeSrc, heard);
+  const sung = tune ? {tune} : null;   // where the song he heard lies in this take
+  if (sung) takeSrc = Object.assign({}, takeSrc, sung);
   const blob = new Blob(chunks, {type});
   chunks = [];
   rec = null;
-  dbGet('takes', takeId).then(t => { if (t) { t.secs = secs; t.done = true; if (heard) t.src = Object.assign({}, t.src, heard); dbPut('takes', t); } });
+  dbGet('takes', takeId).then(t => { if (t) { t.secs = secs; t.done = true; if (heard || sung) t.src = Object.assign({}, t.src, heard, sung); dbPut('takes', t); } });
   keepLast(3);
   showTake({id: takeId, blob, type, secs, name, src: takeSrc}, false);
 }
@@ -781,7 +792,7 @@ async function sendTake() {
   const m = about(script) || {};
   ['ver', 'ed', 'reel', 'pv', 'sr', 'part', 'book', 'text', 'pg', 'pn', 'at', 'cap', 'cover', 'study'].forEach(x => { if (m[x]) meta[x] = m[x]; });
   let style = String((window.EditModel ? EditModel.get(t.id, meta.f || meta.k, meta.pg) : (ls.get('tapagh.cam.style', {}) || {})[t.id]) || '').trim();   // «مدلِ ادیت»: what he wrote or picked under the send button
-  if (m.wish && !/مکث/.test(style)) style += (style ? '؛ ' : '') + m.wish;   // «فاطمه»: the silences he makes on purpose stay in the edit, whatever look he picks, unless he says something about them himself
+  if (m.wish && (/^avaz-/.test(m.f || '') || !/مکث/.test(style))) style += (style ? '؛ ' : '') + m.wish;   // «فاطمه»: the silences he makes on purpose stay in the edit, whatever look he picks, unless he says something about them himself
   if (style) meta.style = style.slice(0, 240);
   const song = (ls.get('tapagh.cam.song', {}) || {})[t.id];   // «آهنگ»: the reel's own song under his voice, louder, softer or none
   if (/^(louder|softer|none)$/.test(song || '')) meta.song = song;
@@ -1080,7 +1091,20 @@ fromHash();
 checkPending();
 if (document.fonts && document.fonts.ready) document.fonts.ready.then(measure);
 requestAnimationFrame(tick);
-window.__cam = {get state() { return {script: !!script, words, perWord, speed, size, recording: body.classList.contains('recording'), take: take ? {id: take.id, name: take.name, size: take.blob.size, type: take.type, secs: take.secs} : null, pos, scrolling, canvas: canCanvas, drawMode, draws, sending}; }, setPart(n) { PART = Math.max(1024, n | 0); }, show(id) { return showById(String(id || '')); }};
+// for «آواز», a song he hears while he records: where it lies in the take that is being made (tune), the same put right afterwards (retune), and the microphone (mic: 'own' never that of his earphones, 'next' another one of the phone's own, 'back' that of the earphones after all): true when it was changed
+const songs = {
+  tune(v) { if (v && typeof v === 'object') tune = v; },
+  async retune(v) { if (!take || !v) return; const id = take.id; take.src = Object.assign({}, take.src, {tune: v}); const t = await dbGet('takes', id); if (t) { t.src = Object.assign({}, t.src, {tune: v}); await dbPut('takes', t); } },
+  async mic(what) {
+    if (!stream || !window.MicGuard || !MicGuard.own) return false;
+    let ok = false;
+    if (what === 'own') { ears = await MicGuard.own(stream, {echoCancellation: false, noiseSuppression: false, autoGainControl: false, channelCount: {ideal: 1}}).catch(() => null); ok = !!(ears && ears.moved); }
+    else if (ears && (what === 'next' || what === 'back')) ok = await ears[what]();
+    if (ok && stream) startMeter();
+    return ok;
+  }
+};
+window.__cam = {...songs, get state() { return {began, script: !!script, words, perWord, speed, size, recording: body.classList.contains('recording'), take: take ? {id: take.id, name: take.name, size: take.blob.size, type: take.type, secs: take.secs} : null, pos, scrolling, canvas: canCanvas, drawMode, draws, sending}; }, setPart(n) { PART = Math.max(1024, n | 0); }, show(id) { return showById(String(id || '')); }};
 })();
 </script>
 </body>

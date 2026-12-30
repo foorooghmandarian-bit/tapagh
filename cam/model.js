@@ -55,7 +55,7 @@ const setSong = (id, v) => { if (id) keep(SKEY, id, LOUD.some(x => x[0] === v) ?
 function bed(name) {
   const n = String(name || '');
   try { if (window.EditModel.quiet && EditModel.quiet(n)) return ''; } catch (e) {}
-  return /^(vid|link|khal|duo)-/.test(n) ? 'آهنگِ ریل' : /^avaz-/.test(n) ? 'چنگ' : '';
+  return /^(vid|link|khal|duo|avaz-ahang)-/.test(n) ? 'آهنگِ ریل' : /^avaz-/.test(n) ? 'چنگ' : '';   // avaz-ahang-…: a song he gave by its link
 }
 const CSS = `
 .mdl{flex:1 1 100%;min-width:0;width:100%}

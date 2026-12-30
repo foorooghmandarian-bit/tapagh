@@ -96,7 +96,7 @@ const groupOf = t => { try { return t.getSettings().groupId || ''; } catch (e) {
 
 /* before the recording. stream: what the camera page has opened; want: how it asks for a microphone; changed(): called when another one has taken its place.
    Comes back with {ok: true}, or {ok: false, say} when no microphone gives sound */
-async function check(stream, want, changed) {
+async function check(stream, want, changed, song) {
   const t = stream && stream.getAudioTracks()[0], over = () => !stream.active;
   if (skip) return {ok: true};
   if (!t) return {ok: true};
@@ -108,7 +108,7 @@ async function check(stream, want, changed) {
     if (!over()) { const l = clean(t.label), g = get(GATE, []); if (l) set(GATE, (Array.isArray(g) ? g : []).filter(x => x !== l).concat(l).slice(-8)); }
     hide(); return {ok: true};
   }
-  const me = idOf(t), mg = groupOf(t), all = (await mics()).filter(m => m.id !== me && !(me === 'default' && mg && m.g === mg));
+  const me = idOf(t), mg = groupOf(t), all = (await mics()).filter(m => m.id !== me && !(me === 'default' && mg && m.g === mg) && !(song && worn(m)));
   all.sort((a, b) => rank(a) - rank(b));
   for (const m of all.filter(x => rank(x) < 3).slice(0, 5)) {
     if (over()) { hide(); return {ok: true}; }
@@ -131,6 +131,53 @@ async function check(stream, want, changed) {
   return {ok: false, say};
 }
 try { skip = outer().sessionStorage.getItem('tapagh.cam.mute') === '1'; } catch (e) {}   // he has said that this visit's takes need no sound
+
+/* a song he hears in his earphones while he records («آواز»; his words, 30 Dec 2026: «ba mic e handsfree zabt nashe»): never the microphone of the earphones. Left to itself Chrome takes just that one: on Android its usual
+   microphone («Default») is that of the headset as soon as there is one, and with Bluetooth the song then sounds like a phone call as well (chromium, CommunicationDeviceSelector.selectDefaultDevice); on a computer it is whatever the
+   system has as its usual one. So the phone's or the camera's own microphone is asked for by its name: before the camera opens (name) or, the very first time, when the list has no names yet, right after it (own) */
+const EARS = /hands-?free|headset(?! earpiece)|headphone|earphone|earbud|airpod|\bbuds?\b|bluetooth|wired|soundcore|هدست|هدفون|هندزفری/i;
+const DROID = /android/i.test(navigator.userAgent), USB = /^usb audio$/i;
+const worn = m => EARS.test(m.label) || (DROID && USB.test(m.label));   // on a phone «USB audio» is, as a rule, a pair of earphones with a cable
+const vague = (l, id) => !l || (/^(default|communications)?$/.test(id) && !/\s[-–]\s/.test(l));   // «Default» and no more: it does not say which one that is
+async function others(l, id) {   // l, id: of the one that is, or would be, open. → what can take its place, the best first; [] when it may stay
+  const all = (await mics()).filter(m => m.label);
+  if (!(worn({label: clean(l)}) || (vague(l, id) && all.some(worn)))) return [];
+  const usb = DROID && all.some(m => /bluetooth/i.test(m.label)) && all.find(m => USB.test(m.label));   // both of them: the earphones are the Bluetooth ones, and what hangs on the cable is a microphone
+  if (usb) return usb.id === id ? [] : [usb];
+  return all.filter(m => m.id !== id && !worn(m) && rank(m) < 3).sort((a, b) => rank(a) - rank(b)).slice(0, 4);
+}
+async function name() {   // the id to ask for when the camera opens; '' = as usual
+  let l = [];
+  try { l = (await navigator.mediaDevices.enumerateDevices()).filter(d => d.kind === 'audioinput'); } catch (e) {}
+  const p = pref(), d = (p && l.find(x => x.deviceId === p.id)) || l.find(x => x.deviceId === 'default') || l[0];
+  if (!d || !d.label) return '';
+  const o = await others(d.label, d.deviceId);
+  return o.length ? o[0].id : '';
+}
+/* the same for a camera that is open. → {moved, next, back}: moved: another one is open now; next(): on a phone the way of the sound can follow the microphone, so one more of the phone's own; back(): that of the earphones,
+   for a phone that lets him hear the song in them only together with it */
+async function own(stream, want) {
+  const t = stream && stream.getAudioTracks()[0], free = Object.assign({}, want), seen = [];
+  if (!t) return null;
+  delete free.deviceId;
+  const put = async id => {
+    seen.push(id);
+    let s = null;
+    try { s = await raw({audio: Object.assign({}, free, {deviceId: {exact: id}})}); } catch (e) { return false; }
+    const n = s.getAudioTracks()[0], o = stream.getAudioTracks()[0];
+    if (!stream.active) { n.stop(); return false; }   // he has closed the camera in the meantime
+    if (o) { stream.removeTrack(o); try { o.stop(); } catch (e) {} }
+    stream.addTrack(n);
+    return true;
+  };
+  seen.push(idOf(t));
+  let moved = false;
+  for (const m of await others(t.label, idOf(t))) if ((moved = await put(m.id))) break;
+  const all = (await mics()).filter(m => m.label), ear = all.find(worn);
+  return {moved,
+    async next() { if (!DROID || !ear) return false; for (const m of all) if (!worn(m) && rank(m) < 3 && seen.indexOf(m.id) < 0 && await put(m.id)) return true; return false; },
+    async back() { return !!ear && idOf(stream.getAudioTracks()[0]) !== ear.id && put(ear.id); }};
+}
 
 /* while it records */
 let on = null;
@@ -193,5 +240,5 @@ function guard() {
     return s;
   };
 }
-window.MicGuard = {check, watch, end, pref, hide, guard};
+window.MicGuard = {check, name, own, watch, end, pref, hide, guard};
 })();

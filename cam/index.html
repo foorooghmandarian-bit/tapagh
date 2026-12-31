@@ -297,6 +297,7 @@ function normalize(o) {
   if (/^avaz-ahang-/.test(f)) { out.song = 1; const v = str(o.wish, 240).trim(); if (v) out.wish = v; }   // «آواز», a song he gave by its link: he hears it in his earphones while he records, and its music goes under his voice in the edit
   if (POD.test(f)) { out.hold = 1; ['ep', 'n'].forEach(x => { const v = String(o[x] || '').slice(0, 40).trim(); if (v) out[x] = v; }); }   // «پادکست»: which episode it is; it waits in Drive, because the hourly edit makes reels
   if (/^(reel-fateme|mil)-/.test(f)) ['cap', 'cover', 'study', 'wish'].forEach(x => { const v = str(o[x], 3000).trim(); if (v) out[x] = v; });   // «فاطمه»: the caption, the cover, the studies with the sentence each one backs, and what the edit must leave in (his silences). «میلیونی»: the same, and in study stands the video the thought comes from
+  if (/^ketab-/.test(f)) { const v = str(o.study, 3000).trim(); if (v) out.study = v; }   // «کتاب»: the short studies he says, each with its name (since 31 Dec 2026)
   return out;
 }
 function fromB64(b64) {
@@ -734,6 +735,7 @@ function about(s) {
   if (s.pg) ['pg', 'pn', 'at', 'cap', 'cover'].forEach(x => { if (s[x]) m[x] = String(s[x]).slice(0, 1200); });   // «پیج‌ها»: for which page this take is, that page's handle once it is there, and the text's caption and cover
   if (s.song && s.wish) m.wish = s.wish;
   if (/^(reel-fateme|mil)-/.test(s.f || '')) ['cap', 'cover', 'study', 'wish'].forEach(x => { if (s[x]) m[x] = s[x]; });   // «فاطمه» and «میلیونی»: their texts are locked on the site, so all that the edit needs goes along
+  if (/^ketab-/.test(s.f || '') && s.study) m.study = s.study;
   // the words he changed himself, and the words and chords he typed in for a song, stand nowhere else: they go along with the take
   if (s.ed || s.reel || s.pg || /^(avaz|reel-fateme|mil)-/.test(s.f || '')) m.text = s.b.map(r => r.x).filter(Boolean).join('\n\n').slice(0, 2400);
   return m;

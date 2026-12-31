@@ -131,6 +131,7 @@ body.recording .ctl .shp,body.recording .ctl .trn{visibility:hidden}
 </div>
 
 <style>
+.tunes{position:fixed;left:50%;top:50%;z-index:7;transform:translate(-50%,-50%);width:max-content;max-width:88%;margin:0;padding:8px 14px;border-radius:14px;background:rgba(14,16,20,.86);font-size:14px;font-weight:800;line-height:1.8;text-align:center;pointer-events:none}
 .count{position:fixed;inset:0;z-index:5;display:grid;place-items:center;font-size:min(42vw,200px);font-weight:900;text-shadow:0 2px 12px rgba(0,0,0,.6);background:rgba(0,0,0,.2);pointer-events:none}
 .after{position:fixed;inset-inline:0;bottom:0;z-index:4;padding:16px max(16px,5vw) max(18px,env(safe-area-inset-bottom,0px));border-radius:22px 22px 0 0;background:var(--glass2);border-top:1px solid var(--line)}
 .after-in{max-width:520px;margin:0 auto}
@@ -162,6 +163,7 @@ body.recording .ctl .shp,body.recording .ctl .trn{visibility:hidden}
 .ask-b .yes{background:#fff;color:#0d1117;border-color:#fff}
 </style>
 <div class="count" id="count" hidden></div>
+<p class="tunes" id="tuneSay" role="status" hidden>دارم دوربینت رو می‌ذارم رو بهترین حالتش…</p>
 <div class="after" id="after" hidden>
 <div class="after-in">
 <h2>ضبط شد</h2>
@@ -191,6 +193,7 @@ body.recording .ctl .shp,body.recording .ctl .trn{visibility:hidden}
 <script src="model.js?v=20261230b"></script>
 <script src="road.js?v=20261228g"></script>
 <script src="mic.js?v=20261230a"></script>
+<script src="best.js?v=20261231a"></script>
 <script>
 (() => {
 'use strict';
@@ -241,6 +244,7 @@ let rec = null, mime = '', chunks = [], t0 = 0, takeId = '', seq = 0, take = nul
 let scrolling = false, held = false, pos = 0, perWord = 10, words = 1, last = 0, wake = null, counting = 0, warnedDb = false;
 let tt = 0;
 let drawing = false, drawId = 0, drawMode = '', lastDraw = 0, draws = 0, cvStream = null;
+let mode = null, way = null;   // what this camera runs at ({w, h, fps, kind}) and the way its picture is going to the recorder right now, both from best.js
 
 function toast(msg, ms) {
   const t = $('toast');
@@ -418,10 +422,11 @@ function paintRes(tell) {
   if (!s) return;
   const soft = canCanvas && fit === 'reel' && whole && isWhole();                                   // so far away that the camera leaves its sharp picture
   const low = canCanvas && (fit === 'wide' ? s.cw * cut() < 1200 : soft || s.cw * cut() < 800);   // the camera's own size, not how near he chose to be
-  el.textContent = canCanvas ? fa(s.cw) + '×' + fa(s.ch) : fa(s.vw) + '×' + fa(s.vh);
+  el.textContent = (canCanvas ? fa(s.cw) + '×' + fa(s.ch) : fa(s.vw) + '×' + fa(s.vh)) + (mode && mode.fps ? ' · ' + fa(Math.min(60, Math.round(mode.fps))) : '');   // «۳۸۴۰×۲۱۶۰ · ۳۰»: the real pixels in the frame, the pictures a second
   el.classList.toggle('low', low);
   const key = s.vw + 'x' + s.vh + 'r' + rot;
   paintFit();
+  paintView();
   if (tell && low && lowTold !== key && !body.classList.contains('recording') && $('turn').hidden) {
     lowTold = key;
     if (soft) toast('از این دورتر، دوربینت دیگه 4K نمی‌ده و تصویر کم‌کیفیت می‌شه. اگه می‌خوای دورتر بیفتی، «نزدیک‌تر» رو بزن تا بشه ۱× و خودت یه کم عقب‌تر بشین؛ این‌جوری هم دورتری، هم تصویرت تیز می‌مونه.', 9000);
@@ -433,6 +438,13 @@ function drawLoop() {
   if (!drawing) return;
   drawFrame();
   drawId = drawMode === 'vfc' ? cam.requestVideoFrameCallback(drawLoop) : requestAnimationFrame(drawLoop);
+}
+// what he sees in the frame: the camera itself, cut and enlarged exactly as it is recorded; the canvas only when it is the one that is recorded (best.js)
+function paintView() {
+  const own = way ? way.kind !== 'canvas' : !!(mode && mode.kind !== 'canvas' && !rot);
+  cv.style.display = own ? 'none' : '';
+  cam.style.transform = own ? (facing === 'user' ? 'scaleX(-1) ' : '') + 'scale(' + cut().toFixed(4) + ')' : '';
+  if (own) { if (drawing) stopDraw(); } else if (stream && !drawing) startDraw();
 }
 function stopDraw() {
   drawing = false;
@@ -467,6 +479,7 @@ function camError(e) {
 }
 function stopTracks() {
   stopDraw();
+  if (way) { way.stop(); way = null; }
   if (stream) stream.getTracks().forEach(t => { try { t.stop(); } catch (e) {} });
   stream = null;
   cam.srcObject = null;
@@ -495,6 +508,109 @@ async function setView(vt) {
   if (wide === isWhole()) return;
   try { await vt.applyConstraints(wide ? WHOLE.size : wanted); await waitFor(() => isWhole() === wide, 3000); } catch (e) {}
 }
+/* ---------- always at its largest («Hmishe ro akhrin hade khodesh bashe», 31 Dec 2026; best.js) ---------- */
+const KINDS = coarse ? ['crop', 'raw', 'canvas'] : ['raw', 'crop', 'canvas'];   // a phone can be turned in the middle of a take, and only the cut-out keeps its size then
+function geo() {
+  const s = cropSize();
+  if (!s) return null;
+  const w = Math.min(s.cw, rot ? s.vh : s.vw), h = Math.min(s.ch, rot ? s.vw : s.vh);
+  return {vw: s.vw, vh: s.vh, x: ((rot ? s.vh : s.vw) - w) / 2, y: ((rot ? s.vw : s.vh) - h) / 2, w, h, rot};
+}
+function oldWay() {
+  if (!canCanvas) return null;
+  if (!drawing) startDraw();
+  const t = recSource().getVideoTracks()[0];
+  return {track: t, w: OUT_W, h: OUT_H};
+}
+const long = () => Math.max(cam.videoWidth, cam.videoHeight);
+const sizeOf = (w, h) => ({width: {ideal: w}, height: {ideal: h}, frameRate: {ideal: 30}});
+async function settle(vt, w, h) {
+  if (Math.abs(long() - w) > 8) {
+    try { await vt.applyConstraints(sizeOf(w, h)); } catch (e) { return false; }
+    if (!(await waitFor(() => Math.abs(long() - w) <= 8, 2500))) return false;
+  }
+  await sleep(250);
+  return true;
+}
+// how many pictures a second the camera itself gives
+async function beat(vt, ms) {
+  const n = () => vt.stats && typeof vt.stats.totalFrames === 'number' ? vt.stats.totalFrames : (cam.getVideoPlaybackQuality ? cam.getVideoPlaybackQuality().totalVideoFrames : 0);
+  const a = n(), t = performance.now();
+  await sleep(ms);
+  return (n() - a) * 1000 / (performance.now() - t);
+}
+// one size, tried the way a take goes: which way brings all of the camera's pictures into the file
+async function tryOut(vt, kinds, must, ms) {   // ms: after so long no other way is begun
+  const B = window.CamBest, m = pickMime(), began0 = performance.now();
+  let top = null;
+  for (const kind of kinds) {
+    if (vt.readyState !== 'live' || (ms && top && performance.now() - began0 > ms)) return top;
+    const g = geo(), w = g && B.way(stream, g, [kind], oldWay);
+    if (!w) continue;
+    const r = await B.trial(w.stream, m, B.bits(w.w, w.h), 1250);
+    w.stop();
+    const flat = r.w && r.h && (r.w > r.h) !== (w.w > w.h);          // it went in upright and came out on its side
+    const got = {kind, fps: r.fps === null ? null : (flat || r.err === 'no recorder' ? 0 : r.fps), w: w.w, h: w.h};
+    if (got.fps === null) return got;                                 // a browser whose files are not counted: the first way that goes
+    if (!top || got.fps > top.fps) top = got;
+    if (got.fps >= must) break;
+  }
+  return top;
+}
+let tuning = 0;
+async function findBest(vt) {
+  const B = window.CamBest;
+  if (!B || !vt || !window.MediaRecorder || near() < 1) return null;
+  const run = ++tuning, live = () => run === tuning && vt.readyState === 'live' && stream && stream.getVideoTracks()[0] === vt;
+  await waitFor(() => cam.videoWidth > 0, 3000);
+  const had = B.known(vt, fit);
+  // of a computer's picture an upright take uses only a strip: below 1440 lines that strip gets too soft, and for all of 4K a little less than quite smooth will do
+  const strip = !coarse && fit === 'reel', all = B.list(vt).filter((s, i) => !i || !strip || s[1] >= 1440), need = w => strip && w >= 3800 ? 21 : B.SMOOTH;
+  // seen before on this device: one look whether it still runs as it did, and that is all. After three days it is measured anew, so that a faster browser or more light is not missed
+  if (had && Date.now() - had.at < 3 * 864e5 && await settle(vt, had.w, had.h)) {
+    const f = await beat(vt, 600);
+    if (!live()) return null;
+    if (f >= Math.min(need(had.w), had.cam * .85)) return Object.assign({}, had);
+    if (had.dim && f >= had.cam * .7) return Object.assign({}, had);
+  }
+  $('tuneSay').hidden = false;
+  try {
+    const seen = [], slow = (had && had.slow) || {};
+    for (const [w, h] of all) {
+      if (slow[w] && Date.now() - slow[w] < 6048e5 && w !== all[all.length - 1][0]) continue;   // in a whole take this size did not hold (a phone that got hot): a week without it
+      if (!live()) return null;
+      if (!(await settle(vt, w, h))) continue;
+      const c = await beat(vt, 700);
+      if (!live()) return null;
+      seen.push({w, h, cam: c});
+      if (c < need(w)) continue;                                        // the camera itself does not keep up at this size
+      const r = await tryOut(vt, KINDS, Math.min(need(w), c * .9));
+      if (!live()) return null;
+      if (r) { seen[seen.length - 1].r = r; if (r.fps === null || r.fps >= need(w)) return done(seen[seen.length - 1]); }
+    }
+    if (!seen.length) return null;
+    // nothing came out smooth. If a smaller picture is no faster, it is not the size: the room is dim and the camera waits longer for each picture
+    const lo = Math.min(...seen.map(x => x.cam)), hi = Math.max(...seen.map(x => x.cam)), dim = hi < B.SMOOTH && lo > hi * .82;
+    const val = x => Math.min(30, x.r ? x.r.fps || 30 : x.cam) * Math.pow(x.w * x.h, .25);
+    let one = seen.reduce((a, b) => val(b) > val(a) * 1.001 ? b : a);
+    if (dim) {
+      one = seen[0];
+      await settle(vt, one.w, one.h);
+      if (coarse && await B.steady(vt, cam, sizeOf(one.w, one.h))) one = {w: one.w, h: one.h, cam: await beat(vt, 700)};
+    } else await settle(vt, one.w, one.h);
+    if (!live()) return null;
+    if (!one.r) one.r = await tryOut(vt, KINDS, one.cam * .9);
+    return done(one, dim ? 1 : 0);
+    function done(x, dimmed) {
+      const v = {w: x.w, h: x.h, cam: Math.round(x.cam * 10) / 10, fps: x.r && x.r.fps ? Math.round(x.r.fps * 10) / 10 : Math.round(x.cam * 10) / 10, kind: x.r ? x.r.kind : 'canvas'};
+      if (dimmed) v.dim = 1;
+      if (Object.keys(slow).length) v.slow = slow;
+      v.log = seen.map(s => s.w + ':' + Math.round(s.cam * 10) / 10 + (s.r ? '/' + (s.r.fps === null ? '?' : Math.round(s.r.fps * 10) / 10) + s.r.kind : '')).join(' ');   // what every size gave; goes along with the takes, so that one can see what this device can do
+      B.learn(vt, fit, v);
+      return v;
+    }
+  } finally { if (run === tuning) $('tuneSay').hidden = true; }
+}
 // such a camera can come back from another program, or from the 4:3 picture, with a smaller 16:9 size than it has: ask once more for the largest, by its exact size
 async function sharpest(vt) {
   if (isWhole() || cam.videoWidth >= 3840) return;
@@ -509,22 +625,24 @@ async function openCam() {
     return false;
   }
   stopTracks();
-  fit = shape();
+  fit = shape(); mode = null; tuning++;
   const audio = {echoCancellation: false, noiseSuppression: false, autoGainControl: false, channelCount: {ideal: 1}};
   const his = window.MicGuard && MicGuard.pref();   // the microphone he picked himself (mic.js); gone: the usual one
   if (his) audio.deviceId = {ideal: his.id};
   const song = !!(script && script.song && window.MicGuard && MicGuard.own), mine = song ? await MicGuard.name().catch(() => '') : '';   // never the microphone of the earphones in which he hears the song
   if (mine) audio.deviceId = {ideal: mine};
   const face = {facingMode: facing === 'user' ? 'user' : {ideal: 'environment'}};
-  // a phone is asked for full HD, width first: it turns the picture upright by itself. A computer's camera is asked for the largest
-  // picture it has (up to 4K): an upright take uses only a strip of it, and a horizontal one stays sharp when he goes nearer
+  // every camera is asked for the largest picture it has (up to 4K), a phone's too since 31 Dec 2026, width first: a phone turns the picture upright by itself.
+  // findBest() then finds out whether it also comes out smooth at that size
   const big = !coarse;
-  const want = {width: {ideal: big ? 3840 : 1920}, height: {ideal: big ? 2160 : 1080}, frameRate: {ideal: 30}};
+  const want = sizeOf(3840, 2160);
   const tries = [], known = big && fit === 'reel' && zoom < 1 ? ls.get(K.whole, '') : '';
   wanted = want;
   if (known && (!devId || devId === known)) tries.push(Object.assign({deviceId: {exact: known}}, WHOLE.size));
   if (devId) tries.push(Object.assign({deviceId: {exact: devId}}, want));
-  tries.push(Object.assign({}, face, want), face, true);
+  tries.push(Object.assign({}, face, want));
+  if (!big) tries.push(Object.assign({}, face, sizeOf(1920, 1080)));   // a phone that does not start at that size
+  tries.push(face, true);
   let err = null;
   stream = null;
   for (let i = 0; i < tries.length && !stream; i++) {
@@ -550,7 +668,7 @@ async function openCam() {
   if (whole) {
     if (st.deviceId) ls.set(K.whole, st.deviceId);
     await setView(vt);
-    await sharpest(vt);
+    if (!window.CamBest) await sharpest(vt);
   } else if (vt && vt.applyConstraints && fit === 'reel' && coarse && standing()) {
     await waitFor(() => cam.videoWidth > 0, 3000);
     if (cam.videoWidth > cam.videoHeight && !(await waitFor(() => cam.videoHeight > cam.videoWidth, 700))) await standUp(vt, want);
@@ -563,8 +681,16 @@ async function openCam() {
   }
   if (!cam.__resBound) { cam.__resBound = true; cam.addEventListener('resize', () => paintRes(false)); cam.addEventListener('loadedmetadata', () => paintRes(false)); }
   paintRes(false);
+  const here = stream;
+  if (!window.CamBest) startDraw();
+  else {
+    try { mode = await findBest(vt); } catch (e) { mode = null; }
+    if (stream !== here) return false;                                                    // closed or changed meanwhile
+    if (mode) wanted = sizeOf(mode.w, mode.h);
+  }
+  paintView();
+  paintRes(false);
   setTimeout(() => paintRes(true), 900);
-  startDraw();
   if (vt) vt.addEventListener('ended', () => { if (rec && rec.state !== 'inactive') { toast('دوربین وسطِ ضبط قطع شد؛ همون‌قدر که ضبط شده بود نگه داشته شد.', 5000); stopRec(); } });
   startMeter();
   const open = stream;
@@ -629,10 +755,21 @@ function about(s) {
   if (s.ed || s.reel || s.pg || /^(avaz|reel-fateme)-/.test(s.f || '')) m.text = s.b.map(r => r.x).filter(Boolean).join('\n\n').slice(0, 2400);
   return m;
 }
+// while «سه، دو، یک» is counted, a second is really recorded the way the take will go, and only a way that brings the camera's pictures into the file is taken
+let picked = '';
+const order = () => { const a = [picked, mode && mode.kind].concat(KINDS).filter(Boolean); return a.filter((k, i) => a.indexOf(k) === i); };
+async function rehearse() {
+  if (!window.CamBest || !stream) return;
+  const vt = stream.getVideoTracks()[0];
+  picked = '';
+  try { const r = await tryOut(vt, order(), mode ? Math.min(CamBest.SMOOTH, mode.cam * .85) : 12, 4000); if (r) picked = r.kind; } catch (e) {}
+}
+let camAt = null;   // how many pictures the camera had given when the take began
+const camGave = () => { const vt = stream && stream.getVideoTracks()[0]; return vt && vt.stats && typeof vt.stats.totalFrames === 'number' ? vt.stats.totalFrames : null; };
 async function startRec() {
   if (!stream) { if (!(await openCam())) return; }
   if (counting) { cancelCount(); return; }
-  await countIn();
+  await Promise.all([countIn(), rehearse()]);
   if (!stream) return;
   if (micOk) {   // a take without sound is no take: another microphone first, or a word about it
     const s = stream, m = await micOk;
@@ -640,11 +777,22 @@ async function startRec() {
     if (!m.ok) { stopTracks(); showErr(m.say); return; }
   }
   mime = pickMime();
-  // a phone gives exactly as much as it is asked for: at 16 Mbit/s a minute was 120 MB. At 8 his face looks the same (compared on his own take, 28 Dec 2026), and a take is in Drive in half the time. A computer stays far below what it is asked for
-  const bits = {videoBitsPerSecond: /Android|iPhone|iPad/i.test(navigator.userAgent) ? 8000000 : 16000000, audioBitsPerSecond: 160000};
+  // the camera at its largest, past this page (best.js). From 28 to 30 Dec 2026 a phone was held at 8 Mbit/s so that a take is in Drive sooner; since the parts go straight to Drive (road.js) that is no reason any more
   rec = null;
+  if (way) { way.stop(); way = null; }
+  try { const g = window.CamBest ? geo() : null; way = g ? CamBest.way(stream, g, order(), oldWay) : null; } catch (e) { way = null; }
+  const bits = {videoBitsPerSecond: way ? CamBest.bits(way.w, way.h) : 16000000, audioBitsPerSecond: 160000};
+  if (way) {
+    paintView();
+    for (const m of [mime].concat(MIMES.filter(x => x !== mime))) {
+      if (m && !(window.MediaRecorder.isTypeSupported && MediaRecorder.isTypeSupported(m))) continue;
+      try { rec = new MediaRecorder(way.stream, Object.assign(m ? {mimeType: m} : {}, bits)); mime = m; break; } catch (e) { rec = null; }
+    }
+    if (!rec) { way.stop(); way = null; paintView(); }
+  }
   // the 9:16 reel canvas first, in every format this browser can write; the raw camera only as the very last resort
-  if (canCanvas) {
+  if (!rec && canCanvas) {
+    cv.style.display = '';
     if (!drawing) startDraw();
     const src = recSource();
     for (const m of [mime].concat(MIMES.filter(x => x !== mime)).concat([''])) {
@@ -664,7 +812,7 @@ async function startRec() {
   const type = rec.mimeType || mime || 'video/webm';
   const name = fileName(type);
   takeSrc = cropSize();
-  if (takeSrc) { const vt0 = stream && stream.getVideoTracks()[0]; takeSrc.cam = vt0 && vt0.label ? String(vt0.label).slice(0, 60) : ''; takeSrc.rot = rot; takeSrc.fit = fit; takeSrc.zoom = near(); takeSrc.out = [OUT_W, OUT_H]; }
+  if (takeSrc) { const vt0 = stream && stream.getVideoTracks()[0]; takeSrc.cam = vt0 && vt0.label ? String(vt0.label).slice(0, 60) : ''; takeSrc.rot = rot; takeSrc.fit = fit; takeSrc.zoom = near(); takeSrc.out = way ? [way.w, way.h] : [OUT_W, OUT_H]; takeSrc.way = way ? way.kind : 'canvas'; if (mode && mode.log) takeSrc.tried = mode.log; takeSrc.dev = [(navigator.userAgentData && navigator.userAgentData.platform) || '', navigator.hardwareConcurrency || 0, (/Chrome\/(\d+)/.exec(navigator.userAgent) || [])[1] || ''].join(' '); }
   dbPut('takes', {id: takeId, name, type, started: Date.now(), secs: 0, done: false, saved: false, src: takeSrc, m: about(script)});
   rec.ondataavailable = e => {
     if (!e.data || !e.data.size) return;
@@ -673,6 +821,7 @@ async function startRec() {
   };
   rec.onstop = () => finish(name, type);
   tune = null;
+  camAt = camGave();
   rec.start(1000);
   t0 = performance.now();
   began = performance.timeOrigin + t0;   // the file's own zero: the event «start» comes a third of a second later
@@ -690,11 +839,29 @@ function stopRec() {
   setPaused(false);
   if (rec && rec.state !== 'inactive') { try { rec.stop(); } catch (e) {} }
 }
+// how many pictures a second are really in the take: it goes along with it to Drive, and a size that does not hold for a whole take is not taken the next time
+async function countTake(id, blob, camFps, before) {
+  if (!window.CamBest) return;
+  const src = takeSrc, was = mode, c = await CamBest.count(blob);
+  if (!c || !c.fps) return;
+  const add = {fps: Math.round(c.fps * 10) / 10};
+  if (camFps != null) add.camFps = camFps;
+  if (take && take.id === id) take.src = Object.assign({}, take.src, add);
+  await before;
+  const t = await dbGet('takes', id);
+  if (t) { t.src = Object.assign({}, t.src, add); await dbPut('takes', t); }
+  if (src && was && c.secs > 15 && add.fps < 21 && camFps != null && camFps >= CamBest.SMOOTH) {
+    const cam0 = {label: src.cam || ''}, v = CamBest.known(cam0, src.fit) || was;
+    CamBest.learn(cam0, src.fit, Object.assign({}, v, {at: 0, slow: Object.assign({}, v.slow, {[was.w]: Date.now()})}));
+  }
+}
 function finish(name, type) {
   const secs = (performance.now() - t0) / 1000;
   body.classList.remove('recording');
   $('recBtn').setAttribute('aria-label', 'شروعِ ضبط');
   letWake();
+  const gave = camGave(), camFps = gave != null && camAt != null && secs > 1 ? Math.round((gave - camAt) / secs * 10) / 10 : null;
+  if (way) { way.stop(); way = null; }
   const heard = window.MicGuard ? MicGuard.end() : null;   // which microphone, and how loud he was: it goes along with the take
   if (heard) takeSrc = Object.assign({}, takeSrc, heard);
   const sung = tune ? {tune} : null;   // where the song he heard lies in this take
@@ -702,7 +869,8 @@ function finish(name, type) {
   const blob = new Blob(chunks, {type});
   chunks = [];
   rec = null;
-  dbGet('takes', takeId).then(t => { if (t) { t.secs = secs; t.done = true; if (heard || sung) t.src = Object.assign({}, t.src, heard, sung); dbPut('takes', t); } });
+  const id = takeId, inDb = dbGet('takes', takeId).then(async t => { if (t) { t.secs = secs; t.done = true; if (heard || sung) t.src = Object.assign({}, t.src, heard, sung); await dbPut('takes', t); } });
+  countTake(id, blob, camFps, inDb);
   keepLast(3);
   showTake({id: takeId, blob, type, secs, name, src: takeSrc}, false);
 }
@@ -949,6 +1117,7 @@ function tick(ts) {
   if (drawing && drawMode === 'vfc' && cam.readyState >= 2 && performance.now() - lastDraw > 800) { drawMode = 'raf'; startDraw(); }
   if (body.classList.contains('recording')) {
     $('clock').textContent = clock((performance.now() - t0) / 1000);
+    if (way && way.kind === 'crop' && performance.now() - t0 > 6000 && performance.now() - way.last > 5000) { way.last = Infinity; toast('تصویرِ دوربین گیر کرد؛ تا همین‌جا نگه داشتم.', 5000); stopRec(); }
   }
   if (meter && !$('ctl').hidden) {
     meter.getFloatTimeDomainData(meterBuf);
@@ -1019,7 +1188,10 @@ document.addEventListener('click', async e => {
     paintRes(false);
     if (whole && stream) {
       const vt = stream.getVideoTracks()[0];
-      await setView(vt); await sharpest(vt);
+      await setView(vt);
+      if (near() < 1) { mode = null; tuning++; }
+      else if (!window.CamBest) await sharpest(vt);
+      else if (!mode) { try { mode = await findBest(vt); } catch (e) { mode = null; } if (mode) wanted = sizeOf(mode.w, mode.h); }
       if (was >= 1 && zoom < 1) lowTold = '';                       // told again every time he goes beyond the sharp picture
       paintRes(true);
     }
@@ -1104,7 +1276,7 @@ const songs = {
     return ok;
   }
 };
-window.__cam = {...songs, get state() { return {began, script: !!script, words, perWord, speed, size, recording: body.classList.contains('recording'), take: take ? {id: take.id, name: take.name, size: take.blob.size, type: take.type, secs: take.secs} : null, pos, scrolling, canvas: canCanvas, drawMode, draws, sending}; }, setPart(n) { PART = Math.max(1024, n | 0); }, show(id) { return showById(String(id || '')); }};
+window.__cam = {...songs, get state() { return {began, mode, way: way ? way.kind : '', picked, script: !!script, words, perWord, speed, size, recording: body.classList.contains('recording'), take: take ? {id: take.id, name: take.name, size: take.blob.size, type: take.type, secs: take.secs} : null, pos, scrolling, canvas: canCanvas, drawMode, draws, sending}; }, setPart(n) { PART = Math.max(1024, n | 0); }, show(id) { return showById(String(id || '')); }};
 })();
 </script>
 </body>

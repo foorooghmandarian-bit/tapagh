@@ -9078,7 +9078,7 @@ function paintText(c) {
   s.querySelector('.key').hidden = !own.length;
   const N = namedOf(c), z = s.querySelector('.st');   // under the text: whose study it is
   z.hidden = !N.length;
-  z.replaceChildren(...N.flatMap((r, i) => { const w = el('bdi', '', r.by + ' (' + r.y + ')'); w.dir = 'ltr'; return [...(i ? [el('br')] : []), el('b', '', r.n), ': ', w]; }));
+  z.replaceChildren(...N.flatMap((r, i) => { const w = el('bdi', '', r.by + ' (' + r.y + ')'), n = el('b', '', ''); w.dir = 'ltr'; if (r.en) { const e = el('bdi', '', r.en); e.dir = 'ltr'; n.append(e, '، '); } n.append(r.n); return [...(i ? [el('br')] : []), n, r.own ? ' (اسمش از خودمونه): ' : ': ', w]; }));
   const q = s.querySelector('.dmq'), d = b && c.part !== 2 && DM[baseOf(c).id];
   q.hidden = !d;
   if (d) q.replaceChildren(el('b', '', 'دایرکتی که ریل باهاش شروع می‌شه'), ...d.t.split('|').map(x => el('p', '', x.trim())));

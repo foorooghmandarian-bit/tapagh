@@ -193,7 +193,7 @@ body.recording .ctl .shp,body.recording .ctl .trn{visibility:hidden}
 <script src="model.js?v=20261230b"></script>
 <script src="road.js?v=20261228g"></script>
 <script src="mic.js?v=20261230a"></script>
-<script src="best.js?v=20261231a"></script>
+<script src="best.js?v=20261231b"></script>
 <script>
 (() => {
 'use strict';
@@ -422,7 +422,7 @@ function paintRes(tell) {
   if (!s) return;
   const soft = canCanvas && fit === 'reel' && whole && isWhole();                                   // so far away that the camera leaves its sharp picture
   const low = canCanvas && (fit === 'wide' ? s.cw * cut() < 1200 : soft || s.cw * cut() < 800);   // the camera's own size, not how near he chose to be
-  el.textContent = (canCanvas ? fa(s.cw) + '×' + fa(s.ch) : fa(s.vw) + '×' + fa(s.vh)) + (mode && mode.fps ? ' · ' + fa(Math.min(60, Math.round(mode.fps))) : '');   // «۳۸۴۰×۲۱۶۰ · ۳۰»: the real pixels in the frame, the pictures a second
+  el.textContent = (canCanvas ? fa(s.cw) + '×' + fa(s.ch) : fa(s.vw) + '×' + fa(s.vh));
   el.classList.toggle('low', low);
   const key = s.vw + 'x' + s.vh + 'r' + rot;
   paintFit();
@@ -441,9 +441,11 @@ function drawLoop() {
 }
 // what he sees in the frame: the camera itself, cut and enlarged exactly as it is recorded; the canvas only when it is the one that is recorded (best.js)
 function paintView() {
-  const own = way ? way.kind !== 'canvas' : !!(mode && mode.kind !== 'canvas' && !rot);
+  const own = way ? way.kind !== 'canvas' : !!(mode && mode.kind !== 'canvas');
+  const t = (facing === 'user' ? 'scaleX(-1) ' : '') + (rot ? 'rotate(' + rot + 'deg) ' : '') + 'scale(' + cut().toFixed(4) + ')';
   cv.style.display = own ? 'none' : '';
-  cam.style.transform = own ? (facing === 'user' ? 'scaleX(-1) ' : '') + 'scale(' + cut().toFixed(4) + ')' : '';
+  frameEl.style.containerType = own && rot ? 'size' : '';
+  cam.style.cssText = !own ? '' : rot ? 'inset:auto;left:50%;top:50%;width:100cqh;height:100cqw;transform:translate(-50%,-50%) ' + t : 'transform:' + t;   // a camera that lies on its side is stood up here too
   if (own) { if (drawing) stopDraw(); } else if (stream && !drawing) startDraw();
 }
 function stopDraw() {
@@ -545,6 +547,7 @@ async function tryOut(vt, kinds, must, ms) {   // ms: after so long no other way
   let top = null;
   for (const kind of kinds) {
     if (vt.readyState !== 'live' || (ms && top && performance.now() - began0 > ms)) return top;
+    if (kind === 'canvas' && top && top.fps >= DEAD) return top;       // the canvas is small: only when the ways that keep every pixel bring nothing
     const g = geo(), w = g && B.way(stream, g, [kind], oldWay);
     if (!w) continue;
     const r = await B.trial(w.stream, m, B.bits(w.w, w.h), 1250);
@@ -558,57 +561,34 @@ async function tryOut(vt, kinds, must, ms) {   // ms: after so long no other way
   return top;
 }
 let tuning = 0;
+// the largest picture this camera has, always, also when fewer pictures a second come out of it: «Bazam akhrin hadesh nis kondio vel kon faght ro akhrin had begire» (31 Dec 2026, 01:51; for half
+// an hour a smaller size had been taken where 4K was not smooth). What is tried out is only the way to the file, so that as many of the camera's pictures as possible get into it. A smaller size
+// comes only where the camera does not have the large one, or where this device cannot write a film of that size at all
+const DEAD = 6;                       // so few pictures a second are no film any more: this device cannot do it
 async function findBest(vt) {
   const B = window.CamBest;
   if (!B || !vt || !window.MediaRecorder || near() < 1) return null;
   const run = ++tuning, live = () => run === tuning && vt.readyState === 'live' && stream && stream.getVideoTracks()[0] === vt;
   await waitFor(() => cam.videoWidth > 0, 3000);
   const had = B.known(vt, fit);
-  // of a computer's picture an upright take uses only a strip: below 1440 lines that strip gets too soft, and for all of 4K a little less than quite smooth will do
-  const strip = !coarse && fit === 'reel', all = B.list(vt).filter((s, i) => !i || !strip || s[1] >= 1440), need = w => strip && w >= 3800 ? 21 : B.SMOOTH;
-  // seen before on this device: one look whether it still runs as it did, and that is all. After three days it is measured anew, so that a faster browser or more light is not missed
-  if (had && Date.now() - had.at < 3 * 864e5 && await settle(vt, had.w, had.h)) {
-    const f = await beat(vt, 600);
-    if (!live()) return null;
-    if (f >= Math.min(need(had.w), had.cam * .85)) return Object.assign({}, had);
-    if (had.dim && f >= had.cam * .7) return Object.assign({}, had);
-  }
+  if (had && had.full && Date.now() - had.at < 30 * 864e5 && await settle(vt, had.w, had.h)) return live() ? Object.assign({}, had) : null;
   $('tuneSay').hidden = false;
   try {
-    const seen = [], slow = (had && had.slow) || {};
-    for (const [w, h] of all) {
-      if (slow[w] && Date.now() - slow[w] < 6048e5 && w !== all[all.length - 1][0]) continue;   // in a whole take this size did not hold (a phone that got hot): a week without it
+    let last = null; const log = [];
+    for (const [w, h] of B.list(vt)) {
       if (!live()) return null;
       if (!(await settle(vt, w, h))) continue;
       const c = await beat(vt, 700);
       if (!live()) return null;
-      seen.push({w, h, cam: c});
-      if (c < need(w)) continue;                                        // the camera itself does not keep up at this size
-      const r = await tryOut(vt, KINDS, Math.min(need(w), c * .9));
+      const r = await tryOut(vt, KINDS, c * .9);
       if (!live()) return null;
-      if (r) { seen[seen.length - 1].r = r; if (r.fps === null || r.fps >= need(w)) return done(seen[seen.length - 1]); }
+      const one = v => Math.round(v * 10) / 10;
+      log.push(w + ':' + one(c) + (r ? '/' + (r.fps === null ? '?' : one(r.fps)) + r.kind : ''));
+      last = {w, h, full: 1, cam: one(c), fps: r && r.fps ? one(r.fps) : one(c), kind: r ? r.kind : 'canvas', log: log.join(' ')};   // log: what every size gave («3840:16.2/16raw»); goes along with the takes, so that one can see what this device can do
+      if (r && (r.fps === null || r.fps >= DEAD)) break;
     }
-    if (!seen.length) return null;
-    // nothing came out smooth. If a smaller picture is no faster, it is not the size: the room is dim and the camera waits longer for each picture
-    const lo = Math.min(...seen.map(x => x.cam)), hi = Math.max(...seen.map(x => x.cam)), dim = hi < B.SMOOTH && lo > hi * .82;
-    const val = x => Math.min(30, x.r ? x.r.fps || 30 : x.cam) * Math.pow(x.w * x.h, .25);
-    let one = seen.reduce((a, b) => val(b) > val(a) * 1.001 ? b : a);
-    if (dim) {
-      one = seen[0];
-      await settle(vt, one.w, one.h);
-      if (coarse && await B.steady(vt, cam, sizeOf(one.w, one.h))) one = {w: one.w, h: one.h, cam: await beat(vt, 700)};
-    } else await settle(vt, one.w, one.h);
-    if (!live()) return null;
-    if (!one.r) one.r = await tryOut(vt, KINDS, one.cam * .9);
-    return done(one, dim ? 1 : 0);
-    function done(x, dimmed) {
-      const v = {w: x.w, h: x.h, cam: Math.round(x.cam * 10) / 10, fps: x.r && x.r.fps ? Math.round(x.r.fps * 10) / 10 : Math.round(x.cam * 10) / 10, kind: x.r ? x.r.kind : 'canvas'};
-      if (dimmed) v.dim = 1;
-      if (Object.keys(slow).length) v.slow = slow;
-      v.log = seen.map(s => s.w + ':' + Math.round(s.cam * 10) / 10 + (s.r ? '/' + (s.r.fps === null ? '?' : Math.round(s.r.fps * 10) / 10) + s.r.kind : '')).join(' ');   // what every size gave; goes along with the takes, so that one can see what this device can do
-      B.learn(vt, fit, v);
-      return v;
-    }
+    if (last) B.learn(vt, fit, last);
+    return last;
   } finally { if (run === tuning) $('tuneSay').hidden = true; }
 }
 // such a camera can come back from another program, or from the 4:3 picture, with a smaller 16:9 size than it has: ask once more for the largest, by its exact size
@@ -633,7 +613,7 @@ async function openCam() {
   if (mine) audio.deviceId = {ideal: mine};
   const face = {facingMode: facing === 'user' ? 'user' : {ideal: 'environment'}};
   // every camera is asked for the largest picture it has (up to 4K), a phone's too since 31 Dec 2026, width first: a phone turns the picture upright by itself.
-  // findBest() then finds out whether it also comes out smooth at that size
+  // findBest() then holds it there and finds the best way into the file
   const big = !coarse;
   const want = sizeOf(3840, 2160);
   const tries = [], known = big && fit === 'reel' && zoom < 1 ? ls.get(K.whole, '') : '';
@@ -762,7 +742,7 @@ async function rehearse() {
   if (!window.CamBest || !stream) return;
   const vt = stream.getVideoTracks()[0];
   picked = '';
-  try { const r = await tryOut(vt, order(), mode ? Math.min(CamBest.SMOOTH, mode.cam * .85) : 12, 4000); if (r) picked = r.kind; } catch (e) {}
+  try { const r = await tryOut(vt, order(), mode ? Math.min(mode.cam * .85, (mode.fps || 30) * .75) : 12, 4000); if (r) picked = r.kind; } catch (e) {}
 }
 let camAt = null;   // how many pictures the camera had given when the take began
 const camGave = () => { const vt = stream && stream.getVideoTracks()[0]; return vt && vt.stats && typeof vt.stats.totalFrames === 'number' ? vt.stats.totalFrames : null; };
@@ -839,10 +819,10 @@ function stopRec() {
   setPaused(false);
   if (rec && rec.state !== 'inactive') { try { rec.stop(); } catch (e) {} }
 }
-// how many pictures a second are really in the take: it goes along with it to Drive, and a size that does not hold for a whole take is not taken the next time
+// how many pictures a second are really in the take: it goes along with it to Drive
 async function countTake(id, blob, camFps, before) {
   if (!window.CamBest) return;
-  const src = takeSrc, was = mode, c = await CamBest.count(blob);
+  const c = await CamBest.count(blob);
   if (!c || !c.fps) return;
   const add = {fps: Math.round(c.fps * 10) / 10};
   if (camFps != null) add.camFps = camFps;
@@ -850,10 +830,6 @@ async function countTake(id, blob, camFps, before) {
   await before;
   const t = await dbGet('takes', id);
   if (t) { t.src = Object.assign({}, t.src, add); await dbPut('takes', t); }
-  if (src && was && c.secs > 15 && add.fps < 21 && camFps != null && camFps >= CamBest.SMOOTH) {
-    const cam0 = {label: src.cam || ''}, v = CamBest.known(cam0, src.fit) || was;
-    CamBest.learn(cam0, src.fit, Object.assign({}, v, {at: 0, slow: Object.assign({}, v.slow, {[was.w]: Date.now()})}));
-  }
 }
 function finish(name, type) {
   const secs = (performance.now() - t0) / 1000;

@@ -1,21 +1,20 @@
-/* The camera always at its largest. His words, 31 Dec 2026, 00:46: «Man hes mikonm doorbinet ro akhrin hadesh dare film nemigire» and 00:54: «Hmishe ro akhrin hade khodesh bashe».
+/* The camera always at its largest. His words, 31 Dec 2026, 00:46: «Man hes mikonm doorbinet ro akhrin hadesh dare film nemigire», 00:54: «Hmishe ro akhrin hade khodesh bashe» and 01:51: «Bazam
+   akhrin hadesh nis kondio vel kon faght ro akhrin had begire» (never mind the slowness, just record at the limit).
    What his takes showed until then: the computer's camera gave 4K, but it was drawn small into a canvas of this page (1920x1080) and only 12 to 20 pictures a second were left of its 30;
    a phone was asked for full HD only, and came down to 11 to 20 pictures a second.
-   Now: the largest picture the camera has, recorded with every pixel that is inside the frame, past the page itself (no canvas, no waiting for the page), and with the pictures a second counted in a
-   real short recording before the take. What a device can do is only known by trying it: findBest() (cam/index.html) goes from the largest size down and keeps the first one that really comes out smooth; that is
-   remembered on the device, looked at again every time the camera opens and counted once more in every finished take.
+   Now: the largest picture the camera has, recorded with every pixel that is inside the frame, past the page itself (no canvas, no waiting for the page). The size is never taken down because it is slow;
+   what is tried out in a short real recording is only which way brings the most of the camera's pictures into the file (findBest() in cam/index.html). It is remembered on the device, tried again
+   while «سه، دو، یک» is counted, and the pictures are counted once more in every finished take.
      CamBest.list(track)                    the sizes worth trying, largest first
      CamBest.way(stream, geo, canvas)       a stream for the recorder: {stream, kind, w, h, stop()}. raw = the camera itself; crop = a cut-out of it without a copy; canvas = the old way, when nothing else goes
      CamBest.bits(w, h)                     how many bits a second that size gets
      CamBest.trial(stream, mime, bits, ms)  records a moment and counts: {fps, w, h}
      CamBest.count(blob)                    the same for a finished take: {n, secs, fps, w, h}
-     CamBest.steady(track, video, base)     in a dim room a phone's camera waits longer for every picture; this holds it at 30 a second with more sensitivity, as its own camera app does
    Only «mp4» is counted (what his phone and his computer write); of anything else fps stays null and nothing is concluded from it. */
 (() => {
 'use strict';
 if (window.CamBest) return;
 const sleep = ms => new Promise(r => setTimeout(r, ms));
-const SMOOTH = 25;                    // from here on it looks smooth; below that a smaller picture is tried
 const KEY = 'tapagh.cam.best';
 const read = () => { try { const o = JSON.parse(localStorage.getItem(KEY) || '{}'); return o && typeof o === 'object' ? o : {}; } catch (e) { return {}; } };
 const keep = o => { try { localStorage.setItem(KEY, JSON.stringify(o)); } catch (e) {} };
@@ -90,7 +89,7 @@ async function count(blob, from) {
 }
 
 /* ---------- the ways to the recorder ---------- */
-const bits = (w, h) => Math.round(16e6 * Math.pow(Math.max(.4, w * h / (1920 * 1080)), .62) / 1e5) * 1e5;      // full HD 16, 1440p 23, 4K 38 Mbit/s
+const bits = (w, h) => Math.round(18e6 * Math.pow(Math.max(.4, w * h / (1920 * 1080)), .72) / 1e5) * 1e5;      // full HD 18, 1440p 27, 4K 49 Mbit/s: as much as a phone's own camera app gives
 const even = n => Math.max(2, Math.floor(n / 2) * 2), down = n => Math.max(0, Math.floor(n / 2) * 2);
 // runs in a worker: every picture of the camera is passed on as the part of it that he sees in the frame, without being copied. Should the picture change its size in the middle of a take
 // (the phone is turned), it is drawn into the size the take began with, because a file can only have one
@@ -101,7 +100,12 @@ const CUT = `onmessage = async e => {
       const W = f.codedWidth ? f.visibleRect.width : f.displayWidth, H = f.codedWidth ? f.visibleRect.height : f.displayHeight;
       if (!first) first = W * 100003 + H;
       let o;
-      if (first === W * 100003 + H && W >= g.x + g.w && H >= g.y + g.h) {
+      if (g.rot) {            // the camera lies on its side: every picture is stood up here, at its full size
+        if (!cv) { cv = new OffscreenCanvas(g.w, g.h); cx = cv.getContext('2d', {alpha: false}); }
+        cx.setTransform(1, 0, 0, 1, g.w / 2, g.h / 2); cx.rotate(g.rot * Math.PI / 180);
+        cx.drawImage(f, (f.displayWidth - g.h) / 2, (f.displayHeight - g.w) / 2, g.h, g.w, -g.h / 2, -g.w / 2, g.h, g.w);
+        o = new VideoFrame(cv, {timestamp: f.timestamp});
+      } else if (first === W * 100003 + H && W >= g.x + g.w && H >= g.y + g.h) {
         o = g.w === W && g.h === H ? null : new VideoFrame(f, {visibleRect: {x: f.visibleRect.x + g.x, y: f.visibleRect.y + g.y, width: g.w, height: g.h}, displayWidth: g.w, displayHeight: g.h, timestamp: f.timestamp});
         if (!o) { c.enqueue(f); if (++n % 15 === 1) postMessage({n}); return; }
       } else {
@@ -121,12 +125,12 @@ const canCut = () => typeof MediaStreamTrackProcessor === 'function' && typeof M
 // geo: {vw, vh} the camera's picture, {x, y, w, h} the part of it inside the frame, rot; canvas() gives the old way's track
 function way(stream, geo, kinds, canvas) {
   const vt = stream.getVideoTracks()[0], sound = stream.getAudioTracks();
-  const g = {x: down(geo.x), y: down(geo.y), w: even(geo.w), h: even(geo.h)};
+  const g = {x: down(geo.x), y: down(geo.y), w: even(geo.w), h: even(geo.h), rot: geo.rot || 0};
   const whole = !geo.rot && geo.vw - g.w < 4 && geo.vh - g.h < 4;
   if (whole) { g.x = 0; g.y = 0; g.w = even(geo.vw); g.h = even(geo.vh); }
   for (const kind of kinds) {
     if (kind === 'raw' && whole) return {kind, w: g.w, h: g.h, stream: new MediaStream([vt].concat(sound)), stop() {}};
-    if (kind === 'crop' && !geo.rot && canCut()) {
+    if (kind === 'crop' && canCut()) {
       try {
         if (!cutUrl) cutUrl = URL.createObjectURL(new Blob([CUT], {type: 'text/javascript'}));
         const mine = vt.clone(), p = new MediaStreamTrackProcessor({track: mine, maxBufferSize: 4}), gen = new MediaStreamTrackGenerator({kind: 'video'}), wk = new Worker(cutUrl);
@@ -168,26 +172,5 @@ const idOf = (track, fit) => String((track && track.label) || 'camera').slice(0,
 function known(track, fit) { const v = read()[idOf(track, fit)]; return v && v.w > 0 && v.h > 0 ? v : null; }
 function learn(track, fit, v) { const o = read(), k = idOf(track, fit); if (v) o[k] = Object.assign({at: Date.now()}, v); else delete o[k]; const ks = Object.keys(o).sort((a, b) => (o[b].at || 0) - (o[a].at || 0)); for (const x of ks.slice(12)) delete o[x]; keep(o); }
 
-/* ---------- a dim room ---------- */
-function luma(video) {
-  try { const c = document.createElement('canvas'); c.width = 32; c.height = 32; const x = c.getContext('2d', {willReadFrequently: true}); x.drawImage(video, 0, 0, 32, 32); const d = x.getImageData(0, 0, 32, 32).data; let s = 0; for (let i = 0; i < d.length; i += 4) s += d[i] * .3 + d[i + 1] * .59 + d[i + 2] * .11; return s / 1024; } catch (e) { return -1; }
-}
-async function steady(track, video, base) {
-  try {
-    const c = track.getCapabilities ? track.getCapabilities() : {};
-    if (!c.exposureMode || c.exposureMode.indexOf('manual') < 0 || !c.exposureTime || !c.iso) return false;
-    if (window.ImageCapture) try { await Promise.race([new ImageCapture(track).getPhotoCapabilities(), sleep(1200)]); } catch (e) {}
-    const s = track.getSettings(), long = 300;                          // in tenths of a millisecond: 30 ms, three beats of a lamp here, so nothing flickers
-    if (!(s.exposureTime > long * 1.15) || !(s.iso > 0) || c.exposureTime.min > long) return false;
-    const step = c.iso.step || 1, iso = Math.min(c.iso.max, Math.max(c.iso.min || 1, Math.round(s.iso * s.exposureTime / long / step) * step)), was = luma(video);
-    await track.applyConstraints(Object.assign({}, base, {advanced: [{exposureMode: 'manual', exposureTime: long, iso}]}));
-    await sleep(800);
-    const now = luma(video);
-    if (was > 0 && now < was * .72) { await loose(track, base); return false; }     // too dark that way: as it was
-    return true;
-  } catch (e) { try { await loose(track, base); } catch (x) {} return false; }
-}
-const loose = (track, base) => track.applyConstraints(Object.assign({}, base, {advanced: [{exposureMode: 'continuous'}]}));
-
-window.CamBest = {SMOOTH, list, way, bits, trial, count, known, learn, steady, loose, canCut, luma};
+window.CamBest = {list, way, bits, trial, count, known, learn, canCut};
 })();

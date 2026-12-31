@@ -12,6 +12,15 @@
    Used by cam/index.html and app/index.html: Road.send({id, blob, type, name, meta, hold, url, st, keep, tell, wait, part}) ends when all of the take has arrived (gives back its st), or throws; called
    again it goes on from where it was. st is what tapagh.cam.sent keeps of a take: {uid, parts, size, got: [pieces that have arrived], ps: size of a piece (none = 16 MB, as before 28 Dec), dir: its folder,
    up: {piece: address}, pc: per cent, done}. */
+// a podcast episode whose take has arrived gets its tick in the podcast part (tapagh.recorded there); a few seconds are no episode
+window.PodDone = (ep, secs) => {
+  if (!ep || !(secs >= 20)) return;
+  try {
+    const r = JSON.parse(localStorage.getItem('tapagh.recorded') || '{}') || {}, u = JSON.parse(localStorage.getItem('tapagh.unrecorded') || '{}') || {};
+    r[ep] = Date.now(); delete u[ep];
+    localStorage.setItem('tapagh.recorded', JSON.stringify(r)); localStorage.setItem('tapagh.unrecorded', JSON.stringify(u));
+  } catch (e) {}
+};
 window.Road = (() => {
 'use strict';
 const KEYS = 'tapagh.link.key', ROOM = 'tapagh.road.room', OFF = 'tapagh.road.off', FOLDER = 'ویدیوهای دوربین (برای ادیت)';

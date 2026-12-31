@@ -106,6 +106,7 @@ function loud(el, name) {   // the row «آهنگ»
 /* put the box into el for the take id; without an id it goes away. Called again and again while a page paints itself: nothing is touched while it already stands there for that take. name: the take's file name, it says which part it belongs to; pg: its category, where the name does not say it */
 function at(el, id, name, pg) {
   if (!el) return;
+  if (/^pod-/.test(String(name || ''))) id = '';   // a podcast episode is edited in one way only
   if (!id) { if (!el.hidden) { el.hidden = true; el.textContent = ''; el.dataset.take = ''; } return; }
   if (el.dataset.take === id && !el.hidden) { const i = el.querySelector('input'); if (i && document.activeElement !== i && i.value !== raw(id)) { i.value = raw(id); paint(el); } loud(el, name); return; }
   styled();

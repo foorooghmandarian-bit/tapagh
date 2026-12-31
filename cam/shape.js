@@ -5,13 +5,15 @@
    by 90° (one press more: the other way round, one more: off). A phone knows by itself how it is held, so the button is not there. */
 (() => {
 'use strict';
-const KEY = 'tapagh.cam.shape';
-let mem = 'v';
+// a podcast episode (cam/?pod) goes to YouTube: horizontal until he picks the other one, and what he picks there is not the choice of his reels (31 Dec 2026)
+const POD = /[?&]pod\b/.test(location.search);
+const KEY = POD ? 'tapagh.cam.shape.pod' : 'tapagh.cam.shape';
+let mem = POD ? 'h' : 'v';
 const TURN = 'tapagh.cam.rot';
 let memT = 0;
 const rot = () => { try { const v = Number(localStorage.getItem(TURN)); return v === 90 || v === 270 ? v : 0; } catch (e) { return memT; } };
 const fa = n => String(n).replace(/[0-9]/g, d => '۰۱۲۳۴۵۶۷۸۹'[d]);
-const get = () => { try { return localStorage.getItem(KEY) === 'h' ? 'h' : 'v'; } catch (e) { return mem; } };
+const get = () => { try { const v = localStorage.getItem(KEY); return v === 'h' || (POD && v !== 'v') ? 'h' : 'v'; } catch (e) { return mem; } };
 const WORD = {v: 'عمودی', h: 'افقی'};
 const BOX = {v: 'x="6.25" y="2" width="7.5" height="16"', h: 'x="2" y="6.25" width="16" height="7.5"'};
 const CSS = `

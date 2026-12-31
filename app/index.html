@@ -105,8 +105,8 @@ body.has-tray .parts{bottom:calc(var(--bar) + var(--sab) + var(--tray,56px))}
 <section class="sheet" id="trSheet" role="dialog" aria-modal="true" aria-labelledby="trHead" hidden><header><h2 id="trHead">ضبطای نفرستاده</h2><button type="button" class="go" id="trAll">همه رو بفرست</button><button type="button" class="x" id="trX">بستن</button></header><div class="list"><div class="in" id="trList"></div></div></section>
 <!-- tray end -->
 <p class="toast" id="toast" role="status" aria-live="polite"></p>
-<script src="../cam/model.js?v=20261230b"></script>
-<script src="../cam/road.js?v=20261228g"></script>
+<script src="../cam/model.js?v=20261231c"></script>
+<script src="../cam/road.js?v=20261231c"></script>
 <script>
 (() => {
 'use strict';
@@ -126,7 +126,7 @@ const PARTS = [
   {k: 'fateme', n: 'فاطمه', src: '../fateme/', pre: 'reel-fateme-'},
   {k: 'avaz', n: 'آواز', src: '../avaz/', pre: 'avaz-'},
   {k: 'sher', n: 'شعر', src: '../sher/', pre: 'sher-'},
-  {k: 'pod', n: 'پادکست', src: '../'}
+  {k: 'pod', n: 'پادکست', src: '../', pre: 'pod-'}
 ];
 const AT = 'tapagh.app.at';
 const part = k => PARTS.find(p => p.k === k);
@@ -149,6 +149,9 @@ function doing(p) {
   try {
     if (!w) return mine ? 'send' : p.left ? 'wait' : '';
     if (p.k === 'pod') {   // the podcast recorder says what it is doing on its own page
+      const c = w.__podCam ? w.__podCam() : '';   // the camera, when it is open there
+      if (c) return c;
+      if (mine) return 'send';
       const s = w.document.body && w.document.body.dataset.state;
       return s === 'recording' || s === 'preroll' ? 'rec' : (w.document.getElementById('btnSend') || {}).disabled ? 'send' : '';
     }
@@ -372,7 +375,9 @@ async function sendOne(t) {
     if (!blob.size) return 'gone';
     const f = String(t.name || '').replace(/-\d{4}-\d{4}\.[a-z0-9]+$/i, ''), p = partOf(t), m = t.m || {k: f, f, t: '', p: p ? p.n : ''}, out = (t.src && t.src.out) || [null, null];
     const meta = {v: 1, app: 'tapagh-cam', k: m.k || f, t: m.t || '', p: m.p || '', f: m.f || f, seconds: Math.round(t.secs || 0), w: out[0], h: out[1], src: t.src || null, sentAt: new Date().toISOString()};
-    ['ver', 'ed', 'reel', 'pv', 'sr', 'part', 'book', 'text', 'pg', 'pn', 'at', 'cap', 'cover', 'study'].forEach(x => { if (m[x]) meta[x] = m[x]; });
+    ['ver', 'ed', 'reel', 'pv', 'sr', 'part', 'book', 'ep', 'n', 'text', 'pg', 'pn', 'at', 'cap', 'cover', 'study'].forEach(x => { if (m[x]) meta[x] = m[x]; });
+    const pod = /^pod-/.test(t.name);
+    if (pod) meta.note = 'یه قسمتِ پادکسته، نه ریل: جمله‌هاش مثلِ سیروس چیده می‌شه و نسخه‌ی کاملش با ادیتِ پیجِ فروغمند می‌ره یوتیوب، صداش هم Acast؛ ادیتِ خودکارِ ساعتی بهش دست نزنه.';
     let style = String((window.EditModel ? EditModel.get(t.id, meta.f || meta.k, meta.pg) : (store.get('tapagh.cam.style', {}) || {})[t.id]) || '').trim();   // «مدلِ ادیت»: what he wrote or picked under the send button
     if (m.wish && !/مکث/.test(style)) style += (style ? '؛ ' : '') + m.wish;   // «فاطمه»: as the camera page does it, his silences stay in the edit
     if (style) meta.style = style.slice(0, 240);
@@ -380,11 +385,13 @@ async function sendOne(t) {
     if (/^(louder|softer|none)$/.test(song || '')) meta.song = song;
     if (t.src && t.src.fit === 'wide') meta.shape = 'h';   // «افقی»: the edit stays horizontal
     if (t.cut) meta.cut = 1;
-    const st = await Road.send({id: t.id, blob, type: t.type, name: t.name, meta, hold: !!m.hold || /^(duo|khal)-/.test(t.name), url: inbox(), st: sentLog()[t.id] || null, part: window.__trayPart || 0, wait: recording,
+    const st = await Road.send({id: t.id, blob, type: t.type, name: t.name, meta, hold: !!m.hold || pod || /^(duo|khal)-/.test(t.name), url: inbox(), st: sentLog()[t.id] || null, part: window.__trayPart || 0, wait: recording,
       keep: x => keepSent(t.id, x), tell: x => { if (job && job.id === t.id) job.pc = x.pc; paintTray(); }});
     st.done = Date.now();
     keepSent(t.id, st);
     await change(t.id, {saved: true, done: true, secs: t.secs});
+    if (pod && window.PodDone) PodDone(meta.ep, t.secs);
+    pods = pod ? pods + 1 : pods;
     return 'ok';
   } finally { free(); }
 }
@@ -425,12 +432,15 @@ const far = l => (isDone(l) ? 100 : !l ? 0 : l.pc || (isHalf(l) && l.parts ? Mat
 const onWay = (id, h) => (job && job.id === id) || line.indexOf(id) >= 0 || h.jobs.indexOf(id) >= 0;
 const mark = h => h.jobs.forEach(id => { if (batch.indexOf(id) < 0) { batch.push(id); byPart[id] = 1; } });
 // the last one of them has arrived: say how many
+let pods = 0;   // how many of them are podcast episodes: those are not edited by the hourly edit
 function settle() {
   const h = held();
   if (!batch.length || batch.some(id => onWay(id, h))) return;
   const log = sentLog(), n = batch.filter(id => isDone(log[id]) && !byPart[id]).length;   // a part says it itself when one of its own has arrived
   batch = []; byPart = {};
-  if (n) toast(n > 1 ? fa(n) + ' تا ضبط رسید ✓ همه رفتن تو درایوت و خودشون ادیت می‌شن.' : 'ضبطت رسید ✓ رفت تو درایوت و خودش ادیت می‌شه.', 6000);
+  const all = !!n && pods >= n; pods = 0;
+  if (all) toast('ضبطِ پادکستت رسید ✓ رفت تو درایوت. حالا تو چت بگو تا ادیتش کنم و بذارمش یوتیوب.', 7000);
+  else if (n) toast(n > 1 ? fa(n) + ' تا ضبط رسید ✓ همه رفتن تو درایوت و خودشون ادیت می‌شن.' : 'ضبطت رسید ✓ رفت تو درایوت و خودش ادیت می‌شه.', 6000);
 }
 async function tick() {
   if (ticking) return;

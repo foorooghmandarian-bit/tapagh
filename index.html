@@ -280,6 +280,13 @@ body[data-view=rec] .toast{bottom:auto;top:max(60px,env(safe-area-inset-top,0px)
 @media (max-width:365px){.g3{grid-template-columns:70px 1fr 70px;gap:7px}.g3 .y{font-size:21px;gap:8px}.nav3 .key{font-size:14px}.lead .o{gap:13px}.all{padding-inline-start:9px}}
 @media (max-height:560px){.key.main{min-height:58px}.g3 .key{min-height:60px}.g3 .side{flex-direction:row;gap:5px}#wave{height:66px}.script-body{padding-top:10px}.where{line-height:1.6}.key.go2{min-height:52px}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.camv{position:fixed;inset:0;z-index:90;background:#000}
+.camv[hidden]{display:none}
+.camv iframe{position:absolute;inset:0 0 auto;width:100%;height:calc(100% - 54px - env(safe-area-inset-bottom,0px));border:0;background:#000}
+.camb{position:absolute;inset-inline:0;bottom:0;height:calc(54px + env(safe-area-inset-bottom,0px));display:flex;align-items:center;gap:12px;padding:0 12px env(safe-area-inset-bottom,0px);background:#0d0f13;border-top:1px solid rgba(255,255,255,.14);color:#fff}
+.camb button{flex:none;min-height:40px;padding:0 15px;border-radius:99px;border:1.5px solid rgba(255,255,255,.5);background:none;color:#fff;font-family:inherit;font-size:14px;font-weight:800;white-space:nowrap;touch-action:manipulation}
+.camb button:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.camb span{font-size:13px;line-height:1.6;color:#ffd166;font-weight:600}
 /* bozorg: larger writing, wider boxes (bozorg.py) */
 body{font-size:18.25px}
 .bk{font-size:17.25px}
@@ -341,6 +348,8 @@ span.cov{font-size:24px}
 .toast{font-size:16px}
 @media (max-width:365px){.g3 .y{font-size:21px}}
 @media (max-width:365px){.nav3 .key{font-size:15px}}
+.camb button{font-size:16.25px}
+.camb span{font-size:14.75px}
 .col{padding-inline:max(11px,2.8vw)}
 .txt p,.cap p,.own{line-height:1.95}
 .own{padding-inline:11px}
@@ -377,7 +386,7 @@ span.cov{font-size:24px}
 <div class="info" id="info" aria-live="polite"></div>
 </div>
 <p class="where" id="where" hidden aria-live="polite"></p>
-<div class="group" data-for="idle"><button class="key w main" id="btnStart" type="button"><i class="rd" aria-hidden="true"></i><span>ضبط کن</span></button></div>
+<div class="group" data-for="idle"><button class="key w main" id="btnStart" type="button"><i class="rd" aria-hidden="true"></i><span>ضبط کن</span></button><button class="key w" id="btnCam" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.8" y="6.2" width="12.6" height="11.6" rx="2.6"/><path d="M15.4 10.6l5.8-3.2v9.2l-5.8-3.2z"/></svg><span>ضبط با دوربین</span></button></div>
 <div class="group" data-for="recording" hidden><div class="g3">
 <button class="key side" id="btnPause" type="button"><svg class="f" viewBox="0 0 24 24" aria-hidden="true"><rect x="5.5" y="4.5" width="4.6" height="15" rx="1.4"/><rect x="13.9" y="4.5" width="4.6" height="15" rx="1.4"/></svg><span>مکث</span></button>
 <button class="key y" id="btnOops" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 4v6h6"/><path d="M4.4 15.4a8.6 8.6 0 1 0 1.7-9L2.5 10"/></svg><span>تپق زدم</span></button>
@@ -1401,15 +1410,81 @@ function dress(){
   $('recCover').replaceChildren(...(k ? [cover(k, s.p)] : []));
 }
 async function back(){ if (!(await leave())) return; go(from === 'rec' ? 'home' : from); }
-async function toHome(){ if (view === 'home') { $('home').scrollTo({top: 0, behavior: 'smooth'}); return; } if (view === 'rec' && !(await leave())) return; tops.home = 0; go('home'); }
+async function toHome(){ if (camv) { closeCam(); return; } if (view === 'home') { $('home').scrollTo({top: 0, behavior: 'smooth'}); return; } if (view === 'rec' && !(await leave())) return; tops.home = 0; go('home'); }
 $('btnPods').addEventListener('click', toHome);   // also the second tap on «پادکست» in the row of buttons
 $('btnHome').addEventListener('click', toHome);
 $('btnBack').addEventListener('click', back);
 $('btnShowBack').addEventListener('click', () => go('home'));
 $('btnFree').addEventListener('click', () => free(false));
 
+// ---------- the camera ----------
+// «Vase podcasta ham dorbin bzr to site» (31 Dec 2026): the site's camera page (cam/) over this one, with the text he has open near the lens. Horizontal, for YouTube, until he picks the other one there (cam/shape.js), at the
+// camera's largest size. Such a take is called pod-<show>-<number>, goes to the same folder in Drive and waits there (hold), because the hourly edit makes reels; its episode gets its tick once it has arrived (PodDone in
+// cam/road.js). In the app a take that he did not send stands in the bar above the buttons, like the takes of the other parts.
+const CAM = 'cam/?pod&v=20261231c';
+let camv = null, camArmed = 0;
+const camIn = () => { try { const w = camv && camv.querySelector('iframe').contentWindow; return w && w.__cam ? {d: w.document, s: w.__cam.state} : null; } catch (e) { return null; } };
+window.__podCam = () => { const c = camIn(); return !c ? '' : c.s.recording ? 'rec' : c.s.sending ? 'send' : ''; };
+function camText(){
+  const s = script(), word = v => String(v || '').toLowerCase().replace(/[^a-z0-9]+/g, '');
+  if (!s) return {t: 'ضبطِ آزاد', p: 'پادکست', k: 'pod', f: 'pod-azad', b: []};
+  const app = !!(s.k && s.n);
+  return {t: s.t || s.p || 'پادکست', p: s.p || 'پادکست', k: s.k || 'pod', f: 'pod-' + (app ? (word(s.k) || 'ep') + '-' + word(s.n) : 'matn'), ep: s.i || '', n: s.n || '', b: s.b};
+}
+function b64url(str){
+  const a = new TextEncoder().encode(str); let bin = '';
+  for (let i = 0; i < a.length; i += 0x8000) bin += String.fromCharCode.apply(null, a.subarray(i, i + 0x8000));
+  return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+}
+async function openCam(){
+  if (camv || state() !== 'idle' || !(await leave())) return;
+  const f = el('iframe'), b = btn('', closeCam, 'برگشت به متن'), n = el('span');
+  f.title = 'دوربین';
+  f.setAttribute('allow', 'camera; microphone; autoplay; fullscreen; screen-wake-lock');
+  f.setAttribute('allowfullscreen', '');
+  n.setAttribute('role', 'status');
+  f.src = CAM + '#j=' + b64url(JSON.stringify(camText()));
+  camv = el('div', 'camv', f, el('div', 'camb', b, n));
+  document.body.append(camv);
+  camArmed = 0;
+  f.focus();
+  step();
+  const mine = camv, t0 = Date.now(), id = setInterval(() => {   // its camera is opened for him
+    const c = camIn(), g = c && c.d.getElementById('gate');
+    if (camv !== mine || Date.now() - t0 > 20000) { clearInterval(id); return; }
+    if (c && c.s.script && g) { clearInterval(id); if (!g.hidden) setTimeout(() => { const o = c.d.querySelector('button[data-a="open"]'), old = c.d.getElementById('restore'); if (o && (window.__host || !old || old.hidden)) o.click(); }, 700); }   // without the app's bar, a take that waits there is for him to look at first
+  }, 120);
+}
+// false: a take or a sending is still going on, and he has been told; a second press closes all the same (what has been recorded or sent so far is kept)
+function closeCam(){
+  const c = camIn(), s = c && c.s, busy = s && (s.recording || s.sending);
+  if (!camv) return true;
+  if (busy && Date.now() - camArmed > 5000) {
+    camArmed = Date.now();
+    const n = camv.querySelector('.camb span');
+    n.textContent = s.recording ? 'وسطِ ضبطی. اول تمومش کن؛ اگه می‌خوای همین‌جوری ببندیش، یه بارِ دیگه بزن.' : 'هنوز داره می‌ره تو درایو. اگه می‌خوای ببندیش، یه بارِ دیگه بزن.';
+    setTimeout(() => { n.textContent = ''; }, 5000);
+    return false;
+  }
+  const t = s && s.take, log = (lsGet('tapagh.cam.sent', {}) || {})[t && t.id];
+  if (t && !(log && log.done)) {   // not in Drive yet: the camera page keeps it in this browser, the app's bar shows it, and without the app the camera page does the next time
+    say(window.__host ? 'ضبطت این‌جاست و هنوز نرفته. از نوارِ پایین بفرستش.' : 'ضبطت این‌جاست و هنوز نرفته. «ضبط با دوربین» رو که بزنی، می‌بینیش.', 6000);
+  }
+  try { const v = c.d.getElementById('cam'); if (v && v.srcObject) v.srcObject.getTracks().forEach(x => x.stop()); } catch (e) {}
+  const gone = camv;
+  camv = null;
+  if (s && s.recording) { try { c.d.getElementById('recBtn').click(); } catch (e) {} setTimeout(() => gone.remove(), 1500); gone.hidden = true; } else gone.remove();
+  if (window.__host && window.__host.now) window.__host.now();
+  look().then(paint);
+  step();
+  return true;
+}
+$('btnCam').addEventListener('click', openCam);
+window.addEventListener('beforeunload', e => { if (window.__podCam()) { e.preventDefault(); e.returnValue = ''; } });
+
 // the phone's back button: closes what is open here, one step at a time (dry = only asking whether there is something to close)
 window.__appBack = dry => {
+  if (camv) { if (!dry) closeCam(); return true; }
   for (const id of ['scriptSheet', 'sheet']) if (!$(id).hidden) { if (!dry) $(id).hidden = true; return true; }
   if (view === 'rec') {
     if (!dry) { if (state() === 'recording' || state() === 'preroll') say('وسطِ ضبطی. اول «مکث» یا «تموم» رو بزن.'); else back(); }
@@ -1463,7 +1538,7 @@ document.addEventListener('tapagh:sent', ev => {
   look().then(paint);
 });
 // the keys of the recorder work only on its own page
-const keysOnly = e => { if (view !== 'rec' && ['Space', 'Backspace', 'ArrowLeft', 'ArrowRight'].indexOf(e.code) >= 0) e.stopPropagation(); };
+const keysOnly = e => { if ((view !== 'rec' || camv) && ['Space', 'Backspace', 'ArrowLeft', 'ArrowRight'].indexOf(e.code) >= 0) e.stopPropagation(); };
 document.addEventListener('keydown', e => { keysOnly(e); if (e.key === 'Escape' && view === 'show' && $('sheet').hidden) go('home'); }, true);
 document.addEventListener('keyup', keysOnly, true);
 document.addEventListener('visibilitychange', () => { if (!document.hidden) { if (Date.now() - asked > 600000) load(); else if (view !== 'rec') look().then(c => { if (c) paint(); }); } });

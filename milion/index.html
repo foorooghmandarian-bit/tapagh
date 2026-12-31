@@ -324,15 +324,15 @@ const WISH = 'جاهایی که تو متن [مکث] داره، مکثش عمد�
    milion/add.py puts them in. P = the public half of his own number */
 const P = 'BPVG+vBfKHR+BznuaZ+Xk/nN+kp8bd46VaGp5XXUFlZDu9wR2EA52eBwHK9cPpUooUJm3I3Po3svjz79b8bNmfs=';
 const SHELVES = [
-  {"s": "forooghmand", "n": "فروغمند", "c": "#7d2b2b", "l": 194, "t": 131, "v": "ee955e714e"},
-  {"s": "mard", "n": "مذاقِ مردا", "c": "#5b3f33", "l": 198, "t": 129, "v": "84bcbff8e6"},
-  {"s": "zan", "n": "مذاقِ زنا", "c": "#8a2b74", "l": 198, "t": 130, "v": "15edf50ee1"},
-  {"s": "nazm", "n": "دیسیپلین و کار کن", "c": "#1f2937", "l": 198, "t": 134, "v": "8cbe129c1b"},
-  {"s": "victim", "n": "ویکتیمایزکنا", "c": "#4a2c91", "l": 195, "t": 121, "v": "3e2b38e45c"},
-  {"s": "rabete", "n": "رابطه", "c": "#b4500f", "l": 187, "t": 122, "v": "cc01ec8f64"},
-  {"s": "elmi", "n": "علمیا", "c": "#17706b", "l": 199, "t": 127, "v": "9d8e23ff29"},
-  {"s": "bitaarof", "n": "بی‌تعارف", "c": "#6a0f2b", "l": 199, "t": 126, "v": "94f5fe58f6"},
-  {"s": "oshojung", "n": "اوشو و یونگ", "c": "#2f2766", "l": 200, "t": 132, "v": "25b7a20316"}
+  {"s": "forooghmand", "n": "فروغمند", "c": "#7d2b2b", "l": 194, "t": 131, "v": "ce7ac28770"},
+  {"s": "mard", "n": "مذاقِ مردا", "c": "#5b3f33", "l": 198, "t": 129, "v": "bfd939c9e9"},
+  {"s": "zan", "n": "مذاقِ زنا", "c": "#8a2b74", "l": 198, "t": 130, "v": "4834e00ccf"},
+  {"s": "nazm", "n": "دیسیپلین و کار کن", "c": "#1f2937", "l": 198, "t": 134, "v": "0eafb8f1a1"},
+  {"s": "victim", "n": "ویکتیمایزکنا", "c": "#4a2c91", "l": 195, "t": 121, "v": "6692724fdd"},
+  {"s": "rabete", "n": "رابطه", "c": "#b4500f", "l": 187, "t": 122, "v": "4e7013f0d5"},
+  {"s": "elmi", "n": "علمیا", "c": "#17706b", "l": 199, "t": 127, "v": "3c8ab454b4"},
+  {"s": "bitaarof", "n": "بی‌تعارف", "c": "#6a0f2b", "l": 199, "t": 126, "v": "c2f1795b56"},
+  {"s": "oshojung", "n": "اوشو و یونگ", "c": "#2f2766", "l": 200, "t": 132, "v": "f97962af5a"}
 ];
 let locked = '';   // why nothing can be read here, if so
 let own = null;
@@ -361,7 +361,7 @@ async function load(s) {
   const r = await fetch('d/' + s.s + '.json?v=' + s.v);
   if (!r.ok) throw new Error('net');
   const L = await Promise.all((await r.json()).c.map(c => unlock(c, mine)));
-  const rank = c => c.open ? (c.m === 2 ? 0 : 1) : 2;
+  const rank = c => c.open ? (c.m === 2 ? (c.h ? 0 : 1) : 2) : 3;
   L.sort((a, b) => rank(a) - rank(b) || b.v - a.v || a.n - b.n);   // the ones in the way of Cyrus first, then the first texts, then the ones without a text; in each part the most watched first
   L.forEach((c, i) => { c.at = i + 1; c.s = s.s; c.c = s.c; c.k = '#ffffff'; c.name = s.n; c.hooks = c.hooks || []; c.body = c.body || []; c.cover = c.cover || ['', '']; c.study = c.study || []; ALL.set(c.id, c); });
   return (byShelf[s.s] = L);

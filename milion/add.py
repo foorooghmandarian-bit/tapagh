@@ -4,6 +4,7 @@
 # One entry: id (shelf-number, three digits); n (that number again; the page itself puts the ones with a text first and then sorts by views); idea = what the video is about, in Persian; by = whose channel; yt = its number on YouTube; title = its own title;
 # v = views in millions; min = its length in minutes; how = 1 when it teaches how to do something; why = a word for him when there is no text. Where there is a text: sum = what the video says, for him alone;
 # open = the first sentence; hooks = others that can be said in its place; body = the paragraphs after it; cap; tags; cover = [the large line, the small line].
+# study = the real studies that the text names, each {u: the sentence of the text it stands under, f: what was found, t: title, by, url}; they go to the edit with the take. m = 2: written in the way of Cyrus.
 # It counts again and gives the shelf a new version number in index.html, so that his phone does not keep the old file. Keep the open texts out of this repo.
 import base64, hashlib, json, os, re, sys, zlib
 from cryptography.hazmat.primitives import serialization as ser

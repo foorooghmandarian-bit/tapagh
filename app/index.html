@@ -161,7 +161,7 @@ function doing(p) {
 }
 // the pages ask this before anything heavy (a part of a take to Drive), so that it never disturbs a recording in another part
 let shared = '';   // a link that came from another app
-window.__app = {recording: w => PARTS.some(p => p.f && p.f.contentWindow !== w && doing(p) === 'rec'), take() { const u = shared; shared = ''; return u; }, tray: true, now() { paint(); paintTray(); }};   // now(): a take begins or ends this very moment, so that the rows down here change together with the page above them
+window.__app = {recording: w => PARTS.some(p => p.f && p.f.contentWindow !== w && doing(p) === 'rec'), take() { const u = shared; shared = ''; return u; }, tray: true, now() { paint(); paintTray(); }, send(ids) { sendThese(ids); }};   // now(): a take begins or ends this very moment, so that the rows down here change together with the page above them; send(): a part gives a take to the bar, and it begins at once
 
 function load(p) {
   const f = document.createElement('iframe');
@@ -189,7 +189,11 @@ function go(p) {
     } catch (e) {}
     return;
   }
-  if (cur && cur !== p && doing(cur) === 'rec') { toast('وسطِ ضبطی؛ اول «تموم» رو بزن، بعد برو بخشِ دیگه.'); return; }
+  if (cur && cur !== p && doing(cur) === 'rec') {
+    let free = false;   // «پادکست»: its camera is only open and nothing is recorded yet: it closes, and he goes on
+    try { const w = win(cur); free = !!(w.__appYield && w.__appYield()); } catch (e) {}
+    if (!free) { toast('وسطِ ضبطی؛ اول «تموم» رو بزن، بعد برو بخشِ دیگه.'); return; }
+  }
   cur = p;
   store.set(AT, p.k);
   $('msg').textContent = 'دارم بازش می‌کنم…';

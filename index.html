@@ -1421,7 +1421,7 @@ $('btnFree').addEventListener('click', () => free(false));
 // «Vase podcasta ham dorbin bzr to site» (31 Dec 2026): the site's camera page (cam/) over this one, with the text he has open near the lens. Horizontal, for YouTube, until he picks the other one there (cam/shape.js), at the
 // camera's largest size. Such a take is called pod-<show>-<number>, goes to the same folder in Drive and waits there (hold), because the hourly edit makes reels; its episode gets its tick once it has arrived (PodDone in
 // cam/road.js). In the app a take that he did not send stands in the bar above the buttons, like the takes of the other parts.
-const CAM = 'cam/?pod&v=20261231c';
+const CAM = 'cam/?pod&v=20261231m';
 let camv = null, camArmed = 0;
 const camIn = () => { try { const w = camv && camv.querySelector('iframe').contentWindow; return w && w.__cam ? {d: w.document, s: w.__cam.state} : null; } catch (e) { return null; } };
 window.__podCam = () => { const c = camIn(); return !c ? '' : c.s.recording ? 'rec' : c.s.sending ? 'send' : ''; };

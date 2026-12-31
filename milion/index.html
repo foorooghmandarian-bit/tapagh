@@ -1,0 +1,1465 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#16181d">
+<meta name="format-detection" content="telephone=no">
+<meta name="robots" content="noindex">
+<title>میلیونی</title>
+<meta name="description" content="ویدیوهای بالای یه میلیون بازدید، با متنی که همون‌جا ضبط می‌شه.">
+<link rel="icon" type="image/png" sizes="192x192" href="../icon-192.png">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;600;800;900&display=swap">
+<style>
+/* IDEA    videos that a million people and more have watched, on nine shelves, one for each of his pages; every one with a text in his own way of talking that he records on the spot
+   COLOUR  near-black front; every shelf in the colour of its page, white ink
+   TYPE    Vazirmatn 900 for the first sentence, 400 for the reading text
+   LAYOUT  three pages, one at a time: the shelves, one shelf's list, one card; one column up to 640px; recording happens on the card itself, with a dock at the foot of the page */
+:root{color-scheme:dark;--ink:#16181d;--rec:#e5383b;--font:Vazirmatn,Tahoma,"Segoe UI",system-ui,sans-serif}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{height:100%;margin:0}
+body{background:var(--ink);color:#fff;font:16px/1.8 var(--font);overflow:hidden;-webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent;-webkit-text-size-adjust:100%}
+button{font:inherit;color:inherit;cursor:pointer}
+bdi.en{font-weight:800}
+.nb{white-space:nowrap}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+.top{position:fixed;top:0;inset-inline:0;z-index:5;display:flex;justify-content:space-between;align-items:center;padding:12px 14px;pointer-events:none}
+.pill{padding:5px 14px;border-radius:99px;background:rgba(10,10,12,.6);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);color:#fff;font-size:14px;line-height:1.6;font-weight:800;white-space:nowrap}
+.pill.n{font-weight:600}
+
+.feed{position:fixed;inset:0;overflow-y:auto;overscroll-behavior-y:contain;scrollbar-width:none}
+.feed::-webkit-scrollbar{display:none}
+.card{min-height:100%;scroll-snap-align:start;background:var(--c);color:var(--k);display:flex}
+.col{width:100%;max-width:640px;margin:0 auto;padding:68px max(20px,5vw) 30px;display:flex;flex-direction:column}
+.chip{display:flex;flex-wrap:wrap;gap:2px 10px;align-items:baseline;margin:0 0 14px;font-size:13.5px;line-height:1.7;font-weight:600;opacity:.88}
+.hook{margin:0 0 18px;font-weight:900;font-size:clamp(25px,6.6vw,36px);line-height:1.5;text-wrap:balance}
+.txt p{margin:0 0 .85em;font-size:clamp(17px,4.5vw,19.5px);line-height:2.05}
+.own{display:block;width:100%;margin:0 0 14px;padding:12px 14px;border:2px solid color-mix(in srgb,currentColor 45%,transparent);border-radius:16px;background:color-mix(in srgb,currentColor 8%,transparent);color:inherit;font:inherit;font-size:clamp(17px,4.5vw,19.5px);line-height:2.05;resize:none;overflow:hidden;unicode-bidi:plaintext;-webkit-user-select:text;user-select:text}
+.own.h{font-weight:900;font-size:clamp(21px,5.6vw,28px);line-height:1.5}
+.own:focus{outline:none;border-color:currentColor}
+.ownn{margin:0 0 14px;font-size:14px;line-height:1.9;font-weight:700;display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center}
+.ownn button{border:0;background:none;color:inherit;font:inherit;text-decoration:underline;text-underline-offset:4px;padding:8px 0;min-height:44px}
+.cap{display:none}
+.cap p{margin:0 0 .8em;font-size:clamp(17px,4.5vw,19.5px);line-height:2}
+.cap .tags{font-size:15px;line-height:1.9;opacity:.9}
+.card[data-view] .txt{display:none}
+.card[data-view="cap"] .cap{display:block}
+.acts{margin-top:auto;padding-top:22px;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.btn{min-height:46px;padding:0 16px;border-radius:99px;border:1.5px solid currentColor;background:none;font-size:14.5px;line-height:1.5;font-weight:800;white-space:nowrap;display:inline-flex;align-items:center;gap:8px;touch-action:manipulation;-webkit-appearance:none;appearance:none}
+.btn.go{background:var(--k);color:var(--c);border-color:var(--k)}
+.btn.go i{width:12px;height:12px;border-radius:50%;background:var(--rec);flex:none}
+.btn:focus-visible,.bar button:focus-visible{outline:3px solid currentColor;outline-offset:2px}
+.meta{flex-basis:100%;display:flex;flex-wrap:wrap;gap:4px 12px;margin:6px 0 0;font-size:13px;line-height:1.7;opacity:.85}
+.done{font-weight:800}
+/* a card's top row: the book on one side, «ضبط کن» on the other; × (delete the card on this phone) with the buttons at the end */
+.head{display:flex;align-items:flex-start;gap:10px;margin:0 0 14px}
+.head .chip{flex:1;margin:0}
+.head .btn.go{flex:none;margin-top:-8px}
+.x{flex:none;width:46px;height:46px;border-radius:50%;border:1.5px solid currentColor;background:none;font-size:24px;line-height:1;font-weight:600;display:inline-flex;align-items:center;justify-content:center;opacity:.8;touch-action:manipulation;-webkit-appearance:none;appearance:none}
+.x:focus-visible{outline:3px solid currentColor;outline-offset:2px}
+.none{min-height:100%;display:grid;place-content:center;gap:8px;padding:80px 28px;text-align:center}
+.none h2{margin:0;font-size:24px;line-height:1.6;font-weight:900}
+.none p{margin:0;font-size:16px;line-height:1.95;opacity:.85}
+.cap .capt{white-space:pre-line}
+.restore{scroll-snap-align:end;padding:34px 20px 70px;text-align:center;font-size:14.5px;line-height:1.8;color:#fff}
+.restore p{margin:0 0 12px}
+.restore button{min-height:44px;padding:0 18px;border-radius:99px;border:1.5px solid rgba(255,255,255,.6);background:none;color:#fff;font-size:14.5px;font-weight:800;touch-action:manipulation}
+.undo{position:fixed;inset-inline:0;top:58px;z-index:61;margin:0 auto;width:max-content;max-width:92vw;display:flex;align-items:center;gap:12px;padding:6px 8px 6px 16px;border-radius:14px;background:#0d0f13;border:1px solid rgba(255,255,255,.28);box-shadow:0 6px 22px rgba(0,0,0,.45);color:#fff;font-size:14px;line-height:1.7;font-weight:600}
+.undo button{min-height:38px;padding:0 15px;border-radius:99px;border:1.5px solid #fff;background:#fff;color:#0d0f13;font-size:14px;font-weight:800;touch-action:manipulation}
+
+/* every take has its own copy of the site's camera page in a frame: small beside the dock while it records, out of sight while it sends, and filling the page only for a look at the take or for the camera's own settings */
+.fr{position:fixed;overflow:hidden;background:#000}
+.fr iframe{position:absolute;inset:0;width:100%;height:100%;border:0;background:#000}
+.fr.mini{z-index:41;left:max(12px,calc(50vw - 336px - var(--tw,90px)));bottom:calc(var(--dock,76px) + 10px);width:var(--tw,90px);height:var(--th,160px);border-radius:14px;box-shadow:0 0 0 2px #fff,0 8px 26px rgba(0,0,0,.55);pointer-events:none;transition:width .25s ease,height .25s ease}
+/* while he records: the text he reads comes over the page and his picture stands below it, in one place from the first moment to the last (cam/matn.js) */
+.fr.bg{display:none}
+.fr.full{z-index:50;inset:0 0 calc(54px + env(safe-area-inset-bottom,0px)) 0}
+.bar{position:fixed;inset-inline:0;bottom:0;z-index:51;height:calc(54px + env(safe-area-inset-bottom,0px));display:flex;align-items:center;gap:12px;padding:0 12px env(safe-area-inset-bottom,0px);background:#0d0f13;border-top:1px solid rgba(255,255,255,.14)}
+.bar button{min-height:40px;padding:0 14px;border-radius:99px;border:1.5px solid rgba(255,255,255,.5);background:none;color:#fff;font-size:14px;font-weight:800;white-space:nowrap;touch-action:manipulation}
+.bar span{font-size:13px;line-height:1.6;color:#ffd166;font-weight:600}
+
+/* the dock: what the recording is doing and its buttons, at the foot of the page; the card and its text stay where they are */
+.dock{position:fixed;inset-inline:0;bottom:0;z-index:40;padding:0 10px max(10px,env(safe-area-inset-bottom,0px));pointer-events:none}
+.dock-in{max-width:640px;margin:0 auto;border-radius:18px;background:#0d0f13;border:1px solid rgba(255,255,255,.18);box-shadow:0 8px 30px rgba(0,0,0,.5);color:#fff;overflow:hidden;pointer-events:auto}
+.drow{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;padding:10px 12px}
+.drow + .drow{border-top:1px solid rgba(255,255,255,.13)}
+.drow .dot{width:11px;height:11px;border-radius:50%;background:var(--rec);flex:none;animation:blink 1s steps(2) infinite}
+@keyframes blink{50%{opacity:.2}}
+.drow .t{font-size:18px;line-height:1.4;font-weight:900;font-variant-numeric:tabular-nums}
+.drow .say{flex:1 1 170px;margin:0;font-size:14px;line-height:1.75;font-weight:600}
+.drow.small .say{font-size:13px;opacity:.92}
+.dbtns{display:flex;flex-wrap:wrap;gap:8px}
+.dbtn{min-height:42px;padding:0 15px;border-radius:99px;border:1.5px solid rgba(255,255,255,.5);background:none;color:#fff;font-size:14px;line-height:1.5;font-weight:800;white-space:nowrap;touch-action:manipulation;-webkit-appearance:none;appearance:none}
+.dbtn.stop{background:var(--rec);border-color:var(--rec)}
+.dbtn.del{border-color:#ff8f8f;color:#ffb4b4}
+.dbtn.ok{background:#fff;color:#0d0f13;border-color:#fff}
+.dbtn:focus-visible{outline:3px solid #fff;outline-offset:2px}
+/* one question before a new take takes the place of an old one */
+.ask{position:fixed;inset:0;z-index:70;display:grid;place-items:center;padding:20px;background:rgba(0,0,0,.6)}
+.ask[hidden]{display:none}
+.ask-in{width:100%;max-width:340px;padding:20px 20px 16px;border-radius:20px;background:#0d0f13;border:1px solid rgba(255,255,255,.28);box-shadow:0 10px 40px rgba(0,0,0,.6);color:#fff;text-align:center}
+.ask-in p{margin:0 0 16px;font-size:18px;line-height:1.8;font-weight:800}
+.ask-in div{display:flex;gap:10px}
+.ask-in .dbtn{flex:1;min-height:50px;font-size:16px}
+body.docked .feed{padding-bottom:calc(var(--dock,0px) + 8px)}
+.feed.reading{scroll-snap-type:none}
+.feed:focus{outline:none}
+.btn.go.on i{border-radius:3px}
+
+/* the front: the list of the texts, and how to say them */
+.intro{min-height:100%;scroll-snap-align:start;background:#0d0f13;color:#fff;display:flex}
+.intro .col{padding-top:64px}
+.intro h2{margin:0 0 6px;font-weight:900;font-size:clamp(25px,6.6vw,34px);line-height:1.5}
+.intro .how{margin:0 0 16px;font-size:14.5px;line-height:1.9;opacity:.86}
+.intro h3{margin:28px 0 8px;font-size:19px;line-height:1.7;font-weight:900;color:#ffc933}
+.toc{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.toc button{width:100%;min-height:62px;display:flex;align-items:center;gap:12px;padding:10px 12px;border:0;border-radius:16px;background:var(--c);color:var(--k);text-align:start;touch-action:manipulation;-webkit-appearance:none;appearance:none}
+.toc b{display:block;font-size:15.5px;line-height:1.75;font-weight:800}
+.toc small{display:block;font-size:13px;line-height:1.7;opacity:.86}
+.toc .n{flex:none;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:rgba(255,255,255,.17);font-size:14px;line-height:1;font-weight:800}
+.toc .did{color:#c9f7d6;font-weight:800}
+.toc .new{margin-inline-start:8px;padding:1px 9px;border-radius:99px;background:#ffc933;color:#171308;font-weight:800}
+.toc button:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.tips{list-style:none;counter-reset:tip;margin:0;padding:0;display:grid;gap:12px}
+.tips li{counter-increment:tip;display:grid;grid-template-columns:28px 1fr;gap:4px 10px;font-size:15.5px;line-height:1.9}
+.tips li::before{content:counter(tip,persian);color:#ffc933;font-weight:900;font-size:22px;line-height:1.5;text-align:center}
+.chip b{font-weight:900}
+.swap{align-self:flex-start;min-height:44px;margin:-14px 0 8px;padding:0;border:0;background:none;color:inherit;font-size:14px;line-height:1.6;font-weight:800;opacity:.86;text-decoration:underline;text-decoration-style:dotted;text-underline-offset:6px;touch-action:manipulation;-webkit-appearance:none;appearance:none}
+.swap:focus-visible{outline:3px solid currentColor;outline-offset:2px}
+.card[data-view] .swap,.feed.reading .swap,.swap[hidden]{display:none}
+/* a silence he makes on purpose */
+.txt p.stop{display:flex;align-items:center;gap:12px;margin:2px 0 1em;font-size:14px;line-height:1.6;font-weight:800;opacity:.92}
+.stop::before,.stop::after{content:"";flex:1;border-top:2px dashed currentColor;opacity:.5}
+/* the cover as it will be, and the studies with the sentence each one backs */
+.card[data-view="study"] .st{display:block}
+.st{display:none}
+.cov{margin:0 0 18px;padding:26px 14px 24px;border-radius:18px;background:radial-gradient(120% 130% at 50% 0,#4a5160,#14171d 72%);text-align:center;font-weight:900;color:#fff}
+.cov b,.cov span{display:block;line-height:1.35;text-shadow:-2px -2px 0 #000,2px -2px 0 #000,-2px 2px 0 #000,2px 2px 0 #000,0 -3px 0 #000,0 3px 0 #000,-3px 0 0 #000,3px 0 0 #000,0 6px 14px rgba(0,0,0,.6)}
+.cov b{color:#ffd21f;font-weight:900;font-size:clamp(38px,11vw,56px)}
+.cov span{font-weight:800;font-size:clamp(23px,6.4vw,34px)}
+.sd{margin:0 0 14px;padding:14px 15px 12px;border-radius:16px;background:color-mix(in srgb,var(--k) 12%,transparent)}
+.sd p{margin:0 0 8px}
+.sd .u{font-size:14px;line-height:1.8;font-weight:800;opacity:.9}
+.sd .f{font-size:16.5px;line-height:1.95}
+.sd .t{direction:ltr;text-align:left;font-size:13.5px;line-height:1.6;font-weight:600;opacity:.88}
+.sd .w{direction:ltr;text-align:left;font-size:13px;line-height:1.6;opacity:.8}
+.sd a{display:inline-flex;align-items:center;min-height:44px;color:inherit;font-size:14.5px;font-weight:800;text-underline-offset:4px}
+.sd a:focus-visible{outline:3px solid currentColor;outline-offset:2px}
+.sd.word{background:none;border:1.5px solid color-mix(in srgb,var(--k) 55%,transparent)}
+.sd.word p{margin:0;font-size:15.5px;line-height:1.95}
+
+.toast{position:fixed;inset-inline:0;top:58px;z-index:60;margin:0 auto;width:max-content;max-width:88vw;padding:8px 16px;border-radius:14px;background:#0d0f13;border:1px solid rgba(255,255,255,.28);box-shadow:0 6px 22px rgba(0,0,0,.45);color:#fff;font-size:14px;line-height:1.7;font-weight:600;text-align:center;opacity:0;transform:translateY(-8px);transition:opacity .2s ease,transform .2s ease;pointer-events:none}
+.toast.on{opacity:1;transform:none}
+.pills{display:flex;gap:8px;align-items:center}
+.pill.tap{pointer-events:auto;border:0;-webkit-appearance:none;appearance:none;touch-action:manipulation}
+.pill.tap:focus-visible{outline:3px solid #fff;outline-offset:2px}
+/* the shelves, a shelf's list, and what a video says */
+.shelves{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:6px}
+.shelf{min-height:104px;padding:14px 15px;border:0;border-radius:20px;background:var(--c);color:#fff;text-align:start;display:flex;flex-direction:column;justify-content:space-between;gap:8px;box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.14);touch-action:manipulation;-webkit-appearance:none;appearance:none}
+.shelf b{font-size:18px;line-height:1.5;font-weight:900}
+.shelf small{font-size:13px;line-height:1.6;opacity:.9}
+.shelf:first-child{grid-column:1/-1}
+.shelf:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.seek{display:block;width:100%;min-height:52px;margin:0 0 14px;padding:0 18px;border:1.5px solid rgba(255,255,255,.34);border-radius:99px;background:rgba(255,255,255,.07);color:#fff;font:600 17px/1.5 var(--font);-webkit-appearance:none;appearance:none;-webkit-user-select:text;user-select:text}
+.seek::placeholder{color:#fff;opacity:.66}
+.seek:focus{outline:none;border-color:#fff}
+.seek::-webkit-search-cancel-button{-webkit-appearance:none;appearance:none}
+.list .toc button{background:rgba(255,255,255,.06);color:#fff;border-inline-start:6px solid var(--c);align-items:flex-start;padding-block:13px}
+.list .toc .n{background:none;width:34px;height:auto;padding-top:5px;opacity:.7;place-items:start center}
+.list .toc li.ok button{background:rgba(120,220,150,.13)}
+.list .toc .did{display:block;font-size:13.5px;line-height:1.8}
+.list .toc .no{display:block;font-size:13px;line-height:1.8;opacity:.72}
+.ab{display:none;margin:0 0 6px}
+.ab.on,.card[data-view="about"] .ab{display:block}
+.card[data-view="about"] .swap,.card[data-view="about"] .hook{display:none}
+.ab p{margin:0 0 .8em;font-size:17px;line-height:1.95}
+.ab .u{margin-bottom:.3em;font-size:14px;font-weight:800;opacity:.85}
+.ab .f{font-weight:800}
+.ab .w{text-align:left;font-size:14px;line-height:1.7;opacity:.9}
+.ab .w2{font-size:14px;line-height:1.7;opacity:.9}
+.see{text-decoration:none;color:inherit}
+.wait{margin:0 0 18px;font-size:17px;line-height:1.95;opacity:.92}
+.nx{display:flex;gap:10px;margin-top:18px}
+.nx .btn{flex:1;justify-content:center}
+.feed.reading .nx,.feed.reading .ab{display:none}
+.none .btn{justify-self:center;margin-top:8px}
+.intro .restore{padding:26px 0 30px}
+@media (max-width:359px){.shelves{grid-template-columns:1fr}}
+/* bozorg: larger writing, wider boxes (bozorg.py) */
+body{font-size:18.25px}
+.pill{font-size:15px}
+.chip{font-size:15.25px}
+.hook{font-size:clamp(28px,7.39vw,40.32px)}
+.txt p{font-size:clamp(21.25px,5.62vw,24.38px)}
+.own{font-size:clamp(21.25px,5.62vw,24.38px)}
+.own.h{font-size:clamp(23.52px,6.27vw,31.36px)}
+.ownn{font-size:16.25px}
+.cap p{font-size:clamp(21.25px,5.62vw,24.38px)}
+.cap .tags{font-size:17.25px}
+.btn{font-size:16.75px}
+.meta{font-size:14.75px}
+.x{font-size:26.88px}
+.none h2{font-size:26.88px}
+.none p{font-size:18.25px}
+.restore{font-size:16.75px}
+.restore button{font-size:16.75px}
+.undo{font-size:15px}
+.undo button{font-size:15px}
+.bar button{font-size:15px}
+.bar span{font-size:14px}
+.drow .t{font-size:18px}
+.drow .say{font-size:15px}
+.drow.small .say{font-size:14px}
+.dbtn{font-size:15px}
+.ask-in p{font-size:18px}
+.ask-in .dbtn{font-size:17px}
+.intro h2{font-size:clamp(28px,7.39vw,38.08px)}
+.intro .how{font-size:16.75px}
+.intro h3{font-size:23.75px}
+.toc b{font-size:17.75px}
+.toc small{font-size:14.75px}
+.toc .n{font-size:16.25px}
+.tips li{font-size:17.75px}
+.tips li::before{font-size:24.64px}
+.swap{font-size:16.25px}
+.txt p.stop{font-size:16.25px}
+.cov b{font-size:clamp(38px,11vw,56px)}
+.cov span{font-size:clamp(23px,6.4vw,34px)}
+.sd .u{font-size:16.25px}
+.sd .f{font-size:20.62px}
+.sd .t{font-size:15.25px}
+.sd .w{font-size:14.75px}
+.sd a{font-size:16.75px}
+.sd.word p{font-size:17.75px}
+.toast{font-size:15px}
+.shelf b{font-size:22.5px}
+.shelf small{font-size:14.75px}
+.seek{font-size:21.25px}
+.list .toc .did{font-size:15.25px}
+.list .toc .no{font-size:14.75px}
+.ab p{font-size:21.25px}
+.ab .u{font-size:16.25px}
+.ab .w{font-size:16.25px}
+.ab .w2{font-size:16.25px}
+.wait{font-size:21.25px}
+.col{padding-inline:max(11px,2.8vw)}
+.txt p,.cap p,.own{line-height:1.95}
+.own{padding-inline:11px}
+.toc b{font-size:19px}
+.toc small{font-size:15px}
+.shelf b{font-size:20px}
+.shelf small{font-size:14.5px}
+.seek{font-size:18px}
+.txt p.stop{font-size:15.5px;line-height:1.6}
+/* bozorg end */
+</style>
+</head>
+<body>
+<header class="top">
+<span class="pills"><button type="button" class="pill tap" id="up" hidden>قفسه‌ها</button><span class="pill" id="name">میلیونی</span></span>
+<span class="pills"><button type="button" class="pill tap" id="camFull" aria-label="صفحه‌ی خودِ دوربین، برای عوض کردنِ دوربین و کادر">تنظیمِ دوربین</button><span class="pill n" id="count"></span></span>
+</header>
+<main class="feed" id="feed" tabindex="-1" aria-label="میلیونی"></main>
+
+<div class="dock" id="dock" hidden>
+<div class="dock-in">
+<div class="drow" id="dLive" hidden>
+<i class="dot" id="dDot" hidden></i><b class="t" id="dTime" hidden></b>
+<p class="say" id="dSay" role="status" aria-live="polite"></p>
+<span class="dbtns" id="dBtns"></span>
+<div class="mdl" id="dModel" hidden></div>
+</div>
+<div class="drow" id="dLeft" hidden>
+<p class="say" id="lSay"></p>
+<span class="dbtns"><button type="button" class="dbtn ok" id="lGo" data-d="resume">ادامه‌ی فرستادن</button><button type="button" class="dbtn" id="lDel" data-d="forget">پاکش کن</button></span>
+<div class="mdl" id="lModel" hidden></div>
+</div>
+<div class="drow small" id="dJobs" hidden>
+<p class="say" id="jSay" role="status" aria-live="polite"></p>
+<span class="dbtns"><button type="button" class="dbtn ok" id="jGo" data-d="retryjob" hidden>دوباره بفرست</button></span>
+</div>
+</div>
+</div>
+
+<div class="bar" id="bar" hidden><button type="button" id="camBack">برگشت به متن</button><span id="camNote" role="status" aria-live="polite"></span></div>
+<p class="toast" id="toast" role="status" aria-live="polite"></p>
+<div class="undo" id="undo" hidden><span role="status" aria-live="polite">کارت پاک شد.</span><button type="button" id="undoBtn">برگردون</button></div>
+
+<!-- the videos and their texts lie in d/, one file for each shelf, every one locked by itself: python3 milion/add.py puts them in (see README) -->
+<script src="../cam/matn.js?v=20261228c"></script>
+<script src="../cam/shape.js?v=20261225b"></script>
+<script src="../cam/model.js?v=20261231m"></script>
+<script>
+(async () => {
+'use strict';
+const $ = id => document.getElementById(id);
+const fa = n => String(n).replace(/[0-9]/g, d => '۰۱۲۳۴۵۶۷۸۹'[d]);
+const store = {
+  get(k, d) { try { const v = localStorage.getItem(k); return v === null ? d : JSON.parse(v); } catch (e) { return d; } },
+  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+};
+const APP = 'میلیونی';
+const KEY = 'tapagh.milion.v1';
+const PRE = 'mil-';   // how its takes are named: mil-<shelf>-<number>-…; the hourly edit makes a take of a part it does not know in the look «حاشیه» and puts it up as a trial of @foorooghmand
+const STOP = '[مکث]';         // by itself in the text he changed: he is silent for a second on purpose
+const WISH = 'جاهایی که تو متن [مکث] داره، مکثش عمدیه؛ نبُرش';
+/* one shelf for each of his pages, in d/<shelf>.json: every text locked by itself for his own browsers (the same lock as «فاطمه»). One text: id (shelf-number); n; idea = what the video is about;
+   by = whose channel; yt = its number on YouTube; title = its own title; v = views in millions; min = how long it is; how = 1 when it teaches how to do something; and, where a text was written:
+   sum = what the video says; open = the first sentence; hooks = others that can be said in its place; body = the paragraphs after it; cap, tags = the caption; cover = its two lines.
+   milion/add.py puts them in. P = the public half of his own number */
+const P = 'BPVG+vBfKHR+BznuaZ+Xk/nN+kp8bd46VaGp5XXUFlZDu9wR2EA52eBwHK9cPpUooUJm3I3Po3svjz79b8bNmfs=';
+const SHELVES = [
+  {"s": "forooghmand", "n": "فروغمند", "c": "#7d2b2b", "l": 194, "t": 131, "v": "d89e0506b2"},
+  {"s": "mard", "n": "مذاقِ مردا", "c": "#5b3f33", "l": 198, "t": 129, "v": "e69568e210"},
+  {"s": "zan", "n": "مذاقِ زنا", "c": "#8a2b74", "l": 198, "t": 130, "v": "4e2385876d"},
+  {"s": "nazm", "n": "دیسیپلین و کار کن", "c": "#1f2937", "l": 198, "t": 134, "v": "943eb5b3a9"},
+  {"s": "victim", "n": "ویکتیمایزکنا", "c": "#4a2c91", "l": 195, "t": 121, "v": "3d98fd778d"},
+  {"s": "rabete", "n": "رابطه", "c": "#b4500f", "l": 187, "t": 122, "v": "3355630d31"},
+  {"s": "elmi", "n": "علمیا", "c": "#17706b", "l": 199, "t": 127, "v": "d5523fda5a"},
+  {"s": "bitaarof", "n": "بی‌تعارف", "c": "#6a0f2b", "l": 199, "t": 126, "v": "6e785ee18a"},
+  {"s": "oshojung", "n": "اوشو و یونگ", "c": "#2f2766", "l": 200, "t": 132, "v": "4cca001677"}
+];
+let locked = '';   // why nothing can be read here, if so
+let own = null;
+async function number() {   // his own number comes out of the address of his inbox and stands nowhere
+  if (own) return own;
+  const inbox = store.get('tapagh.inbox', '');
+  if (!/^https:\/\/script\.google\.com\/macros\/s\/[A-Za-z0-9_-]{20,}\/exec$/.test(inbox || '')) { locked = 'این بخش خصوصیه و فقط تو مرورگری باز می‌شه که قبلاً به درایوت وصل شده. یه بار تو همین مرورگر از اپِ «پادکست‌های خودمون» رو یه اپیزود «ضبطش کن» رو بزن؛ بعد از اون همیشه باز می‌شه.'; return null; }
+  const pub = u8(P), d = await sha(te.encode('tapagh-daily-key-v1|' + inbox));
+  own = await crypto.subtle.importKey('jwk', {kty: 'EC', crv: 'P-256', ext: true, d: jw(d), x: jw(pub.slice(1, 33)), y: jw(pub.slice(33))}, CURVE, false, ['deriveBits']);
+  return own;
+}
+const te = new TextEncoder(), CURVE = {name: 'ECDH', namedCurve: 'P-256'}, u8 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0)), jw = a => btoa(String.fromCharCode(...a)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+const sha = async a => new Uint8Array(await crypto.subtle.digest('SHA-256', a)), join = (...a) => { const o = new Uint8Array(a.reduce((n, x) => n + x.length, 0)); let i = 0; a.forEach(x => { o.set(x, i); i += x.length; }); return o; };
+async function unlock(c, mine) {
+  const theirs = u8(c.k), a = u8(c.d), both = new Uint8Array(await crypto.subtle.deriveBits({name: 'ECDH', public: await crypto.subtle.importKey('raw', theirs, CURVE, false, [])}, mine, 256));
+  const key = await crypto.subtle.importKey('raw', await sha(join(te.encode('tapagh-milion-v1|'), both, theirs)), 'AES-GCM', false, ['decrypt']);
+  const p = await crypto.subtle.decrypt({name: 'AES-GCM', iv: a.slice(0, 12), additionalData: te.encode('tapagh-milion')}, key, a.slice(12));
+  return JSON.parse(await new Response(new Blob([p]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).text());
+}
+const byShelf = {};   // the shelves that have been opened: shelf → its texts
+const ALL = new Map();
+async function load(s) {
+  if (byShelf[s.s]) return byShelf[s.s];
+  const mine = await number();
+  if (!mine) throw new Error('lock');
+  const r = await fetch('d/' + s.s + '.json?v=' + s.v);
+  if (!r.ok) throw new Error('net');
+  const L = await Promise.all((await r.json()).c.map(c => unlock(c, mine)));
+  L.sort((a, b) => (a.open ? 0 : 1) - (b.open ? 0 : 1) || b.v - a.v || a.n - b.n);   // the ones with a text first, and in both halves the most watched first
+  L.forEach((c, i) => { c.at = i + 1; c.s = s.s; c.c = s.c; c.k = '#ffffff'; c.name = s.n; c.hooks = c.hooks || []; c.body = c.body || []; c.cover = c.cover || ['', '']; ALL.set(c.id, c); });
+  return (byShelf[s.s] = L);
+}
+if (!('DecompressionStream' in window)) locked = 'این مرورگر قدیمیه و این بخش رو باز نمی‌کنه. به‌روزش کن و دوباره بیا.';
+else { try { await number(); } catch (e) { console.warn('lock', e && e.name); locked = 'این بخش باز نشد. صفحه رو یه بار ببند و دوباره باز کن؛ اگه بازم نشد، تو چت بهم بگو.'; } }
+window.addEventListener('storage', e => { if (e.key === 'tapagh.inbox' && locked) location.reload(); });
+
+/* ---------- what this phone remembers: the chosen first sentence, which texts are recorded, which he deleted (×), his own wording, and where he was ---------- */
+let state = store.get(KEY, {});
+if (!state || typeof state !== 'object') state = {};
+['hook', 'done', 'gone', 'mine'].forEach(k => { if (!state[k] || typeof state[k] !== 'object') state[k] = {}; });
+if (!state.at || typeof state.at !== 'object') state.at = {};
+const save = () => store.set(KEY, state);
+const byId = id => ALL.get(id) || null;
+const shelf = k => SHELVES.find(s => s.s === k) || null;
+const node = c => $('k-' + c.id);   // a card's own element; only the card that is open stands on the page
+const mine = c => { const m = state.mine[c.id]; return m && typeof m === 'object' ? m : {}; };
+const firsts = c => [c.open].concat(c.hooks);
+const hooksOf = c => typeof mine(c).h === 'string' ? firsts(c).concat([mine(c).h]) : firsts(c);   // his own first sentence is one more to choose from
+const hookIdx = c => { const i = Number(state.hook[c.id]) || 0; return i >= 0 && i < hooksOf(c).length ? i : 0; };
+const hookOf = c => hooksOf(c)[hookIdx(c)];
+const baseOf = c => c.body;   // another first sentence stands in the place of the text's own one
+const textOf = c => { const b = mine(c).b; return Array.isArray(b) && b.length ? b : baseOf(c); };   // the text on the card, and the text the camera gets
+const changed = c => !!((Array.isArray(mine(c).b) && mine(c).b.length) || (typeof mine(c).h === 'string' && hookOf(c) === mine(c).h));
+
+function el(tag, cls, text) {
+  const e = document.createElement(tag);
+  if (cls) e.className = cls;
+  if (text != null) e.textContent = text;
+  return e;
+}
+function btn(cls, a, text) { const b = el('button', cls, text); b.type = 'button'; b.dataset.a = a; return b; }
+const setText = (e, t) => { if (e && e.textContent !== t) e.textContent = t; };
+const isStop = p => /^[\[(]?\s*مکث\s*[\])]?$/.test(p);
+const views = c => fa(c.v >= 10 ? Math.round(c.v) : String(Math.round(c.v * 10) / 10).replace('.', '٫')) + ' میلیون بازدید';
+const link = c => 'https://www.youtube.com/watch?v=' + c.yt;
+function secs(c) {   // measured on his own reels: about 170 words a minute, and a second for every silence
+  const L = textOf(c), n = [hookOf(c)].concat(L.filter(p => !isStop(p))).join(' ').split(/\s+/).filter(Boolean).length;
+  return Math.max(10, Math.round((n / 2.9 + L.filter(isStop).length * 0.8) / 5) * 5);
+}
+function paintHook(c) {
+  const s = node(c);
+  if (!s || !c.open) return;
+  s.querySelector('.hook').textContent = hookOf(c);
+  s.querySelector('[data-a="hook"]').textContent = 'یه جمله‌ی اولِ دیگه (' + fa(hookIdx(c) + 1) + ' از ' + fa(hooksOf(c).length) + ')';
+  s.querySelector('.len').textContent = 'حدودِ ' + fa(secs(c)) + ' ثانیه';
+}
+const doneText = v => v === 'sent' ? 'ضبط و فرستاده شد ✓' : 'ضبط شد ✓';
+function paintDone(c) {
+  const v = state.done[c.id], s = node(c), r = $('t-' + c.id);
+  if (s) { const d = s.querySelector('.done'); d.hidden = !v; d.textContent = v === 'sent' ? 'ضبط و فرستاده شد ✓ خودش ادیت می‌شه' : 'ضبط شد ✓'; }
+  if (r) { const m = r.querySelector('.did'); m.hidden = !v; setText(m, v ? doneText(v) : ''); r.classList.toggle('ok', !!v); }
+}
+function paintText(c) {
+  const s = node(c);
+  if (!s || !c.open) return;
+  const txt = s.querySelector('.txt'), b = s.querySelector('[data-a="edit"]'), hk = s.querySelector('h2.hook');
+  txt.replaceChildren();
+  hk.hidden = editing === c;
+  b.textContent = editing === c ? 'همینو نگه دار' : 'عوضش کن';
+  s.querySelector('.swap').hidden = editing === c;
+  if (editing === c) {   // what he types is kept at once, letter by letter
+    const h = el('textarea', 'own h'), t = el('textarea', 'own');
+    h.value = hookOf(c); h.rows = 1; h.setAttribute('aria-label', 'جمله‌ی اول');
+    t.value = textOf(c).join('\n\n'); t.setAttribute('aria-label', 'متن');
+    const grow = e => { e.style.height = 'auto'; e.style.height = (e.scrollHeight + 4) + 'px'; };
+    const keep = () => {
+      const m = Object.assign({}, mine(c)), b2 = t.value.split(/\n+/).map(x => x.trim()).filter(Boolean).map(x => isStop(x) ? STOP : x), h2 = h.value.replace(/\s+/g, ' ').trim();
+      if (h2 && firsts(c).indexOf(h2) < 0) { m.h = h2; state.hook[c.id] = firsts(c).length; }
+      else if (h2) { state.hook[c.id] = firsts(c).indexOf(h2); }
+      if (!b2.length || b2.join('\n') === baseOf(c).join('\n')) delete m.b; else m.b = b2;
+      if (Object.keys(m).length) state.mine[c.id] = m; else delete state.mine[c.id];
+      save();
+    };
+    [h, t].forEach(e => e.addEventListener('input', () => { grow(e); keep(); }));
+    txt.append(h, t);
+    requestAnimationFrame(() => { grow(h); grow(t); });
+    return;
+  }
+  textOf(c).forEach(p => {
+    if (isStop(p)) { txt.append(el('p', 'stop', 'یه ثانیه مکث')); return; }
+    const e = el('p');   // an English term is kept on one line, so it reads at a glance
+    p.split(/([A-Za-z][A-Za-z-]*(?: [A-Za-z][A-Za-z-]*)*)/).forEach(x => e.append(/^[A-Za-z]/.test(x) ? el('span', 'nb', x) : x));
+    txt.append(e);
+  });
+  if (changed(c)) { const n = el('p', 'ownn', 'این متن رو خودت عوض کردی.'); n.append(btn('', 'first', 'متنِ اولش رو برگردون')); txt.append(n); }
+}
+let editing = null;
+function edit(c) {   // null = close the box
+  const was = editing;
+  editing = c;
+  [was, c].forEach(x => { if (x) { paintText(x); paintHook(x); } });
+}
+const outside = (c, cls, text) => { const a = el('a', cls, text); a.href = link(c); a.target = '_blank'; a.rel = 'noopener noreferrer'; a.dataset.out = '1'; return a; };
+function about(c) {   // what the video is and what it says, for him alone
+  const d = el('div', 'ab');
+  d.append(el('p', 'u', 'خودِ ویدیو'), el('p', 'f', c.idea));
+  if (c.sum) d.append(el('p', '', c.sum));
+  const w = el('p', 'w', c.title + ' · ' + c.by);
+  w.dir = 'ltr';
+  d.append(w, el('p', 'w2', views(c) + (c.min ? ' · ' + fa(c.min) + ' دقیقه' : '')), outside(c, 'btn see', 'ویدیو رو ببین'));
+  return d;
+}
+function build(c) {
+  const s = el('section', 'card'), L = listed(c.s), i = L.indexOf(c);
+  s.id = 'k-' + c.id;
+  s.style.setProperty('--c', c.c);
+  s.style.setProperty('--k', c.k);
+  const col = el('div', 'col'), chip = el('p', 'chip');
+  chip.append(el('b', '', c.name), el('span', '', views(c)), el('span', 'len'));
+  const head = el('div', 'head');
+  head.append(chip);
+  const meta = el('p', 'meta'), done = el('span', 'done'), acts = el('div', 'acts'), next = el('div', 'nx');
+  done.hidden = true;
+  meta.append(el('span', '', fa(i + 1) + ' از ' + fa(L.length)), done);
+  if (i > 0) next.append(btn('btn', 'prev', 'قبلی'));
+  if (i >= 0 && i < L.length - 1) next.append(btn('btn', 'next', 'بعدی'));
+  const x = btn('x', 'del', '×');
+  x.setAttribute('aria-label', 'این کارت رو پاک کن');
+  x.title = 'پاک کن';
+  if (!c.open) {   // a video without a text
+    col.append(head, el('h2', 'hook', c.idea), el('p', 'wait', c.why || 'متنِ این یکی هنوز نوشته نشده. خودِ ویدیو رو می‌تونی ببینی.'));
+    const a = about(c); a.classList.add('on'); a.querySelector('.f').remove();
+    acts.append(x, meta);
+    col.append(a, next, acts);
+    s.append(col);
+    return s;
+  }
+  const go = btn('btn go', 'rec', '');
+  go.append(el('i'), el('span', '', 'ضبط کن'));
+  head.append(go);
+  if (window.TakeShape) TakeShape.under(go);   // «عمودی / افقی», right under «ضبط کن»
+  const txt = el('div', 'txt');
+  const cap = el('div', 'cap'), cov = el('div', 'cov');   // the cover in the look of his covers: the large line in yellow, the second one smaller in white
+  cov.append(el('b', '', c.cover[0]), el('span', '', c.cover[1]));
+  cap.append(cov, el('p', 'capt', c.cap), el('p', 'tags', c.tags), btn('btn', 'copy', 'کپیِ کپشن و هشتگ‌ها'));
+  acts.append(btn('btn', 'edit', 'عوضش کن'), btn('btn', 'cap', VIEWS.cap), btn('btn', 'about', VIEWS.about), x, meta);
+  col.append(head, el('h2', 'hook'), btn('swap', 'hook', ''), txt, cap, about(c), next, acts);   // the button stands right under the sentence that it changes
+  s.append(col);
+  return s;
+}
+
+/* what a card shows instead of its text: the cover with the caption, or what the video says. The button that opened it takes him back to the text */
+const VIEWS = {cap: 'کاور و کپشن', about: 'ویدیوش چی می‌گه'};
+function view(c, v) {   // '' = the text
+  const s = node(c);
+  if (!s || !c.open) return;
+  if (v) s.dataset.view = v; else delete s.dataset.view;
+  Object.keys(VIEWS).forEach(k => setText(s.querySelector('[data-a="' + k + '"]'), v === k ? 'متن' : VIEWS[k]));
+}
+
+/* ---------- three pages, one at a time: the shelves, one shelf's list, one card ---------- */
+const feed = $('feed');
+let here = {s: '', id: ''}, seek = '', listY = 0;
+const listed = s => (byShelf[s] || []).filter(c => !state.gone[c.id]);
+const recorded = s => Object.keys(state.done).filter(id => id.indexOf(s + '-') === 0).length;
+function front() {
+  const s = el('section', 'intro'), col = el('div', 'col'), g = el('div', 'shelves');
+  SHELVES.forEach(k => {
+    const b = btn('shelf', 'shelf', ''), n = recorded(k.s);
+    b.dataset.s = k.s;
+    b.style.setProperty('--c', k.c);
+    b.append(el('b', '', k.n), el('small', '', fa(k.t) + ' تا متن · ' + fa(k.l) + ' ویدیو' + (n ? ' · ' + fa(n) + ' تاش ضبط شده' : '')));
+    g.append(b);
+  });
+  col.append(el('h2', '', 'میلیونیا'), el('p', 'how', 'هر ویدیو بالای یه میلیون بازدید داره. حرفش به زبونِ خودت نوشته شده و همون‌جا ضبطش می‌کنی.'), g);
+  s.append(col);
+  return s;
+}
+const flat = t => String(t || '').replace(/[\u064b-\u0652\u0670]/g, '').replace(/[\u200c\s]+/g, ' ').replace(/ي/g, 'ی').replace(/ك/g, 'ک').toLowerCase();
+function rows(k) {
+  const q = flat(seek).trim().split(' ').filter(Boolean), L = listed(k.s).filter(c => { const t = flat(c.idea + ' ' + c.by + ' ' + (c.open || '') + ' ' + c.title); return q.every(w => t.indexOf(w) >= 0); });
+  const ol = el('ol', 'toc');
+  L.forEach(c => {
+    const li = el('li'), b = btn('', 'toc', ''), t = el('span'), sm = el('small', '', views(c) + ' · ' + c.by), did = el('span', 'did');
+    li.id = 't-' + c.id;
+    b.dataset.id = c.id;
+    did.hidden = true;
+    t.append(el('b', '', c.idea), sm, did);
+    if (!c.open) t.append(el('span', 'no', 'هنوز متن نداره'));
+    b.append(el('span', 'n', fa(c.at)), t);
+    li.append(b);
+    ol.append(li);
+  });
+  if (!L.length) { const p = el('p', 'how', seek ? 'چیزی با این کلمه پیدا نشد.' : 'همه‌ی کارتای این قفسه رو پاک کردی.'); return p; }
+  return ol;
+}
+function listPage(k) {
+  const s = el('section', 'intro list'), col = el('div', 'col'), box = el('input', 'seek'), out = byShelf[k.s].length - listed(k.s).length;
+  s.style.setProperty('--c', k.c);
+  box.type = 'search'; box.placeholder = 'دنبالِ چی می‌گردی؟'; box.value = seek; box.setAttribute('aria-label', 'جست‌وجو تو این قفسه'); box.enterKeyHint = 'search';
+  let r = rows(k);
+  box.addEventListener('input', () => { seek = box.value; const n = rows(k); r.replaceWith(n); r = n; byShelf[k.s].forEach(mark); });
+  col.append(el('h2', '', k.n), el('p', 'how', 'اول اونایی که متن دارن، از پربازدید به کم‌بازدید. رو هر کدوم بزنی، متنش باز می‌شه.'), box, r);
+  if (out) { const p = el('div', 'restore'); p.append(el('p', '', fa(out) + ' تا کارت رو از این قفسه پاک کردی.'), btn('', 'restore-all', 'همه رو برگردون')); col.append(p); }
+  s.append(col);
+  return s;
+}
+function none(h, t, again) {
+  const n = el('section', 'none');
+  n.append(el('h2', '', h), el('p', '', t));
+  if (again) n.append(btn('btn', 'again', 'دوباره'));
+  return n;
+}
+let turn = 0;
+/* go somewhere: '' = the shelves, a shelf = its list, a shelf and a text = that card */
+async function goTo(s, id, y) {
+  const k = shelf(s), me = ++turn;
+  if (editing) edit(null);
+  if (here.s && !here.id) listY = feed.scrollTop;
+  if (locked) { here = {s: '', id: ''}; feed.replaceChildren(none('این بخش قفله', locked)); paintTop(); return; }
+  if (!k) { here = {s: '', id: ''}; feed.replaceChildren(front()); feed.scrollTop = 0; }
+  else {
+    if (!byShelf[k.s]) {
+      feed.replaceChildren(none(k.n, 'دارم بازش می‌کنم…'));
+      try { await load(k); } catch (e) {
+        if (me !== turn) return;
+        here = {s: k.s, id: ''}; paintTop();
+        console.warn('shelf', e && e.name, e && e.message);
+        feed.replaceChildren(none(k.n, navigator.onLine === false ? 'اینترنت قطعه. وصل که شد دوباره بزن.' : 'این قفسه باز نشد. دوباره بزن.', true));
+        return;
+      }
+      if (me !== turn) return;
+    }
+    const c = id ? byId(id) : null;
+    if (here.s !== k.s) { seek = ''; listY = 0; }
+    here = {s: k.s, id: c && !state.gone[c.id] ? c.id : ''};
+    if (here.id) { feed.replaceChildren(build(c)); paintText(c); paintHook(c); mark(c); paintGo(c); feed.scrollTop = 0; }
+    else { feed.replaceChildren(listPage(k)); byShelf[k.s].forEach(mark); feed.scrollTop = y != null ? y : listY; }
+  }
+  state.at = {s: here.s, id: here.id};
+  save();
+  paintTop();
+}
+function paintTop() {
+  const k = shelf(here.s), c = here.id && byId(here.id), L = c ? listed(c.s) : [];
+  $('up').hidden = !k;
+  setText($('up'), here.id ? 'فهرست' : 'قفسه‌ها');
+  setText($('name'), k ? k.n : 'میلیونی');
+  setText($('count'), c ? fa(L.indexOf(c) + 1) + ' از ' + fa(L.length) : '');
+  $('count').hidden = !c;
+}
+const up = () => { if (making()) { toast('وسطِ ضبطی. اول «تموم» رو بزن.'); return; } goTo(here.id ? here.s : '', ''); };
+$('up').addEventListener('click', up);
+
+let tt = 0;
+function toast(msg, ms) {
+  const t = $('toast');
+  t.textContent = msg;
+  t.classList.add('on');
+  clearTimeout(tt);
+  tt = setTimeout(() => t.classList.remove('on'), ms || 2400);
+}
+async function copy(text) {
+  try { await navigator.clipboard.writeText(text); return true; } catch (e) {}
+  try {
+    const ta = el('textarea');
+    ta.value = text;
+    ta.setAttribute('readonly', '');
+    ta.style.cssText = 'position:fixed;top:0;opacity:0';
+    document.body.append(ta);
+    ta.select();
+    const ok = document.execCommand('copy');
+    ta.remove();
+    return ok;
+  } catch (e) { return false; }
+}
+
+/* × deletes a card on this phone (with «برگردون» for a few seconds, and «همه رو برگردون» at the end of its shelf) */
+const busyWith = c => !!((live && !live.gone && live.card === c) || (full && !full.gone && full.card === c));
+let undoT = 0, lastGone = null;
+function del(c) {
+  if (busyWith(c)) { toast('این کارت داره ضبط می‌شه؛ اول ضبطش رو تموم کن.', 3600); return; }
+  const L = listed(c.s), n = L[L.indexOf(c) + 1];
+  state.gone[c.id] = Date.now();
+  save();
+  lastGone = c;
+  goTo(c.s, n ? n.id : '');
+  $('undo').hidden = false;
+  clearTimeout(undoT);
+  undoT = setTimeout(() => { $('undo').hidden = true; lastGone = null; }, 6000);
+}
+$('undoBtn').addEventListener('click', () => {
+  const c = lastGone;
+  $('undo').hidden = true;
+  clearTimeout(undoT);
+  lastGone = null;
+  if (c) { delete state.gone[c.id]; save(); goTo(c.s, c.id); }
+});
+
+feed.addEventListener('click', async e => {
+  if (e.target.closest('a[data-out]') && holding()) {   // opening the video leaves the page, and that would end the take or stop the sending
+    e.preventDefault();
+    toast(making() ? 'وسطِ ضبطی؛ اول «تموم» رو بزن، بعد ویدیو رو ببین.' : 'یه ضبط هنوز نرفته تو درایو؛ وقتی رفت، ویدیو رو ببین.', 4200);
+    return;
+  }
+  const b = e.target.closest('button[data-a]');
+  if (!b) return;
+  const a = b.dataset.a;
+  if (a === 'shelf') { goTo(b.dataset.s, ''); return; }
+  if (a === 'toc') { goTo(here.s, b.dataset.id); return; }
+  if (a === 'again') { goTo(here.s, ''); return; }
+  if (a === 'restore-all') { byShelf[here.s].forEach(c => { delete state.gone[c.id]; }); save(); goTo(here.s, '', feed.scrollTop); toast('همه‌ی کارت‌ها برگشتن.'); return; }
+  const s = b.closest('.card'), c = s && byId(s.id.slice(2));
+  if (!c) return;
+  if (a === 'del') del(c);
+  else if (a === 'next' || a === 'prev') {
+    if (making()) { toast('وسطِ ضبطی. اول «تموم» رو بزن.'); return; }
+    const L = listed(c.s), n = L[L.indexOf(c) + (a === 'next' ? 1 : -1)];
+    if (n) goTo(c.s, n.id);
+  } else if (a === 'hook') {
+    state.hook[c.id] = (hookIdx(c) + 1) % hooksOf(c).length;
+    save();
+    if (editing === c) edit(null);
+    view(c, '');
+    paintText(c);
+    paintHook(c);
+  } else if (a === 'edit') {
+    if (busyWith(c)) { toast('این کارت داره ضبط می‌شه؛ اول ضبطش رو تموم کن.', 3600); return; }
+    view(c, '');
+    const on = editing !== c;
+    edit(on ? c : null);
+    if (on) toast('هر چی خواستی عوض کن؛ خودش نگه داشته می‌شه.', 4200);
+  } else if (a === 'first') {
+    delete state.mine[c.id];
+    if (hookIdx(c) !== (Number(state.hook[c.id]) || 0)) state.hook[c.id] = 0;
+    save();
+    paintText(c); paintHook(c);
+    toast('متنِ اول برگشت.');
+  } else if (a === 'cap' || a === 'about') {
+    if (editing === c) edit(null);
+    view(c, s.dataset.view === a ? '' : a);
+    feed.scrollTop = 0;   // from its beginning: the card has another height now
+  } else if (a === 'copy') {
+    toast(await copy(c.cap + '\n\n' + c.tags) ? 'کپی شد.' : 'کپی نشد؛ متن رو با انگشت انتخاب کن.');
+  } else if (a === 'rec') {
+    if (editing) edit(null);
+    recPressed(c);
+  }
+});
+
+/* ---------- recording right on the card ----------
+   The site's camera page (cam/) still does the camera, the 3-2-1, the recording, the safe copy in the browser and the sending to Drive.
+   Every take gets its own copy of that page in a frame and this page presses its buttons, so the card and its text stay where they are:
+   the frame is small beside the dock while it records, hidden while it waits or sends, and fills the page only for a look at the take
+   or for the camera's own settings. Takes go to Drive one after another behind the page. */
+const CAM = '../cam/?v=20261231m';
+const HOLD = 'tapagh.cam.hold';   // takes the camera page must not clear out of the browser yet, because they have not reached Drive
+const INBOX_RE = /^https:\/\/script\.google\.com\/macros\/s\/[A-Za-z0-9_-]{20,}\/exec$/;
+const hasInbox = () => { const u = store.get('tapagh.inbox', ''); return typeof u === 'string' && INBOX_RE.test(u); };
+const sentLog = () => { const o = store.get('tapagh.cam.sent', {}); return o && typeof o === 'object' ? o : {}; };
+const clock = s => { s = Math.max(0, Math.floor(s || 0)); return fa(Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0')); };
+const mb = n => fa((n / 1048576).toFixed(n < 10485760 ? 1 : 0)).replace('.', '٫') + ' مگ';
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+const title = c => '«' + (c.open ? hookOf(c).split(' ').slice(0, 5).join(' ') + '…' : c.name) + '»';
+const AGAIN_MS = 12000;   // a sending that stopped is started again after this long, three times, then it waits for him or for the internet
+// what the camera page shows of itself in the small frame (k-mini: only the picture and the 3-2-1) and in a look at a take (k-look: only the player)
+const DRESS = 'html.k-mini .pr,html.k-mini .ctl,html.k-mini .gate,html.k-mini .after,html.k-mini .sheet,html.k-mini .toast{display:none!important}html.k-mini .frame{border-radius:0!important}html.k-look .after,html.k-look .toast{display:none!important}html.k-look #take{height:100%!important}html.k-full .back{display:none!important}';
+
+// open inside the one app (app/): that page owns the phone's back button, and says when another part of it is recording
+const host = (() => { try { return (parent !== window && parent.__app) || null; } catch (e) { return null; } })();
+
+let live = null;      // the take being made now: camera opening, 3-2-1, recording, or recorded and waiting for «بفرست»
+let jobs = [];        // takes on their way to Drive, one at a time, in the order he sent them
+let full = null;      // the frame that fills the page now: a look at a take, or the camera's own page
+let left = null;      // a take of this app from an earlier visit that never fully went: {take, card}
+let busy = false, armed = 0, pushed = false, unwinding = false, timer = 0, liveKey = '', jobKey = '', paused = false;
+
+function b64url(str) {
+  const bytes = new TextEncoder().encode(str);
+  let bin = '';
+  for (let i = 0; i < bytes.length; i += 0x8000) bin += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000));
+  return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+}
+// with the text go its caption, its cover, the video the thought comes from, and the wish about his silences: all that the edit needs, because the texts themselves are locked
+const studyOf = c => 'این حرف از این ویدیوئه: ' + c.title + ' (' + c.by + '; ' + link(c) + ')';
+const scriptOf = c => ({t: hookOf(c), p: APP, k: PRE + c.id, f: PRE + c.id, ed: changed(c) ? 1 : 0, cap: c.cap + '\n\n' + c.tags, cover: c.cover.join(' | '), study: studyOf(c), wish: textOf(c).some(isStop) ? WISH : '', b: textOf(c).map(x => ({x, k: '', h: 0, a: isStop(x) ? 1 : 0}))});
+const cardOf = name => { const m = /^mil-([a-z]+-\d{3})-\d{4}-\d{4}\.[a-z0-9]+$/i.exec(String(name || '')); return m ? byId(m[1]) || {id: m[1], name: 'یه ویدیوی میلیونی', idea: '', open: '', hooks: [], body: [], cover: ['', ''], cap: '', tags: '', title: '', by: ''} : null; };   // of a shelf that is not open yet: only its number
+const doc = u => { try { return u.frame.contentWindow.document; } catch (e) { return null; } };
+const st = u => { try { return u.frame.contentWindow.__cam.state; } catch (e) { return null; } };
+const q = (u, sel) => { const d = doc(u); return d ? d.querySelector(sel) : null; };
+const press = (u, sel) => { const b = q(u, sel); if (b) b.click(); return !!b; };
+const shown = (u, id) => { const e = q(u, '#' + id); return !!e && !e.hidden; };
+const making = () => !!(live && !live.gone && ['open', 'count', 'rec', 'wrap'].indexOf(live.phase) >= 0);
+const waiting = () => !!(live && !live.gone && live.phase === 'ready');
+const holding = () => !!(full || making() || waiting() || jobs.length);
+function note(msg) { $('camNote').textContent = msg || ''; }
+function bar(on, text) { $('bar').hidden = !on; if (text) $('camBack').textContent = text; note(''); }
+// the camera page's own words, where they name one of its own buttons
+const ours = t => String(t || '').replace('دوباره «دوربین رو باز کن» رو بزن', 'دوباره «ضبط کن» رو بزن').replace('صفحه رو یه بار ببند و دوباره باز کن', 'دوباره «ضبط کن» رو بزن').replace('صفحه رو ببند و دوباره باز کن', 'دوباره «ضبط کن» رو بزن');
+function holdTake(id, on) {
+  let h = store.get(HOLD, []);
+  if (!Array.isArray(h)) h = [];
+  h = h.filter(x => x !== id);
+  if (on) h.push(id);
+  store.set(HOLD, h.slice(-40));
+}
+
+if (!window.TakeText) window.TakeText = {open() {}, close() {}, end() {}, focus() {}, on: () => false, shown: () => Promise.resolve(), fit(u) { if (u.box) { u.box.style.setProperty('--tw', '130px'); u.box.style.setProperty('--th', '231px'); } }};   // cam/matn.js did not come: he can record all the same
+if (window.TakeShape) { TakeShape.busy = making; TakeShape.say = toast; }
+
+/* one frame = one copy of the camera page = one take */
+const newUnit = c => ({card: c, cls: '', phase: '', take: null, tries: 0, kick: 0, gone: false, shape: window.TakeShape ? TakeShape.get() : 'v'});
+function makeUnit(c, m, cls, had) {   // had = a take that has already begun: its text is on the screen, and now comes its camera
+  const box = el('div', 'fr ' + m), f = el('iframe');
+  const u = Object.assign(had || newUnit(c), {box, frame: f, cls: cls || ''});
+  f.title = 'دوربین';
+  f.setAttribute('allow', 'camera; microphone; autoplay; fullscreen; screen-wake-lock');
+  f.setAttribute('allowfullscreen', '');
+  f.addEventListener('load', () => dress(u));
+  f.src = CAM + '#j=' + b64url(JSON.stringify(scriptOf(c)));
+  box.append(f);
+  document.body.append(box);
+  return u;
+}
+function dress(u, cls) {
+  if (cls !== undefined) u.cls = cls;
+  const d = doc(u);
+  if (!d || !d.head) return;
+  if (!d.getElementById('k-dress')) { const s = d.createElement('style'); s.id = 'k-dress'; s.textContent = DRESS; d.head.appendChild(s); }
+  d.documentElement.className = u.cls;
+}
+const mode = (u, m) => { u.box.className = 'fr ' + m; };
+function drop(u) {
+  if (!u || u.gone) return;
+  u.gone = true;
+  try { const v = q(u, '#cam'); if (v && v.srcObject) v.srcObject.getTracks().forEach(t => t.stop()); } catch (e) {}
+  if (u.box) u.box.remove();
+}
+function until(fn, ms, u) {
+  return new Promise(res => {
+    const t0 = Date.now();
+    const id = setInterval(() => {
+      let v = null;
+      try { v = fn(); } catch (e) {}
+      if (v || (u && u.gone) || Date.now() - t0 > ms) { clearInterval(id); res(u && u.gone ? null : (v || null)); }
+    }, 100);
+  });
+}
+/* where his picture stands and how large it is says cam/matn.js, together with the text he reads: the same from the tap on «ضبط کن» to the end of the take */
+const size = u => TakeText.fit(u);
+
+/* the takes the camera page keeps in this browser until they are sent or saved; this page reads that list and can remove one take from it */
+function camDb() {
+  return new Promise(res => {
+    let r;
+    try { r = indexedDB.open('tapagh-cam'); } catch (e) { res(null); return; }
+    r.onupgradeneeded = () => { try { r.transaction.abort(); } catch (e) {} };   // nothing kept yet: leave making the store to the camera page
+    r.onsuccess = () => res(r.result);
+    r.onerror = e => { try { e.preventDefault(); } catch (x) {} res(null); };
+    r.onblocked = () => res(null);
+  });
+}
+async function takesInDb() {
+  const d = await camDb();
+  if (!d) return [];
+  try {
+    const all = await new Promise((res, rej) => { const g = d.transaction('takes').objectStore('takes').getAll(); g.onsuccess = () => res(g.result || []); g.onerror = () => rej(g.error); });
+    return all.sort((a, b) => b.started - a.started);
+  } catch (e) { return []; } finally { d.close(); }
+}
+async function dropTake(id) {
+  holdTake(id, false);
+  const d = await camDb();
+  if (!d) return;
+  try {
+    const tx = d.transaction(['takes', 'chunks'], 'readwrite');
+    tx.objectStore('takes').delete(id);
+    tx.objectStore('chunks').delete(IDBKeyRange.bound([id, 0], [id, Infinity]));
+    await new Promise(r => { tx.oncomplete = r; tx.onerror = r; tx.onabort = r; });
+  } catch (e) {} finally { d.close(); }
+}
+
+/* one question with one tap: what is about to go. True only for «باشه» */
+const askBox = document.createElement('div');
+askBox.className = 'ask';
+askBox.hidden = true;
+askBox.innerHTML = '<div class="ask-in" role="alertdialog" aria-modal="true" aria-labelledby="askText"><p id="askText"></p><div><button type="button" class="dbtn ok" id="askOk">باشه</button><button type="button" class="dbtn" id="askNo">نه</button></div></div>';
+document.body.append(askBox);
+let asking = null;
+function ask(text) {
+  if (asking) asking(false);
+  $('askText').textContent = text;
+  askBox.hidden = false;
+  $('askOk').focus({preventScroll: true});
+  return new Promise(done => { asking = v => { asking = null; askBox.hidden = true; done(v); }; });
+}
+askBox.addEventListener('click', e => {
+  if (!asking) return;
+  if (e.target.id === 'askOk') asking(true);
+  else if (e.target.id === 'askNo' || e.target === askBox) asking(false);
+});
+document.addEventListener('keydown', e => {
+  if (!asking) return;
+  if (e.key === 'Escape') { e.preventDefault(); asking(false); }
+  e.stopPropagation();   // the page's own keys rest while the question is open
+}, true);
+const GOES = 'ضبطِ قبلی پاک می‌شه.';
+
+/* what he reads while he records, in the order he says it */
+const said = c => ['.hook', '.txt'].map(x => node(c).querySelector(x));
+/* «ضبط کن» on a card: camera on, 3-2-1, recording; the card stays where it is */
+function recPressed(c) {
+  const u = live;
+  if (u && !u.gone && u.card === c) {
+    if (u.phase === 'rec') { stop(); return; }
+    if (u.phase === 'open' || u.phase === 'count') { cancel(); return; }
+    if (u.phase === 'ready') { again(); return; }   // over the take before it
+  }
+  record(c);
+}
+// takes of this card that are still only in this browser: not sent, not saved, and not on their way
+async function unsentOf(c) {
+  const log = sentLog(), busyOnes = jobs.concat(live ? [live] : []).filter(u => u && u.take).map(u => u.take.id).concat(store.get('tapagh.cam.queue', []) || []);
+  return (await takesInDb()).filter(t => t.done && !t.saved && !(log[t.id] && log[t.id].done) && busyOnes.indexOf(t.id) < 0 && cardOf(t.name) === c);
+}
+async function throwAway(c, takes) {
+  for (const t of takes) await dropTake(t.id);
+  if (state.done[c.id] === 'rec') { delete state.done[c.id]; save(); }
+}
+// a take that waited for «بفرست» makes room for a new one; what he saved to the phone stays there
+async function letGo(u) {
+  live = null;
+  drop(u);
+  if (u.kept) holdTake(u.take.id, false); else await throwAway(u.card, [u.take]);
+  paint();
+}
+// sure: he has just said «باشه» to the take before it going
+async function record(c, sure) {
+  if (busy || full) return;
+  if (!c.open) return;
+  if (live && live.phase === 'err') live = null;
+  busy = true;
+  try {
+    if (waiting()) {   // moving on to another card sends the take before it; where nothing can be sent, that one makes room
+      const u = live;
+      if (hasInbox()) { send(); toast('ضبطِ قبلی رفت تو صفِ فرستادن.', 3000); }
+      else {
+        if (!u.kept && !(await ask(GOES))) return;
+        if (live !== u || !waiting()) return;
+        await letGo(u);
+      }
+    }
+    if (!live) {   // a take of this card from an earlier visit
+      const old = await unsentOf(c);
+      if (old.length) {
+        if (!sure && !(await ask(GOES))) return;
+        await throwAway(c, old);
+      }
+    }
+  } finally { busy = false; }
+  if (live) { toast('یه ضبط در جریانه.'); return; }
+  if (window.TakeShape && TakeShape.turn()) {   // «افقی», and the phone stands upright: it goes on by itself as soon as it lies on its side
+    busy = true;
+    const off = TakeShape.whenTurned(() => { if (asking) asking(true); });
+    const go = await ask('برای ویدیوی افقی گوشی رو به پهلو بگیر. اگه صفحه نچرخید، چرخشِ خودکارِ گوشیت خاموشه.');
+    off();
+    busy = false;
+    if (!go || live || full) return;
+  }
+  const u = live = newUnit(c), s0 = node(c);
+  u.phase = 'open';
+  left = null;
+  view(c, '');   // what he reads is the text, not the caption or the studies
+  if (host && host.now) host.now();   // the app puts its own rows away at once, not half a second later
+  TakeText.open({card: s0, nodes: said(c), feed, shape: u.shape});   // the page itself is not moved («vaghty ro dokmeye zabt miznm mipare ye jaye dg», 28 Dec 2026)
+  paint();
+  tickOn();
+  await TakeText.shown();
+  if (u.gone || live !== u) return;
+  makeUnit(c, 'mini', 'k-mini', u);
+  size(u);
+  const there = await until(() => { const s = st(u); return s && s.script; }, 20000, u);
+  if (u.gone || live !== u) return;
+  if (!there) { fail(u, 'دوربین باز نشد. اینترنت رو چک کن و دوباره بزن.'); return; }
+  dress(u);
+  press(u, 'button[data-a="open"]');
+  const opened = await until(() => shown(u, 'ctl') ? 'ok' : (shown(u, 'gateErr') ? 'err' : ''), 180000, u);
+  if (u.gone || live !== u) return;
+  if (opened !== 'ok') { fail(u, opened === 'err' ? ours(q(u, '#gateErr').textContent) : 'دوربین باز نشد. دوباره بزن.'); return; }
+  press(u, '#recBtn');
+  u.phase = 'count';
+  paint();
+  const going = await until(() => { const s = st(u); return s && s.recording ? 'ok' : (shown(u, 'gateErr') ? 'err' : ''); }, 15000, u);
+  if (u.gone || live !== u || u.phase !== 'count') return;
+  if (going !== 'ok') { fail(u, going === 'err' ? ours(q(u, '#gateErr').textContent) : 'ضبط شروع نشد. دوباره بزن.'); return; }
+  u.phase = 'rec';
+  TakeText.focus();   // so that the keyboard and the wheel move the text and never press a button
+  paint();
+}
+function fail(u, msg) {
+  drop(u);
+  if (live === u) live = {card: u.card, phase: 'err', err: msg, gone: true};
+  TakeText.close();
+  paint();
+  refreshLeft();
+}
+function took(u, t) {
+  u.take = t;
+  u.phase = 'ready';
+  holdTake(t.id, true);
+  mode(u, 'bg');
+  if (host && host.now) host.now();
+  TakeText.close();
+  if (state.done[u.card.id] !== 'sent') { state.done[u.card.id] = 'rec'; save(); }
+  paint();
+  refreshLeft();
+}
+function stop() { const u = live; if (u && !u.gone && u.phase === 'rec') { press(u, '#recBtn'); TakeText.end(u); [40, 110, 180].forEach(ms => setTimeout(tick, ms)); } }   // not a quarter of a second later: he sees at once that it has ended
+function cancel() {
+  const u = live;
+  if (!u) return;
+  const s = st(u);
+  if (s && s.recording) { u.phase = 'rec'; press(u, '#recBtn'); return; }   // it had just started: keep what there is
+  closeLive();
+}
+function closeLive() {
+  const u = live;
+  live = null;
+  drop(u);
+  if (host && host.now) host.now();
+  TakeText.close();
+  paint();
+  refreshLeft();
+}
+async function send() {
+  const u = live;
+  if (!waiting()) return;
+  if (!hasInbox()) {
+    press(u, '#sendBtn');   // the camera page says in its own words what is missing
+    await sleep(80);
+    const say = q(u, '#say');
+    u.note = say && !say.hidden && say.textContent ? say.textContent : 'این دستگاه هنوز به درایوت وصل نیست. «ذخیره تو گوشی» رو بزن.';
+    u.noInbox = true;
+    paint();
+    return;
+  }
+  live = null;
+  enqueue(u);
+}
+function keep() {
+  const u = live;
+  if (!waiting()) return;
+  press(u, 'button[data-a="save"]');
+  u.kept = true;
+  u.note = 'تو گوشی ذخیره شد، تو پوشه‌ی دانلودها.';
+  paint();
+}
+function lookAt() {
+  const u = live;
+  if (!waiting() || full) return;
+  full = u;
+  mode(u, 'full');
+  dress(u, 'k-look');
+  bar(true, 'برگشت');
+  paint();
+}
+async function toss() {   // «پاکش کن» beside «بفرست»: this take goes for good, and nothing new is recorded
+  const u = live;
+  if (!waiting() || asking || busy) return;
+  if (!(await ask('این ضبط پاک بشه؟ دیگه برنمی‌گرده.')) || live !== u || !waiting()) return;
+  await letGo(u);
+  toast('پاکش کردم.', 2500);
+  refreshLeft();
+}
+async function again() {
+  const u = live;
+  if (!waiting() || asking || busy) return;
+  if (!u.kept && !(await ask(GOES))) return;
+  if (live !== u || !waiting()) return;
+  const c = u.card;
+  await letGo(u);
+  record(c, true);
+}
+
+/* on the way to Drive: one take at a time, behind the page; a stop in the middle is picked up where it stopped */
+/* the takes he has sent and that are not in Drive yet: the app sends what is left of them the next time it is open, also when this page was closed before their turn came */
+function going(id, on) {
+  let q = store.get('tapagh.cam.queue', []);
+  if (!Array.isArray(q)) q = [];
+  q = q.filter(x => x !== id);
+  if (on) q.push(id);
+  store.set('tapagh.cam.queue', q.slice(-60));
+}
+function enqueue(u) {
+  going(u.take.id, true);
+  u.phase = 'queue';
+  u.tries = 0;
+  mode(u, 'bg');
+  dress(u, 'k-mini');
+  jobs.push(u);
+  pump();
+  paint();
+  tickOn();
+  if (host && host.now) host.now();   // the app's bar takes over at once
+}
+// while a take is being recorded, the takes on their way start no new part: the work of preparing a part could hold up the
+// recording page for a moment and leave a gap in its picture, and the sound must never drift from it
+function hush() {
+  const s = full && full.phase === 'full' ? st(full) : null;
+  const w = !!((live && !live.gone && ['count', 'rec', 'wrap'].indexOf(live.phase) >= 0) || (s && s.recording) || (host && host.recording(window)));
+  jobs.forEach(j => { try { j.frame.contentWindow.__camWait = w; } catch (e) {} });
+  if (w !== paused) { paused = w; paintJobs(); }
+}
+function pump() {
+  hush();
+  const u = jobs[0];
+  if (!u || u.phase === 'send') return;
+  u.phase = 'send';
+  u.tries++;
+  u.kick = Date.now();
+  press(u, '#sendBtn');
+  paintJobs();
+}
+function watch() {
+  const u = jobs[0];
+  if (!u || u.phase === 'load') return;
+  const log = sentLog()[u.take.id], s = st(u);
+  if (log && log.done) {
+    jobs.shift();
+    drop(u);
+    holdTake(u.take.id, false);
+    going(u.take.id, false);
+    state.done[u.card.id] = 'sent';
+    save();
+    toast(title(u.card) + ' رسید ✓ رفت تو درایوت. خودش ادیت می‌شه.', 6000);
+    pump();
+    paint();
+    refreshLeft();
+    return;
+  }
+  if (s && s.sending) { u.kick = Date.now(); paintJobs(); return; }
+  const idle = Date.now() - u.kick;
+  if (u.phase === 'send' && idle > 3000) {   // it stopped before the end
+    u.phase = s && u.tries < 4 ? 'wait' : 'stuck';
+    u.kick = Date.now();
+    paintJobs();
+  } else if (u.phase === 'wait' && idle > AGAIN_MS) pump();
+  else if (u.phase === 'stuck' && idle > 60000) pump();   // and after that, once a minute, for as long as the page is open
+}
+function retryJob() { const u = jobs[0]; if (u && u.phase === 'stuck') { u.tries = 0; u.phase = 'wait'; pump(); tickOn(); } }
+window.addEventListener('online', retryJob);
+
+/* a take from an earlier visit that never fully went (the page was closed, the internet dropped): offered again at the foot of the page */
+async function refreshLeft() {
+  const all = await takesInDb();
+  const log = sentLog();
+  const ids = all.filter(t => !t.saved || (log[t.id] && !log[t.id].done)).map(t => t.id);
+  const h = store.get(HOLD, []);
+  if (Array.isArray(h)) store.set(HOLD, h.filter(id => ids.indexOf(id) >= 0));
+  let told = 0;   // one that went from the app's own list: its card says so too
+  all.forEach(t => { const c = log[t.id] && log[t.id].done ? cardOf(t.name) : null; if (c && state.done[c.id] === 'rec') { state.done[c.id] = 'sent'; told++; } });
+  if (told) save();
+  let found = null;
+  if (!making() && !full) {
+    const mine = jobs.concat(live ? [live] : []).filter(u => u && u.take).map(u => u.take.id);
+    for (const t of all) {
+      const l = log[t.id], half = !!(l && !l.done && Array.isArray(l.got) && (l.got.length || l.up));
+      if (mine.indexOf(t.id) >= 0 || !t.done || !(half || !t.saved)) continue;
+      const c = cardOf(t.name);
+      if (!c || (found && !half)) continue;
+      found = {take: t, card: c};
+      if (half) break;   // one that stopped halfway comes before one that was never sent
+    }
+  }
+  left = found;
+  paint();
+}
+async function resume() {
+  if (!left || full || busy) return;
+  if (!hasInbox()) { toast('این دستگاه هنوز به درایوت وصل نیست. از «دوربین» بالای صفحه بازش کن و «ذخیره تو گوشی» رو بزن.', 6000); return; }
+  const t = left.take, c = left.card;
+  const u = makeUnit(c, 'bg', 'k-mini');
+  u.phase = 'load';
+  u.take = {id: t.id, name: t.name, secs: t.secs || 0, size: 0};
+  left = null;
+  jobs.push(u);
+  holdTake(t.id, true);
+  paint();
+  tickOn();
+  const there = await until(() => { const s = st(u); return s && s.script; }, 20000, u);
+  let tk = null;
+  if (there) {
+    if (window.__videoPart) try { u.frame.contentWindow.__cam.setPart(window.__videoPart); } catch (e) {}   // tests only: smaller parts for a short take
+    try { u.frame.contentWindow.__cam.show(t.id); } catch (e) { if (shown(u, 'restore')) press(u, 'button[data-a="restore"]'); }
+    tk = await until(() => { const s = st(u); return s && s.take && s.take.id === t.id ? s.take : null; }, 60000, u);
+  }
+  if (u.gone) return;
+  if (!tk) {
+    jobs.splice(jobs.indexOf(u), 1);
+    drop(u);
+    toast('اون ضبط باز نشد. از «دوربین» بالای صفحه بازش کن.', 5200);
+    pump();
+    paint();
+    refreshLeft();
+    return;
+  }
+  u.take = tk;
+  u.phase = 'queue';
+  if (jobs[0] === u) pump();
+  paint();
+}
+/* one that he had sent and that stopped halfway goes on by itself as soon as this page is open and nothing else is going on;
+   one that was never sent stays his own choice */
+let went = '';
+async function goOn() {
+  if (host && host.tray) return;   // the app does it, for all its parts
+  const t = left && left.take, l = t && sentLog()[t.id];
+  if (!l || went === t.id) return;
+  if (l.done) { went = t.id; refreshLeft(); return; }   // another window has finished it
+  if (!Array.isArray(l.got) || !(l.got.length || l.up) || !hasInbox() || navigator.onLine === false) return;
+  const calm = () => !!left && left.take.id === t.id && !full && !busy && !asking && !holding() && !(host && host.recording(window));
+  if (!calm()) return;
+  try { if ((await navigator.locks.query()).held.some(x => x.name === 'tapagh-take-' + t.id)) return; } catch (e) {}   // it is on its way from another window
+  if (!calm()) return;
+  went = t.id;
+  resume();
+}
+setInterval(goOn, 4000);
+async function forget() {
+  const l = left;
+  if (!l || asking || !(await ask(GOES)) || !left || left.take.id !== l.take.id) return;
+  left = null;
+  paint();
+  await throwAway(l.card, [l.take]);
+  refreshLeft();
+}
+
+/* the camera's own page, full size: for choosing the camera and the frame */
+function openFull(c) {
+  if (full || busy) return;
+  if (making()) { toast('یه ضبط در جریانه.'); return; }
+  if (!waiting()) live = null;   // a take that waits for «بفرست» goes on waiting while he looks at the camera
+  const u = full = makeUnit(c, 'full', 'k-full');
+  u.phase = 'full';
+  left = null;
+  bar(true, 'برگشت به متن‌ها');
+  paint();
+  // open its camera for him
+  until(() => { const s = st(u); return s && s.script; }, 8000, u).then(ok => {
+    if (!ok) return;
+    setTimeout(() => { if (!u.gone && shown(u, 'gate')) press(u, 'button[data-a="open"]'); }, 350);
+  });
+}
+function closeFull() {
+  const u = full;
+  if (!u) return true;
+  if (u.phase !== 'full') {   // it was a look at a recorded take
+    try { q(u, '#take').pause(); } catch (e) {}
+    full = null;
+    mode(u, 'bg');
+    dress(u, 'k-mini');
+    bar(false);
+    paint();
+    return true;
+  }
+  const s = st(u);
+  if (s && s.recording && Date.now() - armed > 4000) {
+    armed = Date.now();
+    note('وسطِ ضبطی. برای بستن یه بار دیگه بزن.');
+    return false;
+  }
+  full = null;
+  bar(false);
+  const t = s && s.take;
+  if (t && !s.recording) {
+    const c = cardOf(t.name) || u.card, log = sentLog()[t.id];
+    u.card = c;
+    u.take = t;
+    if (log && log.done) { state.done[c.id] = 'sent'; save(); drop(u); }
+    else {
+      if (state.done[c.id] !== 'sent') { state.done[c.id] = 'rec'; save(); }
+      holdTake(t.id, true);
+      try { q(u, '#take').pause(); } catch (e) {}
+      mode(u, 'bg');
+      dress(u, 'k-mini');
+      if (s.sending) { u.phase = 'send'; u.tries = 1; u.kick = Date.now(); jobs.push(u); tickOn(); }   // it goes on sending behind the page
+      else {   // recorded there and not sent yet: it waits at the foot of the page; one that waited before it stays in the browser and is offered again later
+        if (waiting()) { const o = live; live = null; drop(o); }
+        u.phase = 'ready';
+        live = u;
+      }
+    }
+  } else drop(u);
+  paint();
+  refreshLeft();
+  return true;
+}
+
+/* what is on the page: the dock's three rows, and each card's own line and button */
+function paintLive() {
+  const u = live, row = $('dLive');
+  if (!u || full === u) { row.hidden = true; liveKey = ''; return; }
+  if (window.EditModel) EditModel.at($('dModel'), u.phase === 'ready' && !u.kept && !u.noInbox && u.take ? u.take.id : '', u.take && u.take.name);   // under «بفرست»: the edit he wants for this one
+  row.hidden = false;
+  const key = [u.phase, u.noInbox ? 1 : 0, u.kept ? 1 : 0].join();
+  if (key !== liveKey) {
+    liveKey = key;
+    const box = $('dBtns');
+    box.textContent = '';
+    const add = (cls, d, text) => { const b = el('button', 'dbtn' + (cls ? ' ' + cls : ''), text); b.type = 'button'; b.dataset.d = d; box.append(b); };
+    if (u.phase === 'open' || u.phase === 'count') add('', 'cancel', 'لغو');
+    else if (u.phase === 'rec') add('stop', 'stop', 'تموم');
+    else if (u.phase === 'ready') {
+      if (u.kept) add('ok', 'close', 'باشه');
+      else if (u.noInbox) add('ok', 'save', 'ذخیره تو گوشی');
+      else add('ok', 'send', 'بفرست برای ادیت');
+      if (!u.kept) add('del', 'toss', 'پاکش کن');   // «بغلِ دکمه‌ی بفرستش یه دکمه‌ی پاکش کنم باشه», 27 Dec 2026
+      add('', 'look', 'ببینمش');
+      add('', 'again', 'دوباره');
+    } else if (u.phase === 'err') {
+      add('ok', 'retry', 'دوباره');
+      add('', 'fullcam', 'صفحه‌ی دوربین');
+      add('', 'close', 'بستن');
+    }
+  }
+  $('dDot').hidden = u.phase !== 'rec';
+  const t = u.phase === 'rec' ? (u.clock || fa('0:00')) : (u.phase === 'count' ? (u.n || '') : '');
+  $('dTime').hidden = !t;
+  setText($('dTime'), t);
+  let say = '';
+  if (u.phase === 'open') say = 'دوربین داره باز می‌شه… اگه مرورگر اجازه خواست، قبول کن.';
+  else if (u.phase === 'count') say = 'آماده باش؛ الان ضبط شروع می‌شه.';
+  else if (u.phase === 'rec') say = matchMedia('(pointer: coarse)').matches ? 'داره ضبط می‌کنه. متن رو با انگشت ببر بالا.' : 'داره ضبط می‌کنه. متن رو با موس ببر بالا.';
+  else if (u.phase === 'wrap') say = 'یه لحظه…';
+  else if (u.phase === 'ready') say = u.note || ('ضبط شد · ' + clock(u.take.secs) + ' · ' + mb(u.take.size) + (u.hid ? '. وقتی از این صفحه رفتی، ضبط خودش تموم شد که صدا و تصویرش از هم جدا نشن.' : ''));
+  else if (u.phase === 'err') say = u.err;
+  setText($('dSay'), say);
+}
+function paintLeft() {
+  const row = $('dLeft');
+  if (!left || full || (host && host.tray)) { row.hidden = true; return; }   // in the app, the bar above its buttons has this take
+  row.hidden = false;
+  const t = left.take, log = sentLog()[t.id], n = log && Array.isArray(log.got) ? log.got.length : 0;
+  setText($('lSay'), 'ضبطِ قبلیِ ' + title(left.card) + (t.secs ? ' (' + clock(t.secs) + ')' : '') + (n ? ' نصفه رفته: ' + fa(n) + ' از ' + fa(log.parts) + ' تیکه رسیده.' : ' هنوز فرستاده نشده.'));
+  setText($('lGo'), n ? 'ادامه‌ی فرستادن' : 'بفرستش');
+  if (window.EditModel) EditModel.at($('lModel'), n ? '' : t.id, t.name);
+}
+function paintJobs() {
+  const row = $('dJobs');
+  row.hidden = !jobs.length || !!(host && host.tray);   // in the app, the bar above its buttons says how far it is
+  if (!jobs.length) { jobKey = ''; return; }
+  const u = jobs[0], log = sentLog()[u.take.id], n = log && Array.isArray(log.got) ? log.got.length : 0;
+  let how = 'تو راهه';
+  if (u.phase === 'load') how = 'دارم بازش می‌کنم';
+  else if (u.phase === 'wait') how = 'وایساد؛ چند ثانیه‌ی دیگه خودش دوباره امتحان می‌کنه';
+  else if (u.phase === 'stuck') how = 'نرفت. اینترنت رو چک کن؛ هر یه دقیقه خودش دوباره امتحان می‌کنه، یا «دوباره بفرست» رو بزن';
+  else if (paused) how = (log && log.pc ? fa(log.pc) + '٪ رفته؛ ' : '') + 'تا ضبط تموم نشه صبر می‌کنه که صدا و تصویرِ ضبط سینک بمونه';
+  else if (log && log.pc) how = fa(log.pc) + '٪ رفته';
+  else if (n && log.parts > 1) how = fa(n) + ' از ' + fa(log.parts) + ' تیکه رسیده';
+  const more = jobs.length > 1 ? fa(jobs.length) + ' تا ضبط تو راهِ درایوتن. اول ' + title(u.card) + ' می‌ره: ' : title(u.card) + ' داره می‌ره تو درایوت: ';
+  setText($('jSay'), more + how + (u.phase === 'stuck' ? '.' : '. تا کامل نرسیده این صفحه رو نبند.'));
+  $('jGo').hidden = u.phase !== 'stuck';
+  const key = jobs.map(j => j.card.id + j.phase).join();
+  if (key !== jobKey) { jobKey = key; ALL.forEach(mark); fitDock(); }
+}
+function mark(c) {
+  paintDone(c);
+  const s = node(c);
+  if (s && jobs.some(j => j.card === c)) { const d = s.querySelector('.done'); d.hidden = false; setText(d, 'ضبط شد · داره می‌ره تو درایوت'); }
+}
+function paintGo(c) {
+  const s = node(c), b = s && s.querySelector('[data-a="rec"]'), u = live && !live.gone && live.card === c ? live : null;
+  if (!b) return;
+  const on = !!(u && u.phase === 'rec');
+  setText(b.querySelector('span'), on ? 'تموم' : (u && (u.phase === 'open' || u.phase === 'count') ? 'لغو' : 'ضبط کن'));
+  b.classList.toggle('on', on);
+}
+function paint() {
+  paintLive();
+  paintLeft();
+  jobKey = '';
+  paintJobs();
+  ALL.forEach(mark);
+  if (here.id) paintGo(byId(here.id));
+  fitDock();
+  if (holding()) guard(); else unguard();
+}
+function fitDock() {
+  const on = !$('dLive').hidden || !$('dLeft').hidden || !$('dJobs').hidden;
+  $('dock').hidden = !on;
+  document.body.classList.toggle('docked', on);
+  const h = (on ? $('dock').offsetHeight : 0) + 'px';
+  if (fitDock.h !== h) { fitDock.h = h; document.documentElement.style.setProperty('--dock', h); }
+}
+
+/* four times a second while something is going on: the clock, the 3-2-1, the end of a take, the takes on their way */
+function tickOn() { if (!timer) timer = setInterval(tick, 250); }
+function tick() {
+  const u = live;
+  if (u && !u.gone) {
+    const s = st(u);
+    if (s) {
+      if (u.phase === 'count') { const n = q(u, '#count'); u.n = n && !n.hidden ? n.textContent : ''; }
+      if (u.phase === 'rec') {
+        const k = q(u, '#clock');
+        if (k) u.clock = k.textContent;
+        if (!s.recording) { u.phase = 'wrap'; u.t1 = Date.now(); paint(); }   // he pressed «تموم», or the camera went away
+      }
+      if (u.phase === 'wrap') {
+        if (s.take) took(u, s.take);
+        else if (Date.now() - u.t1 > 20000) fail(u, 'این ضبط ذخیره نشد. دوباره بگیرش.');
+      }
+      if (u.phase === 'open' || u.phase === 'count' || u.phase === 'rec') size(u, u.phase !== 'rec');
+    }
+    paintLive();
+    fitDock();
+  }
+  hush();
+  watch();
+  if (!jobs.length && !making()) { clearInterval(timer); timer = 0; }
+}
+
+$('dock').addEventListener('click', e => {
+  const b = e.target.closest('button[data-d]');
+  if (!b) return;
+  const a = b.dataset.d, u = live;
+  if (a === 'resume') { resume(); return; }
+  if (a === 'forget') { forget(); return; }
+  if (a === 'retryjob') { retryJob(); return; }
+  if (!u) return;
+  if (a === 'cancel') cancel();
+  else if (a === 'stop') stop();
+  else if (a === 'send') send();
+  else if (a === 'save') keep();
+  else if (a === 'look') lookAt();
+  else if (a === 'toss') toss();
+  else if (a === 'again') again();
+  else if (a === 'close') closeLive();
+  else if (a === 'retry') { const c = u.card; live = null; record(c); }
+  else if (a === 'fullcam') { const c = u.card; live = null; paint(); openFull(c); }
+});
+$('camFull').addEventListener('click', () => openFull((here.id && byId(here.id)) || {id: 'cam', name: APP, idea: '', open: '', hooks: [], body: [], cover: ['', ''], cap: '', tags: '', title: '', by: '', yt: ''}));
+$('camBack').addEventListener('click', () => closeFull());
+
+/* the phone's back button closes what fills the page, and does not walk out in the middle of a take or of a sending */
+function guard() { if (host || pushed) return; try { history.pushState({k: 1}, ''); pushed = true; } catch (e) {} }
+function unguard() {
+  if (host || !pushed || holding()) return;
+  pushed = false;
+  if (!history.state || history.state.k !== 1) return;
+  unwinding = true;
+  try { history.back(); } catch (e) { unwinding = false; }
+}
+window.addEventListener('popstate', () => {
+  if (host) return;
+  if (unwinding) { unwinding = false; if (holding()) guard(); return; }
+  pushed = false;
+  if (asking) { asking(false); if (holding()) guard(); return; }
+  if (full) { closeFull(); if (holding()) guard(); return; }
+  if (!holding()) return;
+  guard();
+  toast(making() ? 'وسطِ ضبطی. اول «تموم» رو بزن.' : (waiting() ? 'این ضبط هنوز نرفته. «بفرست برای ادیت» رو بزن.' : 'یه ضبط هنوز داره می‌ره. اگه از این صفحه بری، نصفه می‌مونه.'), 4600);
+});
+/* for the one app: what is going on here, what its back button does here (dry: only says whether there is anything), and a second tap on this part's own button */
+/* for the app's one list of takes: what this page has in its own hands now; and a call when a take of this page has gone from that list */
+window.__appTakes = () => ({live: waiting() && live.take ? live.take.id : '', jobs: jobs.filter(u => u.take).map(u => u.take.id), stuck: !!jobs[0] && jobs[0].phase === 'stuck', retry: retryJob, send() { if (waiting()) send(); }, async toss() { if (waiting()) await letGo(live); }});
+window.__appSent = () => { refreshLeft(); };
+window.__appState = () => {
+  const s = full && full.phase === 'full' ? st(full) : null;
+  if (making() || (s && s.recording)) return 'rec';
+  if (jobs.length || (s && s.sending)) return 'send';
+  return waiting() || left ? 'wait' : '';
+};
+window.__appBack = dry => {
+  if (asking) { if (!dry) asking(false); return true; }
+  if (editing) { if (!dry) edit(null); return true; }
+  if (!full && !making() && here.s) { if (!dry) goTo(here.id ? here.s : '', ''); return true; }   // from a card to its list, from the list to the shelves; a take that waits or goes stays in the dock
+  if (!full && !holding()) return false;
+  if (dry) return true;
+  if (full) closeFull();
+  else toast(making() ? 'وسطِ ضبطی. اول «تموم» رو بزن.' : (waiting() ? 'این ضبط هنوز نرفته. «بفرست برای ادیت» رو بزن.' : 'یه ضبط هنوز داره می‌ره. اگه الان ببندیش، نصفه می‌مونه.'), 4600);
+  return true;
+};
+window.__appHome = () => { if (full || making()) return; if (here.id) goTo(here.s, ''); else if (here.s) goTo('', ''); else feed.scrollTo({top: 0, behavior: 'smooth'}); };
+window.addEventListener('beforeunload', e => {
+  const s = full && full.phase === 'full' ? st(full) : null;
+  if (host && host.leaving) return;   // he goes to sign in, and comes back to the same place; what is on its way goes on then
+  if (making() || waiting() || jobs.length || (s && (s.recording || s.sending))) { e.preventDefault(); e.returnValue = ''; }
+});
+window.addEventListener('resize', () => { if (live && !live.gone) live.tw = 0; fitDock(); });
+document.addEventListener('visibilitychange', () => {
+  if (!document.hidden || !live || live.gone) return;
+  if (live.phase === 'rec') { live.hid = true; stop(); }
+  else if (live.phase === 'open' || live.phase === 'count') cancel();
+});
+
+/* a tab left open for hours shows old texts: when he comes back to it and nothing is going on, load the page again if the site has changed since */
+let asked = 0;
+async function freshen() {
+  const idle = () => !holding() && !busy && !editing && !seek;
+  if (!idle() || Date.now() - asked < 60000) return;
+  asked = Date.now();
+  try {
+    if (Date.now() - (Number(sessionStorage.getItem('tapagh.milion.fresh')) || 0) < 600000) return;
+    const r = await fetch(location.pathname, {method: 'HEAD', cache: 'no-store'});
+    const theirs = Date.parse(r.headers.get('last-modified') || ''), mine = Date.parse(document.lastModified);
+    if (!r.ok || !theirs || !mine || theirs - mine < 5000 || !idle()) return;
+    sessionStorage.setItem('tapagh.milion.fresh', String(Date.now()));
+    location.reload();
+  } catch (e) {}
+}
+document.addEventListener('visibilitychange', () => { if (!document.hidden) freshen(); });
+window.addEventListener('focus', freshen);
+
+if (state.at.s && shelf(state.at.s)) await goTo(state.at.s, state.at.id); else await goTo('', '');
+refreshLeft();
+})();
+</script>
+</body>
+</html>

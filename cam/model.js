@@ -48,7 +48,7 @@ const get = (id, name, pg) => (raw(id).trim() || usual(name, pg)).replace(/^خی
    «فاطمه» is «بی‌ادیت»: «edit aghajanloo fateme goftm aslan bayad kamelan bi edit bshe … faght cut dshte bshe» (29 Dec 2026, 11:59), and that means with cuts, subtitles and music and no other edit:
    «Tamame onayi ke goftm vi edit manzorm bi ahang nabood ba ahang va ba cut va ba zirnevis edit e dg ndshte bshe» (30 Dec 2026, 16:14). The takes of «لینک» too: «Tooye foorooghmand talk
    bedone edit post kon harfmo» (29 Dec 2026, 20:29; on a card he chose: only those of «لینک», as trials on foorooghmand_talks); the hourly edit makes a second film in «حاشیه» for @foorooghmand by itself */
-const usual = (name, pg) => { const n = String(name || ''), p = pg || (/^page-([a-z]+)-/.exec(n) || [])[1]; return p === 'romantic' ? 'خیلی ساده' : /^(page|ketab)-/.test(n) ? 'ساده' : /^(reel-fateme|link)-/.test(n) ? 'بی‌ادیت' : /^reel-/.test(n) ? 'حاشیه' : ''; };
+const usual = (name, pg) => { const n = String(name || ''), p = pg || (/^page-([a-z]+)-/.exec(n) || [])[1]; return p === 'romantic' ? 'خیلی ساده' : /^(page|ketab)-/.test(n) ? 'ساده' : /^(reel-fateme|link)-/.test(n) ? 'بی‌ادیت' : /^(reel|mil)-/.test(n) ? 'حاشیه' : ''; };
 const set = (id, text) => { if (id) keep(KEY, id, String(text || '').replace(/\s+/g, ' ').slice(0, 160)); };
 const song = id => { const v = id ? all(SKEY)[id] : ''; return LOUD.some(x => x[0] === v) ? v : ''; };
 const setSong = (id, v) => { if (id) keep(SKEY, id, LOUD.some(x => x[0] === v) ? v : ''); };

@@ -3,7 +3,7 @@
 #   python3 bozorg.py            all parts          python3 bozorg.py ketab link            only these
 import re, sys, os
 HERE = os.path.dirname(os.path.abspath(__file__)) + '/'
-PARTS = ['ketab', 'video', 'khalaghiat', 'fateme', 'link', 'sher', 'avaz', 'pod']   # pod = the podcast page, the first page of the site
+PARTS = ['ketab', 'video', 'milion', 'fateme', 'link', 'sher', 'avaz', 'pod']   # pod = the podcast page, the first page of the site
 A, Z = '/* bozorg: larger writing, wider boxes (bozorg.py) */', '/* bozorg end */'
 CALM = re.compile(r'\.pill|\.undo|\.toast|\.bar\b|\.dock|\.drow|\.dbtn|\.ask|\.cov|\.stick|\.type|\.part\b|\.up\b|\.sz\b|\.g3|\.nav3|\.key\b|\.clock|kbd')   # the buttons that stand in one row, and drawn covers: only a little, or as they are
 def grow(n, calm=False):
@@ -45,8 +45,12 @@ OWN = {
 .toc small{font-size:15px}
 .txt p.stop{font-size:15.5px;line-height:1.6}
 .sd .f,.sd.word p{font-size:clamp(18.5px,4.9vw,21px)}''',
-'khalaghiat': '''.toc b{font-size:19px}
-.toc small{font-size:15px}''',
+'milion': '''.toc b{font-size:19px}
+.toc small{font-size:15px}
+.shelf b{font-size:20px}
+.shelf small{font-size:14.5px}
+.seek{font-size:18px}
+.txt p.stop{font-size:15.5px;line-height:1.6}''',
 'link': '''.give .gin{padding-inline:max(11px,2.8vw)}
 #jobs b,#pages b,#lasts b{font-size:19px}''',
 'pod': '''.in{padding-inline:11px}

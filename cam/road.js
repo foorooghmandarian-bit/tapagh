@@ -113,7 +113,7 @@ const said = (o, st) => (o.hold ? st.parts + 1 : st.parts);   // a take that wai
 const clean = s => String(s).replace(/[\\/:*?"<>|\u0000-\u001f]+/g, '-').slice(0, 150);
 const mimeOf = o => String(o.type || 'video/mp4').split(';')[0];
 const range = (st, i) => [(i - 1) * st.ps, Math.min(st.size, i * st.ps)];
-const metaOf = (o, st) => Object.assign({}, o.meta, o.hold ? {hold: 'done', real: {parts: st.parts, size: st.size}} : {});   // real = what is really there of a take that is announced with one piece more
+const metaOf = (o, st) => Object.assign({}, o.meta, o.hold ? {hold: 'done', [/^pod-/.test(o.name) ? 'whole' : 'real']: {parts: st.parts, size: st.size}} : {});   // real = what is really there of a take that is announced with one piece more. The hourly edit makes a reel of every take that has it, so an episode of the podcast carries the same numbers as whole and stays untouched
 function about(o, st, more) {   // the JSON that the edit reads; Drive keeps 4000 letters of it, so a very long text is cut rather than the JSON itself
   const base = Object.assign(metaOf(o, st), {id: st.uid, name: o.name, mime: mimeOf(o), parts: said(o, st), size: o.hold ? st.size + st.ps : st.size}, more);
   let s = JSON.stringify(base);

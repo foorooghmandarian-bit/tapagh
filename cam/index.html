@@ -190,8 +190,8 @@ body.recording .ctl .shp,body.recording .ctl .trn{visibility:hidden}
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script src="shape.js?v=20261231c"></script>
-<script src="model.js?v=20261231c"></script>
-<script src="road.js?v=20261231c"></script>
+<script src="model.js?v=20261231m"></script>
+<script src="road.js?v=20261231m"></script>
 <script src="mic.js?v=20261230a"></script>
 <script src="best.js?v=20261231b"></script>
 <script>
@@ -285,7 +285,7 @@ function normalize(o) {
   const out = {t: str(o.t, 300), p: str(o.p, 120), k: str(o.k, 60), f, b};
   if (['me', 'book', 'full', 'short'].indexOf(o.ver) >= 0) out.ver = o.ver;   // which of a card's texts this is: «تیکه‌های کتاب» me/book, «دونفره» full/short
   if (o.ed === 1) out.ed = 1;   // «دونفره»: he changed this text himself
-  if (o.hold === 1) out.hold = 1;   // «دونفره», «آواز», «شعر», «لینک», «خلاقیت»: this take waits in Drive until he says «done»
+  if (o.hold === 1) out.hold = 1;   // «دونفره», «آواز», «شعر», «لینک»: this take waits in Drive until he says «done»
   if (/^https:\/\/[^\s"'<>]+$/.test(str(o.reel, 300))) out.reel = str(o.reel, 300);   // «ویدیو»: the reel this take belongs to; it comes into the edit too
   ['pv', 'sr', 'book'].forEach(x => { const v = str(o[x], 500).trim(); if (v) out[x] = v; });   // «تیکه‌های کتاب»: what he says before the first sentence, the series (name | number | of how many), the book
   if (o.part === 1 || o.part === 2) out.part = o.part;   // the same: 1 = the reel with the trouble, 2 = the reel with its way out
@@ -296,7 +296,7 @@ function normalize(o) {
   }
   if (/^avaz-ahang-/.test(f)) { out.song = 1; const v = str(o.wish, 240).trim(); if (v) out.wish = v; }   // «آواز», a song he gave by its link: he hears it in his earphones while he records, and its music goes under his voice in the edit
   if (POD.test(f)) { out.hold = 1; ['ep', 'n'].forEach(x => { const v = String(o[x] || '').slice(0, 40).trim(); if (v) out[x] = v; }); }   // «پادکست»: which episode it is; it waits in Drive, because the hourly edit makes reels
-  if (/^reel-fateme-/.test(f)) ['cap', 'cover', 'study', 'wish'].forEach(x => { const v = str(o[x], 3000).trim(); if (v) out[x] = v; });   // «فاطمه»: the caption, the cover, the studies with the sentence each one backs, and what the edit must leave in (his silences)
+  if (/^(reel-fateme|mil)-/.test(f)) ['cap', 'cover', 'study', 'wish'].forEach(x => { const v = str(o[x], 3000).trim(); if (v) out[x] = v; });   // «فاطمه»: the caption, the cover, the studies with the sentence each one backs, and what the edit must leave in (his silences). «میلیونی»: the same, and in study stands the video the thought comes from
   return out;
 }
 function fromB64(b64) {
@@ -733,9 +733,9 @@ function about(s) {
   if (s.hold) m.hold = 1;
   if (s.pg) ['pg', 'pn', 'at', 'cap', 'cover'].forEach(x => { if (s[x]) m[x] = String(s[x]).slice(0, 1200); });   // «پیج‌ها»: for which page this take is, that page's handle once it is there, and the text's caption and cover
   if (s.song && s.wish) m.wish = s.wish;
-  if (/^reel-fateme-/.test(s.f || '')) ['cap', 'cover', 'study', 'wish'].forEach(x => { if (s[x]) m[x] = s[x]; });   // «فاطمه»: its texts are locked on the site, so all that the edit needs goes along
+  if (/^(reel-fateme|mil)-/.test(s.f || '')) ['cap', 'cover', 'study', 'wish'].forEach(x => { if (s[x]) m[x] = s[x]; });   // «فاطمه» and «میلیونی»: their texts are locked on the site, so all that the edit needs goes along
   // the words he changed himself, and the words and chords he typed in for a song, stand nowhere else: they go along with the take
-  if (s.ed || s.reel || s.pg || /^(avaz|reel-fateme)-/.test(s.f || '')) m.text = s.b.map(r => r.x).filter(Boolean).join('\n\n').slice(0, 2400);
+  if (s.ed || s.reel || s.pg || /^(avaz|reel-fateme|mil)-/.test(s.f || '')) m.text = s.b.map(r => r.x).filter(Boolean).join('\n\n').slice(0, 2400);
   return m;
 }
 // while «سه، دو، یک» is counted, a second is really recorded the way the take will go, and only a way that brings the camera's pictures into the file is taken

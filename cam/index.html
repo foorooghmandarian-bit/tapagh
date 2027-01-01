@@ -45,6 +45,8 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
 </div>
 <video id="take" playsinline controls hidden></video>
 <canvas id="takeSee" aria-hidden="true" hidden></canvas>
+<!-- fine(): what a picture loses of its edge by being made so much smaller is given back, as photo programs do it. On the screen only: the film stays as the camera gave it -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="crisp" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB"><feConvolveMatrix order="3" kernelMatrix="0 -.09 0 -.09 1.36 -.09 0 -.09 0" divisor="1" edgeMode="duplicate" preserveAlpha="true"/></filter></svg>
 </div>
 
 <style>
@@ -465,14 +467,15 @@ function paintView() {
 /* ---------- as sharp on a computer's screen as it is in the film (2 Jan 2027: «Nemidonm chera ama hanoz akhrin keyfiat e dorbin nis ro pc») ----------
    Chrome shrinks a large video on the screen by looking at four points for every one it shows (components/viz/service/display/skia_renderer.cc, GetSampling: bilinear, no smaller copy in between). On his
    phone, whose screen has nearly as many points as the film, that is no matter; on a computer the 3840 points of the camera land in 800 to 1100, most of them are never looked at, and his hair, his glasses
-   and the grain look ragged, though the film itself is not. So there the picture is halved as often as it goes, every point of it counting, and only then brought to its size: for the camera while he
-   stands before it, and for the finished take. The recording goes past all this. Should this computer be too slow for it, the video itself is shown, as before */
+   and the grain look ragged, though the film itself is not. So there the picture is halved first, every point of it counting, and then brought to its size, with its edges given back (#crisp): for the
+   camera while he stands before it, and for the finished take. The recording goes past all this. Should this computer be too slow for it, first the edges go, then the video itself is shown, as before */
 const see = $('see'), tsee = $('takeSee'), halves = [];
+let crisp = true;
 const canSee = !coarse && canCanvas && 'requestVideoFrameCallback' in HTMLVideoElement.prototype;
 function fine(c, v, x, y, w, h, deg) {          // v: a video; x, y, w, h: the part of it; deg: by how much it is turned
   const side = deg === 90 || deg === 270, W = c.width, H = c.height, dw = side ? H : W, dh = side ? W : H;
   let s = v;
-  for (let i = 0; i < 3 && w / dw >= 2; i++) {
+  for (let i = 0; i < 3 && w / dw > 2.6; i++) {          // what is left is between 1.3 and 2.6: halved once more it would come out soft
     const cw = Math.round(w / 2), ch = Math.round(h / 2);
     if (!halves[i]) { const e = document.createElement('canvas'); halves[i] = {e, x: e.getContext('2d', {alpha: false})}; }
     const q = halves[i];
@@ -482,7 +485,7 @@ function fine(c, v, x, y, w, h, deg) {          // v: a video; x, y, w, h: the p
     s = q.e; x = 0; y = 0; w = cw; h = ch;
   }
   const g = c.getContext('2d', {alpha: false});
-  g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'low';
+  g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'low'; g.filter = crisp ? 'url(#crisp)' : 'none';
   g.setTransform(1, 0, 0, 1, W / 2, H / 2);
   if (deg) g.rotate(deg * Math.PI / 180);
   g.drawImage(s, x, y, w, h, -dw / 2, -dh / 2, dw, dh);
@@ -523,7 +526,7 @@ function seeWatch() {
   seeN = 0; seeAt = performance.now();
   if (document.hidden || dt > 3000) return;
   seeSlow = got < want ? seeSlow + 1 : 0;
-  if (seeSlow > 1) { seeRest = true; stopSee(); }
+  if (seeSlow > 1) { seeSlow = 0; if (crisp) crisp = false; else { seeRest = true; stopSee(); } }
 }
 // the finished take, the same way: over the video, down to where the video's own buttons are
 let tookId = 0, tookCss = '', tookN = 0, tookAt = 0, tookOff = false;

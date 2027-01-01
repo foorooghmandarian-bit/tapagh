@@ -33,13 +33,18 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
 .frame video,.frame canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:#000}
 .frame .mirror{transform:scaleX(-1)}
 #take{position:absolute;inset:0;width:100%;height:var(--take-h,100%);object-fit:contain;background:#000}
+/* on a computer's screen: see fine() below. Both leave a little of the video itself open, because Chrome stops delivering the pictures of a video that is covered altogether */
+.frame #see{clip-path:inset(0 0 1px)}
+#takeSee{position:absolute;pointer-events:none}
 </style>
 <div class="stage">
 <div class="frame" id="frame">
 <video id="cam" playsinline muted autoplay></video>
 <canvas id="cv" width="1080" height="1920" aria-hidden="true"></canvas>
+<canvas id="see" aria-hidden="true" hidden></canvas>
 </div>
 <video id="take" playsinline controls hidden></video>
+<canvas id="takeSee" aria-hidden="true" hidden></canvas>
 </div>
 
 <style>
@@ -143,6 +148,11 @@ body.recording .ctl .shp,body.recording .ctl .trn{visibility:hidden}
 .after .note{margin:4px 0 0;font-size:13px;line-height:1.8;opacity:.8}
 .after .main.done{background:#1f7a4d}
 .after .mdl{margin:0 0 12px}
+/* a computer: the take has the whole height, and what there is to do stands beside it. Under it, a 4K film was shown 285 points wide (2 Jan 2027). fitTake() says when: only where this panel is to be seen, since the
+   other parts of the site show the take without it */
+html:not(.k-look) body.beside .after{top:0;left:auto;right:0;width:400px;display:flex;flex-direction:column;border-radius:0;border-top:0;border-left:1px solid var(--line);overflow-y:auto}
+html:not(.k-look) body.beside .after-in{width:100%;margin:auto}
+html:not(.k-look) body.beside #take{left:0;right:auto;width:calc(100% - 400px);height:100%}
 .after .main[aria-busy=true]{opacity:.75}
 .prog{height:6px;margin:0 0 8px;border-radius:9px;background:rgba(255,255,255,.18);overflow:hidden}
 .prog i{display:block;height:100%;width:0;background:#3ddc84;transition:width .3s}
@@ -193,7 +203,7 @@ body.recording .ctl .shp,body.recording .ctl .trn{visibility:hidden}
 <script src="model.js?v=20261231m"></script>
 <script src="road.js?v=20261231m"></script>
 <script src="mic.js?v=20261230a"></script>
-<script src="best.js?v=20261231b"></script>
+<script src="best.js?v=20270102a"></script>
 <script>
 (() => {
 'use strict';
@@ -204,7 +214,7 @@ const ls = {
   get(k, d) { try { const v = localStorage.getItem(k); return v === null ? d : JSON.parse(v); } catch (e) { return d; } },
   set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
 };
-const K = {script: 'tapagh.cam.script', speed: 'tapagh.cam.speed', size: 'tapagh.cam.size', facing: 'tapagh.cam.facing', device: 'tapagh.cam.device', rot: 'tapagh.cam.rot', zoom: 'tapagh.cam.near', whole: 'tapagh.cam.whole'};
+const K = {script: 'tapagh.cam.script', speed: 'tapagh.cam.speed', size: 'tapagh.cam.size', facing: 'tapagh.cam.facing', device: 'tapagh.cam.device', rot: 'tapagh.cam.rot', zoom: 'tapagh.cam.near', whole: 'tapagh.cam.whole', see: 'tapagh.cam.see'};
 const SIZES = [18, 21, 24, 26, 29, 32, 36, 41, 46];
 const body = document.body, cam = $('cam'), takeEl = $('take'), prBox = $('prBox'), prText = $('prText');
 let OUT_W = 1080, OUT_H = 1920;
@@ -444,12 +454,102 @@ function drawLoop() {
 }
 // what he sees in the frame: the camera itself, cut and enlarged exactly as it is recorded; the canvas only when it is the one that is recorded (best.js)
 function paintView() {
-  const own = way ? way.kind !== 'canvas' : !!(mode && mode.kind !== 'canvas');
+  const own = way ? way.kind !== 'canvas' : mode ? mode.kind !== 'canvas' : !!(window.CamBest && !coarse);   // a computer shows the camera itself from the first moment on, so that nothing is drawn while the best way is looked for
   const t = (facing === 'user' ? 'scaleX(-1) ' : '') + (rot ? 'rotate(' + rot + 'deg) ' : '') + 'scale(' + cut().toFixed(4) + ')';
   cv.style.display = own ? 'none' : '';
   frameEl.style.containerType = own && rot ? 'size' : '';
   cam.style.cssText = !own ? '' : rot ? 'inset:auto;left:50%;top:50%;width:100cqh;height:100cqw;transform:translate(-50%,-50%) ' + t : 'transform:' + t;   // a camera that lies on its side is stood up here too
   if (own) { if (drawing) stopDraw(); } else if (stream && !drawing) startDraw();
+  startSee(own && !!mode);   // not while the best way is being looked for: that is measured without it
+}
+/* ---------- as sharp on a computer's screen as it is in the film (2 Jan 2027: «Nemidonm chera ama hanoz akhrin keyfiat e dorbin nis ro pc») ----------
+   Chrome shrinks a large video on the screen by looking at four points for every one it shows (components/viz/service/display/skia_renderer.cc, GetSampling: bilinear, no smaller copy in between). On his
+   phone, whose screen has nearly as many points as the film, that is no matter; on a computer the 3840 points of the camera land in 800 to 1100, most of them are never looked at, and his hair, his glasses
+   and the grain look ragged, though the film itself is not. So there the picture is halved as often as it goes, every point of it counting, and only then brought to its size: for the camera while he
+   stands before it, and for the finished take. The recording goes past all this. Should this computer be too slow for it, the video itself is shown, as before */
+const see = $('see'), tsee = $('takeSee'), halves = [];
+const canSee = !coarse && canCanvas && 'requestVideoFrameCallback' in HTMLVideoElement.prototype;
+function fine(c, v, x, y, w, h, deg) {          // v: a video; x, y, w, h: the part of it; deg: by how much it is turned
+  const side = deg === 90 || deg === 270, W = c.width, H = c.height, dw = side ? H : W, dh = side ? W : H;
+  let s = v;
+  for (let i = 0; i < 3 && w / dw >= 2; i++) {
+    const cw = Math.round(w / 2), ch = Math.round(h / 2);
+    if (!halves[i]) { const e = document.createElement('canvas'); halves[i] = {e, x: e.getContext('2d', {alpha: false})}; }
+    const q = halves[i];
+    if (q.e.width !== cw || q.e.height !== ch) { q.e.width = cw; q.e.height = ch; }
+    q.x.imageSmoothingEnabled = true; q.x.imageSmoothingQuality = 'low';                       // exactly half: 'low' takes the middle of four points, so none is left out
+    q.x.drawImage(s, x, y, w, h, 0, 0, cw, ch);
+    s = q.e; x = 0; y = 0; w = cw; h = ch;
+  }
+  const g = c.getContext('2d', {alpha: false});
+  g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'low';
+  g.setTransform(1, 0, 0, 1, W / 2, H / 2);
+  if (deg) g.rotate(deg * Math.PI / 180);
+  g.drawImage(s, x, y, w, h, -dw / 2, -dh / 2, dw, dh);
+}
+const sized = (c, w, h) => { if (c.width !== w || c.height !== h) { c.width = w; c.height = h; } };
+let seeing = false, seeId = 0, seeN = 0, seeAt = 0, seeSlow = 0, seeRest = false, seeBox = null, saw = false;   // seeRest: not for this take, the recording needs all of the computer; saw: it was there while this take was made
+const seeWants = () => { const s = cropSize(); if (!s || !frameEl.clientWidth) return 0; return s.cw / (frameEl.clientWidth * (devicePixelRatio || 1)); };
+function startSee(own) {
+  if (!(own && canSee && stream && !seeRest && Date.now() - ls.get(K.see, 0) > 14 * 864e5 && seeWants() > 1.3)) { stopSee(); return; }
+  if (seeing) return;
+  seeing = true; seeN = 0; seeAt = performance.now(); seeSlow = 0; seeBox = null;
+  seeLoop();
+}
+function stopSee() {
+  if (!seeing) { see.hidden = true; return; }
+  seeing = false;
+  try { cam.cancelVideoFrameCallback(seeId); } catch (e) {}
+  see.hidden = true;
+}
+function seeLoop() {
+  if (!seeing) return;
+  const g = cam.readyState >= 2 && geo();
+  if (g) {
+    try {
+      if (!seeBox) { const r = devicePixelRatio || 1; seeBox = [Math.max(2, Math.round(frameEl.clientWidth * r)), Math.max(2, Math.round(frameEl.clientHeight * r))]; }
+      sized(see, seeBox[0], seeBox[1]);
+      if (g.rot) fine(see, cam, g.y, g.x, g.h, g.w, g.rot); else fine(see, cam, g.x, g.y, g.w, g.h, 0);
+      see.hidden = false; seeN++;
+    } catch (e) { stopSee(); return; }
+  }
+  seeId = cam.requestVideoFrameCallback(seeLoop);
+}
+// every two seconds: does it keep up? Twice in a row not, and the video itself is shown
+function seeWatch() {
+  const dt = performance.now() - seeAt;
+  if (!seeing || dt < 2000) return;
+  const want = Math.min(30, (mode && mode.cam) || 30) * .7, got = seeN * 1000 / dt;
+  seeN = 0; seeAt = performance.now();
+  if (document.hidden || dt > 3000) return;
+  seeSlow = got < want ? seeSlow + 1 : 0;
+  if (seeSlow > 1) { seeRest = true; stopSee(); }
+}
+// the finished take, the same way: over the video, down to where the video's own buttons are
+let tookId = 0, tookCss = '', tookN = 0, tookAt = 0, tookOff = false;
+function paintTake() {
+  const vw = takeEl.videoWidth, vh = takeEl.videoHeight, bw = takeEl.clientWidth, bh = takeEl.clientHeight, r = devicePixelRatio || 1;
+  const k = vw && vh && bw && bh ? Math.min(bw / vw, bh / vh) : 0, w = vw * k, h = vh * k;
+  if (!canSee || tookOff || takeEl.hidden || !k || takeEl.readyState < 2 || document.fullscreenElement || 1 / (k * r) < 1.3) { tsee.hidden = true; return; }
+  try {
+    sized(tsee, Math.round(w * r), Math.round(h * r));
+    fine(tsee, takeEl, 0, 0, vw, vh, 0);
+    const bar = 112 - (bh - h) / 2, fade = 'linear-gradient(0deg,transparent ' + Math.max(0, bar - 56) + 'px,#000 ' + bar + 'px)';
+    const css = 'left:' + (takeEl.offsetLeft + (bw - w) / 2) + 'px;top:' + (takeEl.offsetTop + (bh - h) / 2) + 'px;width:' + w + 'px;height:' + h + 'px;' + (bar > 0 ? '-webkit-mask-image:' + fade + ';mask-image:' + fade : 'clip-path:inset(0 0 1px)');
+    if (css !== tookCss) tsee.style.cssText = tookCss = css;
+    tsee.hidden = false;
+  } catch (e) { tsee.hidden = true; }
+}
+function takeLoop(now, m) {
+  if (m && m.presentedFrames) { if (!tookN++) tookAt = m.presentedFrames; else if (tookN === 60 && m.presentedFrames - tookAt > 110) tookOff = true; }   // it does not keep up with the film: the video itself, then
+  paintTake();
+  if (!takeEl.hidden && !tookOff) tookId = takeEl.requestVideoFrameCallback(takeLoop);
+}
+if (canSee) {
+  ['loadeddata', 'seeked', 'pause', 'resize'].forEach(x => takeEl.addEventListener(x, paintTake));
+  takeEl.addEventListener('emptied', () => { tsee.hidden = true; });
+  document.addEventListener('fullscreenchange', paintTake);
+  if (window.ResizeObserver) new ResizeObserver(() => { seeBox = null; paintTake(); }).observe(frameEl), new ResizeObserver(paintTake).observe(takeEl);
 }
 function stopDraw() {
   drawing = false;
@@ -484,6 +584,7 @@ function camError(e) {
 }
 function stopTracks() {
   stopDraw();
+  stopSee();
   if (way) { way.stop(); way = null; }
   if (stream) stream.getTracks().forEach(t => { try { t.stop(); } catch (e) {} });
   stream = null;
@@ -519,8 +620,12 @@ function geo() {
   const s = cropSize();
   if (!s) return null;
   const w = Math.min(s.cw, rot ? s.vh : s.vw), h = Math.min(s.ch, rot ? s.vw : s.vh);
-  return {vw: s.vw, vh: s.vh, x: ((rot ? s.vh : s.vw) - w) / 2, y: ((rot ? s.vw : s.vh) - h) / 2, w, h, rot};
+  return {vw: s.vw, vh: s.vh, x: ((rot ? s.vh : s.vw) - w) / 2, y: ((rot ? s.vw : s.vh) - h) / 2, w, h, rot, mark: marks()};   // mark: only an mp4 can say by how much it has to be turned
 }
+let canMark = null;
+const marks = () => { if (canMark === null) canMark = !!(window.CamBest && CamBest.stand) && /mp4/.test(pickMime()); return canMark; };
+// a computer's line carries it and its disk too: 80 Mbit/s for 4K there, 49 on a phone. An episode is ten times as long as a reel and he sits still: the same size of picture, two fifths of the bits
+const rate = (w, h) => Math.round(CamBest.bits(w, h, !coarse) * (POD.test((script && script.f) || '') ? (coarse ? .5 : .4) : 1));
 function oldWay() {
   if (!canCanvas) return null;
   if (!drawing) startDraw();
@@ -553,9 +658,9 @@ async function tryOut(vt, kinds, must, ms) {   // ms: after so long no other way
     if (kind === 'canvas' && top && top.fps >= DEAD) return top;       // the canvas is small: only when the ways that keep every pixel bring nothing
     const g = geo(), w = g && B.way(stream, g, [kind], oldWay);
     if (!w) continue;
-    const r = await B.trial(w.stream, m, B.bits(w.w, w.h), 1250);
+    const r = await B.trial(w.stream, m, rate(w.w, w.h), 1250);
     w.stop();
-    const flat = r.w && r.h && (r.w > r.h) !== (w.w > w.h);          // it went in upright and came out on its side
+    const flat = r.w && r.h && (r.w > r.h) !== (w.turn ? w.h > w.w : w.w > w.h);   // it went in upright and came out on its side
     const got = {kind, fps: r.fps === null ? null : (flat || r.err === 'no recorder' ? 0 : r.fps), w: w.w, h: w.h};
     if (got.fps === null) return got;                                 // a browser whose files are not counted: the first way that goes
     if (!top || got.fps > top.fps) top = got;
@@ -643,6 +748,8 @@ async function openCam() {
   cam.srcObject = stream;
   cam.classList.toggle('mirror', facing === 'user');
   cv.classList.toggle('mirror', facing === 'user');
+  see.classList.toggle('mirror', facing === 'user');
+  seeRest = false;
   try { await cam.play(); } catch (e) {}
   const vt = stream.getVideoTracks()[0];
   const st = vt && vt.getSettings ? vt.getSettings() : {};
@@ -747,7 +854,19 @@ async function rehearse() {
   if (!window.CamBest || !stream) return;
   const vt = stream.getVideoTracks()[0];
   picked = '';
-  try { const r = await tryOut(vt, order(), mode ? Math.min(mode.cam * .85, (mode.fps || 30) * .75) : 12, 4000); if (r) picked = r.kind; } catch (e) {}
+  try { const r = await tryOut(vt, order(), mode ? Math.min(mode.cam * .85, (mode.fps || 30) * .75) : 12, 4000); if (r) picked = r.kind; if (r && seeing && mode && r.fps !== null && r.fps < mode.cam * .9) { seeRest = true; stopSee(); } } catch (e) {}   // pictures get lost: the finer view rests during this take
+}
+// how the camera itself is set (its light, its sharpness, how near): a few letters that go along with the take, because its own program and the light in the room decide as much about the picture as this page
+function camSet(vt) {
+  try {
+    const s = vt.getSettings(), c = vt.getCapabilities ? vt.getCapabilities() : {}, L = [];
+    for (const [k, n] of [['sharpness', 'sh'], ['brightness', 'br'], ['exposureMode', 'ex'], ['exposureTime', 'et'], ['focusMode', 'fo'], ['zoom', 'zo']]) {
+      if (s[k] == null) continue;
+      const v = typeof s[k] === 'number' ? Math.round(s[k] * 10) / 10 : String(s[k]).slice(0, 4), r = c[k] && typeof c[k].max === 'number' ? ':' + c[k].min + '-' + c[k].max : '';
+      L.push(n + v + r);
+    }
+    return L.join(' ').slice(0, 120);
+  } catch (e) { return ''; }
 }
 let camAt = null;   // how many pictures the camera had given when the take began
 const camGave = () => { const vt = stream && stream.getVideoTracks()[0]; return vt && vt.stats && typeof vt.stats.totalFrames === 'number' ? vt.stats.totalFrames : null; };
@@ -766,8 +885,7 @@ async function startRec() {
   rec = null;
   if (way) { way.stop(); way = null; }
   try { const g = window.CamBest ? geo() : null; way = g ? CamBest.way(stream, g, order(), oldWay) : null; } catch (e) { way = null; }
-  const pod = POD.test((script && script.f) || '');   // an episode is ten times as long as a reel and he sits still: the same size of picture, half the bits
-  const bits = {videoBitsPerSecond: Math.round((way ? CamBest.bits(way.w, way.h) : 16000000) * (pod ? .5 : 1)), audioBitsPerSecond: 160000};
+  const bits = {videoBitsPerSecond: way ? rate(way.w, way.h) : 16000000, audioBitsPerSecond: 160000};
   if (way) {
     paintView();
     for (const m of [mime].concat(MIMES.filter(x => x !== mime))) {
@@ -798,15 +916,29 @@ async function startRec() {
   const type = rec.mimeType || mime || 'video/webm';
   const name = fileName(type);
   takeSrc = cropSize();
-  if (takeSrc) { const vt0 = stream && stream.getVideoTracks()[0]; takeSrc.cam = vt0 && vt0.label ? String(vt0.label).slice(0, 60) : ''; takeSrc.rot = rot; takeSrc.fit = fit; takeSrc.zoom = near(); takeSrc.out = way ? [way.w, way.h] : [OUT_W, OUT_H]; takeSrc.way = way ? way.kind : 'canvas'; if (mode && mode.log) takeSrc.tried = mode.log; takeSrc.dev = [(navigator.userAgentData && navigator.userAgentData.platform) || '', navigator.hardwareConcurrency || 0, (/Chrome\/(\d+)/.exec(navigator.userAgent) || [])[1] || ''].join(' '); }
+  if (takeSrc) { const vt0 = stream && stream.getVideoTracks()[0]; takeSrc.cam = vt0 && vt0.label ? String(vt0.label).slice(0, 60) : ''; takeSrc.rot = rot; takeSrc.fit = fit; takeSrc.zoom = near(); takeSrc.out = way ? [way.w, way.h] : [OUT_W, OUT_H]; takeSrc.way = way ? way.kind : 'canvas'; if (way && way.turn) takeSrc.turn = way.turn; const cs = camSet(vt0); if (cs) takeSrc.set = cs; if (mode && mode.log) takeSrc.tried = mode.log; takeSrc.dev = [(navigator.userAgentData && navigator.userAgentData.platform) || '', navigator.hardwareConcurrency || 0, (/Chrome\/(\d+)/.exec(navigator.userAgent) || [])[1] || ''].join(' '); }
   dbPut('takes', {id: takeId, name, type, started: Date.now(), secs: 0, done: false, saved: false, src: takeSrc, m: about(script)});
+  // a camera that lies on its side: the film stays as it came, and its head, which is in one of the first pieces, is told by how much every player has to turn it (stand() in best.js), before that piece is kept
+  const id = takeId, L = chunks; let turn = way && way.turn && /mp4/.test(type) ? way.turn : 0, line = Promise.resolve();
+  const markIt = async n => {
+    if (!turn) return;
+    const b = await CamBest.stand(new Blob(L.slice(0, n), {type}), turn).catch(() => null);
+    if (!b) return;
+    turn = 0; L[0] = b;
+    for (let i = 1; i < n; i++) { L[i] = new Blob([]); dbPut('chunks', {id, seq: i, blob: L[i]}); }
+    dbPut('chunks', {id, seq: 0, blob: b});
+  };
   rec.ondataavailable = e => {
     if (!e.data || !e.data.size) return;
-    chunks.push(e.data);
-    dbPut('chunks', {id: takeId, seq: seq++, blob: e.data});
+    const i = seq++;
+    L[i] = e.data;
+    if (!turn) { dbPut('chunks', {id, seq: i, blob: e.data}); return; }
+    line = line.then(async () => { await markIt(i + 1); if (turn || i) dbPut('chunks', {id, seq: i, blob: L[i]}); });
   };
-  rec.onstop = () => finish(name, type);
+  rec.onstop = () => line.catch(() => {}).then(() => finish(name, type));
   tune = null;
+  saw = seeing;
+  if (takeSrc && saw) takeSrc.see = 1;
   camAt = camGave();
   rec.start(1000);
   t0 = performance.now();
@@ -832,7 +964,8 @@ async function countTake(id, blob, camFps, before) {
   if (!c || !c.fps) return;
   const add = {fps: Math.round(c.fps * 10) / 10};
   if (camFps != null) add.camFps = camFps;
-  if (take && take.id === id) take.src = Object.assign({}, take.src, add);
+  if (saw && camFps && c.secs > 3 && c.fps < camFps * .9) ls.set(K.see, Date.now());   // the finer view cost this take some of its pictures: two weeks without it on this computer
+  if (take && take.id === id) { take.src = Object.assign({}, take.src, add); infoTake(); }
   await before;
   const t = await dbGet('takes', id);
   if (t) { t.src = Object.assign({}, t.src, add); await dbPut('takes', t); }
@@ -863,14 +996,23 @@ function showTake(t, wasSaved) {
   try { if (takeEl.src) URL.revokeObjectURL(takeEl.src); } catch (e) {}
   takeEl.src = URL.createObjectURL(t.blob);
   takeEl.hidden = false; frameEl.hidden = true;
-  $('afterInfo').textContent = [t.secs ? clock(t.secs) : '', mb(t.blob.size), t.src && t.src.cw ? 'تصویرِ واقعی ' + fa(t.src.cw) + '×' + fa(t.src.ch) : '', t.name].filter(Boolean).join(' · ');
+  if (canSee) { try { takeEl.cancelVideoFrameCallback(tookId); } catch (e) {} tookN = 0; tookOff = false; takeLoop(); }
+  infoTake();
   paintSend(true);
   $('after').hidden = false;
   fitTake();
 }
+// how long, how large, and what is really in the file: the size of its picture and its pictures a second
+function infoTake() {
+  const t = take, r = t && t.src;
+  if (t) $('afterInfo').textContent = [t.secs ? clock(t.secs) : '', mb(t.blob.size), r && r.cw ? 'تصویرِ واقعی ' + fa(r.cw) + '×' + fa(r.ch) + (r.fps ? '، ' + fa(Math.round(r.fps)) + ' تصویر در ثانیه' : '') : '', t.name].filter(Boolean).join(' · ');
+}
+const roomy = matchMedia('(min-width:900px) and (min-aspect-ratio:1/1)');
 function fitTake() {
-  if ($('after').hidden) return;
-  document.documentElement.style.setProperty('--take-h', Math.max(160, innerHeight - $('after').offsetHeight) + 'px');
+  const a = $('after');
+  if (a.hidden) return;
+  body.classList.toggle('beside', roomy.matches && getComputedStyle(a).display !== 'none');
+  document.documentElement.style.setProperty('--take-h', Math.max(160, innerHeight - a.offsetHeight) + 'px');
 }
 function download(t) {
   const url = URL.createObjectURL(t.blob), a = document.createElement('a');
@@ -990,7 +1132,7 @@ async function again() {
     await dbDrop(old.id);
   }
   $('after').hidden = true;
-  takeEl.pause(); takeEl.hidden = true; frameEl.hidden = false;
+  takeEl.pause(); takeEl.hidden = true; tsee.hidden = true; frameEl.hidden = false;
   take = null;
   if (await openCam()) showRecorder();
   else { $('gate').hidden = false; }
@@ -1099,6 +1241,7 @@ function useText() {
 function tick(ts) {
   const dt = last ? Math.min(0.25, (ts - last) / 1000) : 0;
   last = ts;
+  seeWatch();
   if (drawing && drawMode === 'vfc' && cam.readyState >= 2 && performance.now() - lastDraw > 800) { drawMode = 'raf'; startDraw(); }
   if (body.classList.contains('recording')) {
     $('clock').textContent = clock((performance.now() - t0) / 1000);
@@ -1261,7 +1404,7 @@ const songs = {
     return ok;
   }
 };
-window.__cam = {...songs, get state() { return {began, mode, way: way ? way.kind : '', picked, script: !!script, words, perWord, speed, size, recording: body.classList.contains('recording'), take: take ? {id: take.id, name: take.name, size: take.blob.size, type: take.type, secs: take.secs} : null, pos, scrolling, canvas: canCanvas, drawMode, draws, sending}; }, setPart(n) { PART = Math.max(1024, n | 0); }, show(id) { return showById(String(id || '')); }};
+window.__cam = {...songs, get state() { return {began, mode, way: way ? way.kind : '', turn: way && way.turn || 0, see: seeing ? [see.width, see.height] : null, picked, script: !!script, words, perWord, speed, size, recording: body.classList.contains('recording'), take: take ? {id: take.id, name: take.name, size: take.blob.size, type: take.type, secs: take.secs} : null, pos, scrolling, canvas: canCanvas, drawMode, draws, sending}; }, setPart(n) { PART = Math.max(1024, n | 0); }, show(id) { return showById(String(id || '')); }};
 })();
 </script>
 </body>

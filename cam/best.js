@@ -7,15 +7,19 @@
    while «سه، دو، یک» is counted, and the pictures are counted once more in every finished take.
      CamBest.list(track)                    the sizes worth trying, largest first
      CamBest.way(stream, geo, canvas)       a stream for the recorder: {stream, kind, w, h, stop()}. raw = the camera itself; crop = a cut-out of it without a copy; canvas = the old way, when nothing else goes
-     CamBest.bits(w, h)                     how many bits a second that size gets
+     CamBest.bits(w, h, big)                how many bits a second that size gets; big: on a computer
      CamBest.trial(stream, mime, bits, ms)  records a moment and counts: {fps, w, h}
      CamBest.count(blob)                    the same for a finished take: {n, secs, fps, w, h}
+     CamBest.stand(blob, rot)               writes into an mp4 by how much every player has to turn its picture; null when its head is not complete yet
+   A camera that lies on its side (2 Jan 2027, «Nemidonm chera ama hanoz akhrin keyfiat e dorbin nis ro pc»): until then every picture was stood up in the page, at its full size, and of the 30 pictures
+   a second of his computer's camera only 23 were left. Now it is recorded lying, exactly as the camera gives it, and the file carries the mark of a phone that is held upright (way().turn, stand()):
+   every player, the browser and ffmpeg stand it up by themselves. Only where no mp4 is written is it still turned picture by picture.
    Only «mp4» is counted (what his phone and his computer write); of anything else fps stays null and nothing is concluded from it. */
 (() => {
 'use strict';
 if (window.CamBest) return;
 const sleep = ms => new Promise(r => setTimeout(r, ms));
-const KEY = 'tapagh.cam.best';
+const KEY = 'tapagh.cam.best.2';   // .2 since 2 Jan 2027: what was learned before belongs to the old way of a lying camera and to the plainer film
 const read = () => { try { const o = JSON.parse(localStorage.getItem(KEY) || '{}'); return o && typeof o === 'object' ? o : {}; } catch (e) { return {}; } };
 const keep = o => { try { localStorage.setItem(KEY, JSON.stringify(o)); } catch (e) {} };
 
@@ -88,8 +92,33 @@ async function count(blob, from) {
   } catch (e) { return null; }
 }
 
+// the mark that stands a lying picture up. rot: by how many degrees clockwise, 90 or 270, as on the page
+async function stand(blob, rot) {
+  let p = 0;
+  while (p + 8 <= blob.size) {
+    const d = new DataView(await blob.slice(p, Math.min(blob.size, p + 16)).arrayBuffer());
+    let n = d.getUint32(0); const t = name4(d, 4);
+    if (n === 1 && d.byteLength >= 16) n = d.getUint32(8) * 4294967296 + d.getUint32(12);
+    if (n < 8 || p + n > blob.size) return null;
+    if (t !== 'moov') { p += n; continue; }
+    const buf = await blob.slice(p, p + n).arrayBuffer(), v = new DataView(buf), k = head(buf);
+    if (!k) return null;
+    let done = false;
+    boxes(v, 0, v.byteLength, (t1, a1, b1) => { if (t1 === 'moov') boxes(v, a1, b1, (t2, a2, b2) => { if (t2 === 'trak') boxes(v, a2, b2, (t3, a3) => {
+      if (t3 !== 'tkhd') return;
+      const one = v.getUint8(a3) ? 1 : 0;
+      if (v.getUint32(a3 + (one ? 20 : 12)) !== k.id) return;
+      const m = a3 + (one ? 52 : 40), f = 65536;
+      (rot === 90 ? [0, f, 0, -f, 0, 0, k.h * f, 0, 0x40000000] : [0, -f, 0, f, 0, 0, 0, k.w * f, 0x40000000]).forEach((x, i) => v.setInt32(m + i * 4, x));
+      done = true;
+    }); }); });
+    return done ? new Blob([blob.slice(0, p), buf, blob.slice(p + n)], {type: blob.type}) : null;
+  }
+  return null;
+}
+
 /* ---------- the ways to the recorder ---------- */
-const bits = (w, h) => Math.round(18e6 * Math.pow(Math.max(.4, w * h / (1920 * 1080)), .72) / 1e5) * 1e5;      // full HD 18, 1440p 27, 4K 49 Mbit/s: as much as a phone's own camera app gives
+const bits = (w, h, big) => Math.round((big ? 29.5e6 : 18e6) * Math.pow(Math.max(.4, w * h / (1920 * 1080)), .72) / 1e5) * 1e5;      // a phone: full HD 18, 1440p 27, 4K 49 Mbit/s, as much as its own camera app gives; a computer: 29, 45 and 80
 const even = n => Math.max(2, Math.floor(n / 2) * 2), down = n => Math.max(0, Math.floor(n / 2) * 2);
 // runs in a worker: every picture of the camera is passed on as the part of it that he sees in the frame, without being copied. Should the picture change its size in the middle of a take
 // (the phone is turned), it is drawn into the size the take began with, because a file can only have one
@@ -122,19 +151,21 @@ const CUT = `onmessage = async e => {
 };`;
 let cutUrl = '';
 const canCut = () => typeof MediaStreamTrackProcessor === 'function' && typeof MediaStreamTrackGenerator === 'function' && typeof VideoFrame === 'function' && typeof Worker === 'function';
-// geo: {vw, vh} the camera's picture, {x, y, w, h} the part of it inside the frame, rot; canvas() gives the old way's track
+// geo: {vw, vh} the camera's picture, {x, y, w, h} the part of it inside the frame, rot; mark: an mp4 is written, so a lying picture can stay as it is. canvas() gives the old way's track
+// w and h of what comes back are those of the picture as he sees it; turn: it lies in the file, and stand() has to be told
 function way(stream, geo, kinds, canvas) {
-  const vt = stream.getVideoTracks()[0], sound = stream.getAudioTracks();
-  const g = {x: down(geo.x), y: down(geo.y), w: even(geo.w), h: even(geo.h), rot: geo.rot || 0};
-  const whole = !geo.rot && geo.vw - g.w < 4 && geo.vh - g.h < 4;
+  const vt = stream.getVideoTracks()[0], sound = stream.getAudioTracks(), turn = geo.rot && geo.mark ? geo.rot : 0;
+  const g = turn ? {x: down(geo.y), y: down(geo.x), w: even(geo.h), h: even(geo.w), rot: 0} : {x: down(geo.x), y: down(geo.y), w: even(geo.w), h: even(geo.h), rot: geo.rot || 0};   // turned: the part that he sees is as far from the middle on both sides, so that it lies in the camera's own picture the same way
+  const whole = !g.rot && geo.vw - g.w < 4 && geo.vh - g.h < 4;
   if (whole) { g.x = 0; g.y = 0; g.w = even(geo.vw); g.h = even(geo.vh); }
+  const size = turn ? {w: g.h, h: g.w, turn} : {w: g.w, h: g.h};
   for (const kind of kinds) {
-    if (kind === 'raw' && whole) return {kind, w: g.w, h: g.h, stream: new MediaStream([vt].concat(sound)), stop() {}};
+    if (kind === 'raw' && whole) return Object.assign({kind, stream: new MediaStream([vt].concat(sound)), stop() {}}, size);
     if (kind === 'crop' && canCut()) {
       try {
         if (!cutUrl) cutUrl = URL.createObjectURL(new Blob([CUT], {type: 'text/javascript'}));
         const mine = vt.clone(), p = new MediaStreamTrackProcessor({track: mine, maxBufferSize: 4}), gen = new MediaStreamTrackGenerator({kind: 'video'}), wk = new Worker(cutUrl);
-        const o = {kind, w: g.w, h: g.h, stream: new MediaStream([gen].concat(sound)), bad: '', last: performance.now(), stop() { try { mine.stop(); } catch (e) {} try { gen.stop(); } catch (e) {} setTimeout(() => { try { wk.terminate(); } catch (e) {} }, 400); }};
+        const o = Object.assign({kind, stream: new MediaStream([gen].concat(sound)), bad: '', last: performance.now(), stop() { try { mine.stop(); } catch (e) {} try { gen.stop(); } catch (e) {} setTimeout(() => { try { wk.terminate(); } catch (e) {} }, 400); }}, size);
         wk.onmessage = e => { if (e.data && e.data.bad) o.bad = e.data.bad; else o.last = performance.now(); };
         wk.onerror = e => { o.bad = 'worker'; };
         wk.postMessage({r: p.readable, w: gen.writable, g}, [p.readable, gen.writable]);
@@ -172,5 +203,5 @@ const idOf = (track, fit) => String((track && track.label) || 'camera').slice(0,
 function known(track, fit) { const v = read()[idOf(track, fit)]; return v && v.w > 0 && v.h > 0 ? v : null; }
 function learn(track, fit, v) { const o = read(), k = idOf(track, fit); if (v) o[k] = Object.assign({at: Date.now()}, v); else delete o[k]; const ks = Object.keys(o).sort((a, b) => (o[b].at || 0) - (o[a].at || 0)); for (const x of ks.slice(12)) delete o[x]; keep(o); }
 
-window.CamBest = {list, way, bits, trial, count, known, learn, canCut};
+window.CamBest = {list, way, bits, trial, count, stand, known, learn, canCut};
 })();

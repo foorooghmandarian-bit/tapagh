@@ -6,6 +6,8 @@
 # open = the first sentence; hooks = others that can be said in its place; body = the paragraphs after it; cap; tags; cover = [the large line, the small line].
 # study = the real studies that the text names, each {u: the sentence of the text it stands under, f: what was found, t: title, by, url}; they go to the edit with the take. m = 2: written in the way of Cyrus.
 # sol = the ways out at the end, he reads one of them: [{t: paragraphs, k: b (b = the book, a = who wrote it) | p (s = the study, as above) | m (the one the text was written with)}]; body then ends before them.
+# w, ld, own = the same where many texts share them: w = names in d/ways.json, ld = the sentence that leads over to them, own = the way out that the text itself had (paragraphs); body ends before it.
+#   python3 milion/add.py --ways ways.json       puts the shared ones in, all at once: [{id: "ways", w: {name: {t, k, b, a, s}}}]
 # It counts again and gives the shelf a new version number in index.html, so that his phone does not keep the old file. Keep the open texts out of this repo.
 import base64, hashlib, json, os, re, sys, zlib
 from cryptography.hazmat.primitives import serialization as ser
@@ -39,6 +41,11 @@ def check(c, s):
 def main(args):
     t = open(PAGE, encoding='utf8').read()
     p = re.search(r"const P = '([A-Za-z0-9+/=]{88})';", t)[1]
+    if args[0] == '--ways':
+        L = json.load(open(args[1], encoding='utf8')); body = '{"v":1,"c":[\n' + json.dumps(lock(L[0], p), separators=(',', ':')) + ']}'
+        open(os.path.join(HERE, 'd', 'ways.json'), 'w', encoding='utf8').write(body)
+        t, n = re.subn(r"const WAYS = '[^']*';", "const WAYS = '%s';" % hashlib.sha256(body.encode()).hexdigest()[:10], t); n == 1 or sys.exit('no WAYS in the page')
+        open(PAGE, 'w', encoding='utf8').write(t); print('ways', len(L[0]['w']), len(body) // 1024, 'KB'); return
     m = re.search(r'const SHELVES = (\[.*?\]);', t, re.S)
     shelves = json.loads(m[1]); s = args[0]
     me = next((x for x in shelves if x['s'] == s), None) or sys.exit('no such shelf: ' + s)

@@ -609,7 +609,7 @@ function paintRestore() {
   if (standing) paintLast();
   const n = CARDS.filter(c => state.gone[c.id]).length;
   rest.hidden = !n;
-  if (n) rest.replaceChildren(el('p', '', fa(n) + ' تا کارت رو پاک کردی.'), btn('', 'restore-all', 'همه رو برگردون'));
+  if (n) rest.replaceChildren(el('p', '', fa(n) + ' تا کارت پاک شده.'), btn('', 'restore-all', 'همه رو برگردون'));
 }
 paintRestore();
 
@@ -652,8 +652,8 @@ function del(c) {
   undoT = setTimeout(() => { $('undo').hidden = true; lastGone = null; }, 6000);
 }
 function bringBack(list) {
-  list.forEach(c => { delete state.gone[c.id]; node(c).hidden = false; });
-  save();
+  list.forEach(c => { delete state.gone[c.id]; c.kp = 1; node(c).hidden = false; });
+  keepLinks(); save();
   paintRestore();
   where();
 }
@@ -1827,6 +1827,7 @@ async function daily() {
     samePages(p);
     state.news = {at: j.at, of: state.pages.length, v: 2, pages: p.pages || {}};
     cards.slice().reverse().forEach(c => {
+      if (c.pg) return;   // found on somebody's page and not given by him: no longer (1 Jan 2027)
       try {
         const had = CARDS.find(x => x.id === c.id || same(x.url, c.u)), asked = state.wait.find(x => x.id === c.id || same(x.url, c.u));
         if (!had && (state.got[c.id] || (c.pg && !state.pages.some(x => x.u === c.pg)))) return;   // had it before, or it is from a page he has let go of
@@ -1847,6 +1848,17 @@ async function daily() {
 }
 /* links he gives in the chat («تو بخش لینک لینکایی که بهت میدمو بخون», 29 Dec 2026): given.json next to this page holds nothing but their addresses, locked like daily.json. This device takes each one in once, as if he had put it in here himself, and reads it the same way */
 let chatAsked = 0;
+/* only what he gives stands here («Harchi to bakhshe link gozshty ro pak kon faght chizayi ke mn bhet mimo onja bzr», 1 Jan 2027, 13:39): state.list = the links of the chat as they are in given.json now.
+   A link that is taken out of that list takes its card along, and so does every card that neither he has put in here himself nor is in the list. For a week each one can be brought back at the end of the page, and what he has brought back (kp) stays */
+const ownId = id => /^[m-z][a-z0-9]{8,12}$/.test(id);   // put in here by himself: the time in letters and four signs (take)
+function tidy() {
+  if (!Array.isArray(state.list)) return;
+  const stays = id => ownId(id) || state.list.includes(id), L = CARDS.filter(c => !state.gone[c.id] && !c.kp && (c.day || !stays(c.id)) && !busyWith(c) && editing !== c), w = state.wait.filter(j => stays(j.id));
+  if (!L.length && w.length === state.wait.length) return;
+  L.forEach(c => { state.gone[c.id] = Date.now(); const s = node(c); if (s) s.hidden = true; });
+  state.wait = w;
+  save(); paintRestore(); paintGive(); where();
+}
 async function fromChat() {
   if (locked || Date.now() - chatAsked < 45000) return;
   chatAsked = Date.now();
@@ -1854,10 +1866,13 @@ async function fromChat() {
     const r = await fetch('given.json?x=' + chatAsked, {cache: 'no-store'});
     if (!r.ok) return;
     const j = await r.json();
-    if (!j || !j.d || state.chatAt === j.at) return;
+    if (!j || !j.d) return;
+    if (state.chatAt === j.at && Array.isArray(state.list)) { tidy(); return; }
     const L = ((await openDaily(j)).links || []).filter(x => x && /^[a-z0-9]{6,24}$/.test(x.id || '') && /^https?:\/\/\S+$/.test(x.u || ''));
     let n = 0;
     takeIn();
+    state.list = L.map(x => x.id);
+    tidy();
     L.forEach(x => {   // the oldest first, so that the newest one stands on top in the end
       if (state.chat[x.id]) return;
       state.chat[x.id] = 1;
